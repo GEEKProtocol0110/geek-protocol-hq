@@ -352,5 +352,11 @@
     "status": "source-candidate",
     "evidence": "docs/YOUTUBE-OFFICIAL-LINKS.md",
     "nextAction": "Publish and verify the official YouTube links in HQ and GitHub. Keep YouTube Bot under Geek Bot; daily GitHub handoffs are checkpoints, not evidence that unreported real-time work is absent."
+  },
+  "hqAnalyticsGamePaths": {
+    "task": "UX-037",
+    "status": "source-candidate",
+    "evidence": "docs/HQ-ANALYTICS-GAME-PATHS.md",
+    "nextAction": "Verify exact-head hosted checks, preview and production after authorized release. Missing Games instrumentation invalidates a homepage-abandonment inference; preserve earlier counts as incomplete coverage."
   }
 }
