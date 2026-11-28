@@ -109,6 +109,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | AUTH-006 | P0 | in-progress | Require fresh account proof for a first recovery-wallet link | Maintainer implements; independent reviewer unassigned; founder reviews release and devices |
 | SEC-004 | P0 | in-progress | Assemble and verify the combined origin, limiter and wallet-link release | Maintainer prepares candidate; founder reviews release; independent reviewer unassigned |
 | AUTH-007 | P1 | in-progress | Reject wallet binding after concurrent account deletion | Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices |
+| ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
 
 ## CONT-001: Publish the continuation system
 
@@ -1675,3 +1676,18 @@ Acceptance:
 - Record focused/full local verification, exact published head and hosted results separately from independent review, database isolation, device acceptance and founder release.
 
 Evidence/specification: [docs/WALLET-LINK-DELETION-GUARD.md](../../docs/WALLET-LINK-DELETION-GUARD.md), [docs/ACCOUNT-DELETION.md](../../docs/ACCOUNT-DELETION.md), [server/identity.js](../../server/identity.js), [tests/account-deletion.test.js](../../tests/account-deletion.test.js), [tests/api.test.js](../../tests/api.test.js).
+
+## ECO-009: Connect the official YouTube channel from HQ and GitHub
+
+**P2 / in-progress.** Owner: Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot. Dependencies: ECO-005.
+
+Next action: Publish the scoped link changes through pull requests, inspect exact-head checks and verify the deployed links. The YouTube channel and its content stay under YouTube Bot via Geek Bot.
+
+Acceptance:
+
+- Use the verified official channel https://www.youtube.com/@GeekProtocol-0110 without the share tracking parameter.
+- Expose a labelled YouTube link from the HQ homepage footer, About official sources, Media official links and HQ README; add it to home/About Organization sameAs metadata.
+- Add the same channel to the GitHub profile README; preserve current branding, existing links and release boundaries.
+- Run required repository verification and record exact PR/deployment status separately from source checks.
+
+Evidence/specification: [docs/YOUTUBE-OFFICIAL-LINKS.md](../../docs/YOUTUBE-OFFICIAL-LINKS.md), [public/index.html](../../public/index.html), [public/about/index.html](../../public/about/index.html), [public/media/index.html](../../public/media/index.html), [README.md](../../README.md).
