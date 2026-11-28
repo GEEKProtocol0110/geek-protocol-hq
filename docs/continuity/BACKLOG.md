@@ -111,6 +111,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | AUTH-007 | P1 | in-progress | Reject wallet binding after concurrent account deletion | Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices |
 | ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
 | UX-037 | P1 | done | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
+| UX-038 | P1 | needs-evidence | Replace the homepage constellation with the official Geek Protocol logo | Maintainer implements the authorized visual correction; founder confirms actual-phone appearance |
 
 ## CONT-001: Publish the continuation system
 
@@ -1708,3 +1709,18 @@ Acceptance:
 - Record hosted and production evidence separately from source checks; earlier missing page traffic is not treated as abandonment or backfilled.
 
 Evidence/specification: [docs/HQ-ANALYTICS-GAME-PATHS.md](../../docs/HQ-ANALYTICS-GAME-PATHS.md), [public/assets/analytics.js](../../public/assets/analytics.js), [tests/analytics.test.js](../../tests/analytics.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js).
+
+## UX-038: Replace the homepage constellation with the official Geek Protocol logo
+
+**P1 / needs-evidence.** Owner: Maintainer implements the authorized visual correction; founder confirms actual-phone appearance. Dependencies: none.
+
+Next action: Retain the existing official GIGA logo and homepage shortcuts. Exact hosted/release evidence is recorded in the associated PR; physical-phone appearance remains separate.
+
+Acceptance:
+
+- Homepage no longer references the constellation artwork the founder identified as resembling a pentagram.
+- Use the existing official logo with a crisp image and restrained cyan edge against the starry background.
+- Preserve primary learning/game links, responsive layout and decorative accessibility semantics.
+- Pass home behavior, site, continuity and whitespace checks; record preview and live release results in the PR.
+
+Evidence/specification: [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [docs/HOME-BRAND-LOGO.md](../../docs/HOME-BRAND-LOGO.md).

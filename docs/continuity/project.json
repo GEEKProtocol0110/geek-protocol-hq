@@ -359,5 +359,11 @@
     "evidence": "docs/HQ-ANALYTICS-GAME-PATHS.md",
     "nextAction": "Preserve #328 (712697f), verified live across 49 public pages and one received homepage-choice test event. Review future activity with consistent coverage; old missing traffic cannot be backfilled. Physical-device acceptance remains separate.",
     "checkedOn": "2026-11-28"
+  },
+  "homeBrandLogo": {
+    "task": "UX-038",
+    "status": "implemented-device-review-open",
+    "evidence": "docs/HOME-BRAND-LOGO.md",
+    "nextAction": "The founder requested the official GP logo in place of the star constellation. Hosted checks, browser and final release evidence are retained in the associated PR. Actual-phone appearance remains separate."
   }
 }

@@ -1729,3 +1729,10 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Source verification passed: 1,011 application plus 18 offline signer tests, zero failures/skips; required isolated Redis 7.2.17/concurrency two. All supporting checks pass, including 340 security assertions and site/whitepaper/directory generation. All three dependency audits report zero vulnerabilities. Exact published source, PR and final release evidence follow in the PR review record.
 
 - **Released:** #328 squash-merged `712697fea21dfc6f358541c726f5fbc2b71e29a0` after exact-head CI 46164705706 and both Vercel builds passed. Production `dpl_N2os6g9e6WUgDVV6ZUJLQdZPSt6J` READY with both canonical domains. All 49 public page bodies and four client/privacy files match source; SDK endpoint 200. Preview Chess board and live homepage-to-Chess route verified. One received Home path selected event is the release-check click, not evidence of organic growth. Updated UX-037 and its checkpoint; this follow-up is documentation only. Physical-device acceptance remains separate.
+
+
+## November 28, 2026 — Homepage official logo (UX-038)
+
+- Founder identified the hero constellation as resembling a pentagram and requested a GP logo over that area. Replaced the homepage artwork reference with the existing official GIGA logo, preserving its original bytes; retained the space background with a restrained cyan edge around the logo.
+- DR-042 records the scoped exception to the older dialed-back homepage-character direction. Hero links, analytics, accounts and games are unchanged. No new art production.
+- Focused home behavior, site/continuity/whitespace and hosted release results are retained in the associated PR. Preview and production checks are distinct from actual-phone acceptance.

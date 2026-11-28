@@ -2695,6 +2695,29 @@
         "PR #328, merge 712697fea21dfc6f358541c726f5fbc2b71e29a0; exact-head hosted CI and production/page/event checks in docs/HQ-ANALYTICS-GAME-PATHS.md."
       ],
       "completedAt": "2026-11-28"
+    },
+    {
+      "id": "UX-038",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Replace the homepage constellation with the official Geek Protocol logo",
+      "owner": "Maintainer implements the authorized visual correction; founder confirms actual-phone appearance",
+      "nextAction": "Retain the existing official GIGA logo and homepage shortcuts. Exact hosted/release evidence is recorded in the associated PR; physical-phone appearance remains separate.",
+      "acceptance": [
+        "Homepage no longer references the constellation artwork the founder identified as resembling a pentagram.",
+        "Use the existing official logo with a crisp image and restrained cyan edge against the starry background.",
+        "Preserve primary learning/game links, responsive layout and decorative accessibility semantics.",
+        "Pass home behavior, site, continuity and whitespace checks; record preview and live release results in the PR."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "public/index.html",
+        "public/assets/home.css",
+        "docs/HOME-BRAND-LOGO.md"
+      ],
+      "validationEvidence": [
+        "Source implementation uses the unchanged official geek-protocol-logo-v2.png; no image generation or file conversion. Hosted/browser/release evidence follows in the PR."
+      ]
     }
   ]
 }
