@@ -1717,3 +1717,13 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Required checks, exact source/PRs and hosted/deployed results follow in the review record; no merge or deployment is claimed at this source checkpoint.
 
 - **Source verification passed:** Local verification: 1006 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1024 total), zero failures/skips. All remaining verify components pass, including 340 security assertions, continuity/site/repository/content/economy/whitepaper checks; npm audit reports zero vulnerabilities. Source HTML inspection confirms three labelled channel links, safe new-tab rel values and home/About Organization sameAs parity. No new test files added for this link-only change. Exact source/tree, hosted and deployment checks follow in the PR.
+
+
+## November 28, 2026 — HQ analytics and direct game paths (UX-037)
+
+- Founder requested a fix after the weekly Vercel report. Source inspection found that the old analytics allowlist and script tags omit the newer Games hub/boards and many discovery pages. Earlier Play-only counts cannot show total play or establish homepage abandonment.
+- Instrumented 49 explicit public routes; retained production-only, query/fragment stripping, private-page exclusions and browser privacy preferences. Added fixed homepage-choice and confirmed quiz-start/save counters with in-page deduplication and failure isolation. No identity, score, answer, arbitrary href or board state enters custom payloads.
+- Added visible Chess, Memory Grid and All games shortcuts in the hero, retaining the direct daily quiz and beginner lesson. Updated the privacy notice and whitepaper generator.
+- Live browser verified the existing homepage-to-Daily link opens selected setup and reaches Server ready without a wallet action. Candidate validation, PR/checks and final release evidence follow in the review record. Actual-device acceptance remains separate.
+
+- Source verification passed: 1,011 application plus 18 offline signer tests, zero failures/skips; required isolated Redis 7.2.17/concurrency two. All supporting checks pass, including 340 security assertions and site/whitepaper/directory generation. All three dependency audits report zero vulnerabilities. Exact published source, PR and final release evidence follow in the PR review record.

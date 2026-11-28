@@ -2663,6 +2663,29 @@
       "validationEvidence": [
         "Local verification: 1006 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1024 total), zero failures/skips. All remaining verify components pass, including 340 security assertions, continuity/site/repository/content/economy/whitepaper checks; npm audit reports zero vulnerabilities. Source HTML inspection confirms three labelled channel links, safe new-tab rel values and home/About Organization sameAs parity. No new test files added for this link-only change."
       ]
+    },
+    {
+      "id": "UX-037",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Repair HQ analytics coverage and offer direct homepage game paths",
+      "owner": "Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned",
+      "nextAction": "Run source checks, publish the PR, inspect exact-head hosted checks and rendered preview, then release through the protected PR path and verify production.",
+      "acceptance": [
+        "Every opted-in public route both loads analytics and passes its explicit route allowlist; sign-in, operations, support forms and unlisted routes remain excluded.",
+        "Homepage offers visible Chess, Memory Grid and All games shortcuts alongside the quiz and lesson.",
+        "Only fixed homepage choices and server-confirmed quiz start/save categories are sent; queries, fragments, identities, answers and scores are removed, browser privacy preferences honored.",
+        "Failed or resumed runs do not count as new starts; repeat saves are suppressed within the page; provider failures cannot affect gameplay.",
+        "Record hosted and production evidence separately from source checks; earlier missing page traffic is not treated as abandonment or backfilled."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/HQ-ANALYTICS-GAME-PATHS.md",
+        "public/assets/analytics.js",
+        "tests/analytics.test.js",
+        "tests/ranked-client.test.js",
+        "tests/home-onboarding.test.js"
+      ]
     }
   ]
 }

@@ -44,6 +44,15 @@
   let communityReady = false;
   let profile = { balance: 0, xp: 0, bestRound: 0, bestScore: 0, totalRuns: 0, totalCorrect: 0, progression: { level: 1, prestige: 0 } };
   let run = null;
+  const reportedQuizEvents = new Set();
+  const reportQuiz = name => {
+    if (!run?.id) return;
+    const key = `${name}:${run.id}`;
+    if (reportedQuizEvents.has(key)) return;
+    reportedQuizEvents.add(key);
+    try { window.GeekAnalytics?.track(name, { mode: run.mode, category: run.category }); }
+    catch { /* Optional analytics must never change game or recovery behavior. */ }
+  };
   let currentQuestion = null;
   let timerId = null, transitionTimer = null;
   let deadline = 0;
@@ -198,6 +207,7 @@
       applyServerState(payload, true);
       showScreen('quiz');
       showQuestion(payload.question);
+      reportQuiz('Quiz started');
     } catch (error) {
       elements.localNote.innerHTML = `<b>Could not start:</b> ${escapeHtml(error.message)}`;
       showRecovery(`${error.message} Reconnect to check whether your run started before trying again.`);
@@ -382,6 +392,7 @@
       const payload = await postRanked('finish', { runId: run.id });
       applyServerState(payload);
       window.dispatchEvent(new Event('geek:run-saved'));
+      if (run.completedRound > 0) reportQuiz('Quiz saved');
       elements.boardState.textContent = payload.leaderboard?.improved ? 'NEW VERIFIED BEST' : 'SERVER VERIFIED';
       if (payload.leaderboard) renderLeaderboard(payload.leaderboard.entries);
       rememberRun(null); $('[data-ranked-recovery]').hidden = true;

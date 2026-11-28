@@ -110,6 +110,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | SEC-004 | P0 | in-progress | Assemble and verify the combined origin, limiter and wallet-link release | Maintainer prepares candidate; founder reviews release; independent reviewer unassigned |
 | AUTH-007 | P1 | in-progress | Reject wallet binding after concurrent account deletion | Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices |
 | ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
+| UX-037 | P1 | in-progress | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1691,3 +1692,19 @@ Acceptance:
 - Run required repository verification and record exact PR/deployment status separately from source checks.
 
 Evidence/specification: [docs/YOUTUBE-OFFICIAL-LINKS.md](../../docs/YOUTUBE-OFFICIAL-LINKS.md), [public/index.html](../../public/index.html), [public/about/index.html](../../public/about/index.html), [public/media/index.html](../../public/media/index.html), [README.md](../../README.md).
+
+## UX-037: Repair HQ analytics coverage and offer direct homepage game paths
+
+**P1 / in-progress.** Owner: Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned. Dependencies: none.
+
+Next action: Run source checks, publish the PR, inspect exact-head hosted checks and rendered preview, then release through the protected PR path and verify production.
+
+Acceptance:
+
+- Every opted-in public route both loads analytics and passes its explicit route allowlist; sign-in, operations, support forms and unlisted routes remain excluded.
+- Homepage offers visible Chess, Memory Grid and All games shortcuts alongside the quiz and lesson.
+- Only fixed homepage choices and server-confirmed quiz start/save categories are sent; queries, fragments, identities, answers and scores are removed, browser privacy preferences honored.
+- Failed or resumed runs do not count as new starts; repeat saves are suppressed within the page; provider failures cannot affect gameplay.
+- Record hosted and production evidence separately from source checks; earlier missing page traffic is not treated as abandonment or backfilled.
+
+Evidence/specification: [docs/HQ-ANALYTICS-GAME-PATHS.md](../../docs/HQ-ANALYTICS-GAME-PATHS.md), [public/assets/analytics.js](../../public/assets/analytics.js), [tests/analytics.test.js](../../tests/analytics.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js).
