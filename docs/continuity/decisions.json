@@ -541,6 +541,20 @@
       ],
       "recordedAt": "2026-11-28",
       "supersedes": "DR-014"
+    },
+    {
+      "id": "DR-043",
+      "status": "founder-direction",
+      "title": "Use the supplied GIGA map artwork for the homepage",
+      "decision": "Replace the standalone logo hero with the founder-selected neon GIGA holding a map and Kaspa emblem. Prepare a transparent text-free derivative, preserve the original poster, remove the side constellation graphics and circular backing, and retain the existing learning/game paths. Shared navigation/app logos remain the established logo.",
+      "basis": "Founder November 28 supplied 1000004720.jpg and requested this GIGA with the map and Kaspa logo. This supersedes the hero asset choice in DR-042 only; no broad character-art production is resumed.",
+      "evidence": [
+        "docs/HOME-GIGA-MAP.md",
+        "public/index.html",
+        "public/assets/home.css"
+      ],
+      "recordedAt": "2026-11-28",
+      "supersedes": "DR-042"
     }
   ]
 }

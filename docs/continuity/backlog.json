@@ -2718,6 +2718,27 @@
       "validationEvidence": [
         "Source implementation uses the unchanged official geek-protocol-logo-v2.png; no image generation or file conversion. Hosted/browser/release evidence follows in the PR."
       ]
+    },
+    {
+      "id": "UX-039",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Use the founder-selected GIGA map and Kaspa emblem on the homepage",
+      "owner": "Maintainer implements the authorized artwork placement; founder confirms physical-device appearance",
+      "nextAction": "Preserve the new GIGA/map artwork and earlier learning/game paths. Exact source, hosted checks and final deployment evidence are recorded in the associated PR; physical-device appearance remains separate.",
+      "acceptance": [
+        "Hero uses a transparent derivative of the founder-supplied GIGA holding the map with the Kaspa emblem, without promotional lettering or side constellations.",
+        "Preserve the supplied character design, map and Kaspa emblem; distinguish edited derivative from the original poster.",
+        "Remove the previous circular black backing and show compact artwork below the primary links on narrow screens.",
+        "Keep original shared logos, navigation, gameplay and analytics behavior; verify asset alpha, page links and continuity, plus hosted preview/release."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/HOME-GIGA-MAP.md",
+        "public/assets/giga-kaspa-map-hero-v1.webp",
+        "public/index.html",
+        "public/assets/home.css"
+      ]
     }
   ]
 }
