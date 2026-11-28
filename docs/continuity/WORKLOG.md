@@ -1709,3 +1709,11 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Independent delta review is queued through Geek Bot at #225 issuecomment-7154922350; no result posted. Refreshed integration validation and exact published head are recorded below and in #326. Founder release approval, actual-device acceptance and all economic holds remain.
 
 - **Refreshed integration verified:** clean isolated npm ci from the current lock; 1006 application tests with required isolated Redis 7.2.5/concurrency two, both nine-test offline signer suites (1024 total), zero failures/skips. All supporting verify components and directory checks pass, including 340 security assertions. Authentication runtime/API/client/tests match d287696 byte-for-byte; current main dependency and directory changes retained. Exact published integration head and hosted results follow in #326. Independent review and actual-device acceptance remain pending.
+
+## November 28, 2026 — Official YouTube links (ECO-009)
+
+- Founder requested the official YouTube channel on GitHub and the website. Added the clean verified channel to the HQ footer, About/Media official sources, homepage/About Organization sameAs and HQ README; a separate profile README change uses the same destination.
+- Reused existing responsive link layouts and labelled text; no embed, tracking parameter or third-party script. Kept YouTube content and publishing with YouTube Bot under Geek Bot, with the founder as real-time relay and GitHub as a daily checkpoint.
+- Required checks, exact source/PRs and hosted/deployed results follow in the review record; no merge or deployment is claimed at this source checkpoint.
+
+- **Source verification passed:** Local verification: 1006 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1024 total), zero failures/skips. All remaining verify components pass, including 340 security assertions, continuity/site/repository/content/economy/whitepaper checks; npm audit reports zero vulnerabilities. Source HTML inspection confirms three labelled channel links, safe new-tab rel values and home/About Organization sameAs parity. No new test files added for this link-only change. Exact source/tree, hosted and deployment checks follow in the PR.

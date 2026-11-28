@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-28",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2635,6 +2635,33 @@
         "Full local application verification: 1006 tests, required isolated Redis 7.2.5, concurrency two, zero failures/skips. Both offline signer suites pass nine tests each (1024 application/signer total). All other verify components pass, including 340 security assertions, content/economy/continuity/site/whitepaper checks. Hosted and independent delta review remain separate.",
         "November 25 read-only provider metadata confirms each environment URL/token pair maps to its own available database resource, with distinct provider IDs and no higher-priority REST overrides. Exact #326 Preview-only origin settings were read back; redeployed d287696 is READY. Authenticated checks: home/health 200, storage connected and settlement disabled; passkey GET and exact-origin empty POST 401 SESSION_REQUIRED; foreign-origin POST 400 PASSKEY_ORIGIN_INVALID. No account or wallet action was created. Independent delta review requested in #225 issuecomment-7154922350, no result posted.",
         "Refreshed integration on main f95a0dc: clean isolated npm ci from current lock, 1006 application tests with required isolated Redis 7.2.5/concurrency two, 18 offline signer checks (1024 total), zero failures/skips. All supporting verify components plus directory check pass, including 340 security assertions. Authentication runtime/API/client/tests exactly match prior d287696; current ai patch and directory corrections retained. Hosted and independent exact-head checks follow in #326."
+      ]
+    },
+    {
+      "id": "ECO-009",
+      "priority": "P2",
+      "status": "in-progress",
+      "title": "Connect the official YouTube channel from HQ and GitHub",
+      "owner": "Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot",
+      "nextAction": "Publish the scoped link changes through pull requests, inspect exact-head checks and verify the deployed links. The YouTube channel and its content stay under YouTube Bot via Geek Bot.",
+      "acceptance": [
+        "Use the verified official channel https://www.youtube.com/@GeekProtocol-0110 without the share tracking parameter.",
+        "Expose a labelled YouTube link from the HQ homepage footer, About official sources, Media official links and HQ README; add it to home/About Organization sameAs metadata.",
+        "Add the same channel to the GitHub profile README; preserve current branding, existing links and release boundaries.",
+        "Run required repository verification and record exact PR/deployment status separately from source checks."
+      ],
+      "dependsOn": [
+        "ECO-005"
+      ],
+      "evidence": [
+        "docs/YOUTUBE-OFFICIAL-LINKS.md",
+        "public/index.html",
+        "public/about/index.html",
+        "public/media/index.html",
+        "README.md"
+      ],
+      "validationEvidence": [
+        "Local verification: 1006 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1024 total), zero failures/skips. All remaining verify components pass, including 340 security assertions, continuity/site/repository/content/economy/whitepaper checks; npm audit reports zero vulnerabilities. Source HTML inspection confirms three labelled channel links, safe new-tab rel values and home/About Organization sameAs parity. No new test files added for this link-only change."
       ]
     }
   ]
