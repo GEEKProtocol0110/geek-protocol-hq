@@ -2667,10 +2667,10 @@
     {
       "id": "UX-037",
       "priority": "P1",
-      "status": "in-progress",
+      "status": "done",
       "title": "Repair HQ analytics coverage and offer direct homepage game paths",
       "owner": "Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned",
-      "nextAction": "Run source checks, publish the PR, inspect exact-head hosted checks and rendered preview, then release through the protected PR path and verify production.",
+      "nextAction": "Keep the 49-route coverage regression green; compare future page/choice/quiz activity over matching intervals. Physical-phone acceptance and traffic growth remain separate.",
       "acceptance": [
         "Every opted-in public route both loads analytics and passes its explicit route allowlist; sign-in, operations, support forms and unlisted routes remain excluded.",
         "Homepage offers visible Chess, Memory Grid and All games shortcuts alongside the quiz and lesson.",
@@ -2685,7 +2685,16 @@
         "tests/analytics.test.js",
         "tests/ranked-client.test.js",
         "tests/home-onboarding.test.js"
-      ]
+      ],
+      "validationEvidence": [
+        "PR #328 merged 712697fea21dfc6f358541c726f5fbc2b71e29a0 after Security verification 46164705706 and both Vercel builds passed. Local 1011 application + 18 signer checks pass, zero failures/skips; all supporting checks and three zero-vulnerability audits pass.",
+        "Production dpl_N2os6g9e6WUgDVV6ZUJLQdZPSt6J READY with both canonical domains. All 49 opted-in page bodies, analytics client, home CSS, Play client and privacy page match exact source; provider SDK HTTP 200. Preview Chess opened a playable board. Live browser verified homepage shortcuts and the Chess route.",
+        "Vercel aggregate_events returned one Home path selected event from the release check. This confirms ingestion of the test interaction, not organic growth, unique-player conversion or completed quiz reporting."
+      ],
+      "completionEvidence": [
+        "PR #328, merge 712697fea21dfc6f358541c726f5fbc2b71e29a0; exact-head hosted CI and production/page/event checks in docs/HQ-ANALYTICS-GAME-PATHS.md."
+      ],
+      "completedAt": "2026-11-28"
     }
   ]
 }

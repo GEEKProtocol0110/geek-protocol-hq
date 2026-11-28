@@ -110,7 +110,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | SEC-004 | P0 | in-progress | Assemble and verify the combined origin, limiter and wallet-link release | Maintainer prepares candidate; founder reviews release; independent reviewer unassigned |
 | AUTH-007 | P1 | in-progress | Reject wallet binding after concurrent account deletion | Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices |
 | ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
-| UX-037 | P1 | in-progress | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
+| UX-037 | P1 | done | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1695,9 +1695,9 @@ Evidence/specification: [docs/YOUTUBE-OFFICIAL-LINKS.md](../../docs/YOUTUBE-OFFI
 
 ## UX-037: Repair HQ analytics coverage and offer direct homepage game paths
 
-**P1 / in-progress.** Owner: Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned. Dependencies: none.
+**P1 / done.** Owner: Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned. Dependencies: none.
 
-Next action: Run source checks, publish the PR, inspect exact-head hosted checks and rendered preview, then release through the protected PR path and verify production.
+Next action: Keep the 49-route coverage regression green; compare future page/choice/quiz activity over matching intervals. Physical-phone acceptance and traffic growth remain separate.
 
 Acceptance:
 
