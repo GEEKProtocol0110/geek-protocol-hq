@@ -365,5 +365,11 @@
     "status": "implemented-device-review-open",
     "evidence": "docs/HOME-BRAND-LOGO.md",
     "nextAction": "The founder requested the official GP logo in place of the star constellation. Hosted checks, browser and final release evidence are retained in the associated PR. Actual-phone appearance remains separate."
+  },
+  "homeGigaMap": {
+    "task": "UX-039",
+    "status": "implemented-device-review-open",
+    "evidence": "docs/HOME-GIGA-MAP.md",
+    "nextAction": "The founder selected GIGA holding the map and Kaspa emblem. Hosted/browser/final release evidence is retained in the associated PR; actual-phone appearance remains separate."
   }
 }

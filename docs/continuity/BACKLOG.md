@@ -112,6 +112,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
 | UX-037 | P1 | done | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
 | UX-038 | P1 | needs-evidence | Replace the homepage constellation with the official Geek Protocol logo | Maintainer implements the authorized visual correction; founder confirms actual-phone appearance |
+| UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
 
 ## CONT-001: Publish the continuation system
 
@@ -1724,3 +1725,18 @@ Acceptance:
 - Pass home behavior, site, continuity and whitespace checks; record preview and live release results in the PR.
 
 Evidence/specification: [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [docs/HOME-BRAND-LOGO.md](../../docs/HOME-BRAND-LOGO.md).
+
+## UX-039: Use the founder-selected GIGA map and Kaspa emblem on the homepage
+
+**P1 / needs-evidence.** Owner: Maintainer implements the authorized artwork placement; founder confirms physical-device appearance. Dependencies: none.
+
+Next action: Preserve the new GIGA/map artwork and earlier learning/game paths. Exact source, hosted checks and final deployment evidence are recorded in the associated PR; physical-device appearance remains separate.
+
+Acceptance:
+
+- Hero uses a transparent derivative of the founder-supplied GIGA holding the map with the Kaspa emblem, without promotional lettering or side constellations.
+- Preserve the supplied character design, map and Kaspa emblem; distinguish edited derivative from the original poster.
+- Remove the previous circular black backing and show compact artwork below the primary links on narrow screens.
+- Keep original shared logos, navigation, gameplay and analytics behavior; verify asset alpha, page links and continuity, plus hosted preview/release.
+
+Evidence/specification: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/assets/giga-kaspa-map-hero-v1.webp](../../public/assets/giga-kaspa-map-hero-v1.webp), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css).

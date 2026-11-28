@@ -1736,3 +1736,10 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Founder identified the hero constellation as resembling a pentagram and requested a GP logo over that area. Replaced the homepage artwork reference with the existing official GIGA logo, preserving its original bytes; retained the space background with a restrained cyan edge around the logo.
 - DR-042 records the scoped exception to the older dialed-back homepage-character direction. Hero links, analytics, accounts and games are unchanged. No new art production.
 - Focused home behavior, site/continuity/whitespace and hosted release results are retained in the associated PR. Preview and production checks are distinct from actual-phone acceptance.
+
+
+## November 28, 2026 — Founder-selected GIGA map hero (UX-039)
+
+- Founder supplied a GIGA poster and selected the central robot, map and Kaspa emblem for the homepage. Prepared a transparent derivative with the built-in image editor, removing promotional text and side constellations; the original poster remains unchanged.
+- Added a versioned WebP with alpha, replaced only the homepage artwork, removed the black circular backing, and retained a compact 280px visual below the primary choices on narrow screens. Shared logo assets, gameplay and analytics are unchanged.
+- DR-043 supersedes the preceding hero asset choice only. Focused/source/hosted/browser/release results are retained in the associated PR. Physical-device appearance remains separate.

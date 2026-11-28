@@ -413,3 +413,13 @@ Replace the homepage constellation, which the founder identified as resembling a
 Basis: Founder November 28: Put a GP logo over the star pattern. This supersedes the no-large-home-portrait portion of DR-014 for the official logo placement only.
 
 Evidence: [docs/HOME-BRAND-LOGO.md](../../docs/HOME-BRAND-LOGO.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css). Supersedes DR-014.
+
+## DR-043: Use the supplied GIGA map artwork for the homepage
+
+**founder-direction** · 2026-11-28.
+
+Replace the standalone logo hero with the founder-selected neon GIGA holding a map and Kaspa emblem. Prepare a transparent text-free derivative, preserve the original poster, remove the side constellation graphics and circular backing, and retain the existing learning/game paths. Shared navigation/app logos remain the established logo.
+
+Basis: Founder November 28 supplied 1000004720.jpg and requested this GIGA with the map and Kaspa logo. This supersedes the hero asset choice in DR-042 only; no broad character-art production is resumed.
+
+Evidence: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css). Supersedes DR-042.
