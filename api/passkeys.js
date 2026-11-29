@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     if (error.message === 'ACCOUNT_DELETE_CHANGED') return sendJson(res, 409, { ok: false, code: error.message, error: 'Your account changed while it was being deleted. Nothing was deleted. Reload and try again.' });
     if (error.message.startsWith('PASSKEY_')) return sendJson(res, error.message === 'PASSKEY_STATE_INVALID' ? 503 : 400, { ok: false, code: error.message,
       error: error.message === 'PASSKEY_REAUTH_REQUIRED' ? 'Sign in again with an existing passkey or verify your linked wallet before changing passkeys.' : 'Passkey verification was not completed. Your saved player has not been replaced. Try again or use your linked wallet.' });
-    if (!error.message.startsWith('REDIS_') && !['SESSION_REQUIRED','SESSION_CHANGED','SESSION_STATE_INVALID','RATE_LIMITED','INVALID_BODY','IDENTITY_STATE_INVALID'].includes(error.message)) return sendJson(res, 400, { ok: false, error: 'The passkey was not verified. Try again or choose wallet sign-in.' });
+    if (!error.message.startsWith('REDIS_') && !['ACCOUNT_DELETED','SESSION_REQUIRED','SESSION_CHANGED','SESSION_STATE_INVALID','RATE_LIMITED','INVALID_BODY','IDENTITY_STATE_INVALID'].includes(error.message)) return sendJson(res, 400, { ok: false, error: 'The passkey was not verified. Try again or choose wallet sign-in.' });
     return handleApiError(res, error);
   }
 }

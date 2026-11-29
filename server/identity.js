@@ -20,7 +20,7 @@ import { consumePasskeyGrant, issuePasskeyGrant, passkeyAccountKey } from './pas
 import { trustedRequestOrigin } from './request-origin.js';
 import { decodePasskeyAccount } from './passkey-records.js';
 import { sessionStorageSnapshot } from './session.js';
-import { deletedPlayerKey } from './account-deletion.js';
+import { assertPlayersNotDeleted, deletedPlayerKey } from './deletion-guard.js';
 
 const IDENTITY_BIND_SCRIPT = `
 -- geek-identity-bind-v1
@@ -140,6 +140,8 @@ export const createIdentityChallenge = async ({ req, session, address: rawAddres
   const playerId = stablePlayerId(session);
   const addressHash = hashAuditIdentifier(address);
   const boundPlayerId = readWalletBinding(await redis('GET', identityWalletKey(addressHash)));
+  // Neither the requester nor a wallet's bound player may be deleted.
+  await assertPlayersNotDeleted(playerId, boundPlayerId);
   // A wallet mapping must not silently recreate a missing durable identity.
   if (boundPlayerId) {
     const boundIdentity = await loadIdentity(boundPlayerId);
@@ -289,6 +291,7 @@ export const verifyIdentityChallenge = async ({ req, session, challengeId, signa
     await recordRejectedProof(session, 'signature-invalid', challenge);
     throw new Error('IDENTITY_SIGNATURE_INVALID');
   }
+  await assertPlayersNotDeleted(stablePlayerId(session), challenge.targetPlayerId);
   if (challenge.intent.startsWith('payout-')) return createPayoutAuthorization(session, challenge);
   if (challenge.intent === 'passkey-add') {
     const identity = await loadIdentity(stablePlayerId(session));

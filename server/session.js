@@ -4,6 +4,7 @@ import { redis } from './redis.js';
 import { decodePasskeyAccount } from './passkey-records.js';
 import { passkeyAccountKey } from './passkey-grants.js';
 import { decodeIdentityRecord, decodeSessionRecord, validateSessionRecord } from './identity-records.js';
+import { deletedPlayerKey, isPlayerDeleted, tombstoneGuardLua } from './deletion-guard.js';
 
 const keyFor = (id) => `geek:session:${id}`;
 // Keep names separate from game profiles so concurrent score writes cannot undo an edit.
@@ -11,6 +12,7 @@ const nameKeyFor = (id) => `geek:player-name:${id}`;
 // Keep the exact validated storage snapshot private to this request object.
 const snapshots = new WeakMap();
 const SAVE_SESSION = `-- geek-session-save-v1
+${tombstoneGuardLua([3], 'MISSING')}
 local current = redis.call('GET', KEYS[1])
 if ARGV[1] == '' then
   if current then return 'CHANGED' end
@@ -34,7 +36,7 @@ export const readSession = async (req) => {
   if (!session) return null;
   // A deleted player's remaining sessions (other devices, wallet or passkey
   // sessions) end here, before their removed identity records are consulted.
-  if (await redis('GET', `geek:player-deleted:v1:${playerIdFor(session)}`)) return null;
+  if (await isPlayerDeleted(playerIdFor(session))) return null;
   if (session.passkeyEpoch) {
     const account = decodePasskeyAccount(await redis('GET', passkeyAccountKey(playerIdFor(session))), playerIdFor(session));
     if (!account || account.epoch !== session.passkeyEpoch || !account.credentials.length) return null;
@@ -86,7 +88,7 @@ export const upsertSession = async (req, res, requestedName) => {
   if (existing && typeof previous !== 'string') throw new Error('SESSION_STATE_INVALID');
   // Session and name commit together, only against the exact validated snapshot.
   // Never overwrite newer wallet/passkey protection or resurrect a revoked cookie.
-  const saved = await redis('EVAL', SAVE_SESSION, 2, keyFor(session.id), nameKeyFor(session.playerId),
+  const saved = await redis('EVAL', SAVE_SESSION, 3, keyFor(session.id), nameKeyFor(session.playerId), deletedPlayerKey(session.playerId),
     previous, JSON.stringify(session), sessionTtl, session.name,
     typeof requestedName === 'string' && cleanName(requestedName, '') ? 'rename' : 'refresh');
   if (saved !== 'OK') throw new Error(saved === 'MISSING' ? 'SESSION_REQUIRED' : 'SESSION_CHANGED');

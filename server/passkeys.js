@@ -9,6 +9,7 @@ import { identityPlayerKey } from './identity-keys.js';
 import { decodeIdentityRecord } from './identity-records.js';
 import { passkeyAccountKey, consumePasskeyGrant, issuePasskeyGrant } from './passkey-grants.js';
 import { createSessionId, sessionTtl, setSessionCookie, cleanName } from './http.js';
+import { assertPlayersNotDeleted, deletedPlayerKey, tombstoneGuardLua } from './deletion-guard.js';
 
 const hex = x => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
 const b64 = x => typeof x === 'string' && /^[A-Za-z0-9_-]+$/.test(x) && x.length <= 4096 && Buffer.from(x, 'base64url').toString('base64url') === x;
@@ -51,6 +52,7 @@ const consumeChallenge = async (session, context, action, id) => {
   return c;
 };
 const CAS = `-- geek-passkey-cas-v1
+${tombstoneGuardLua([8, 9], 'CHANGED')}
 if (redis.call('GET', KEYS[1]) or '') ~= ARGV[1] then return 'CHANGED' end
 if (redis.call('GET', KEYS[4]) or '') ~= ARGV[4] then return 'CHANGED' end
 if redis.call('GET', KEYS[5]) ~= ARGV[8] then return 'CHANGED' end
@@ -75,7 +77,8 @@ const saveAndRotate = async (res, session, previous, account, credentialId, wall
   decodePasskeyAccount(JSON.stringify(account), account.playerId);
   const audit = await createAuditRecord({ type: `identity.passkey.${mode}`, actorType: 'passkey-player', actorId: account.playerId, objectType: 'player-access', objectId: account.playerId, reason: 'fresh-user-verification', interactionId: session.id, details: { walletLinked: wallet.version > 0, credentialCount: account.credentials.length } });
   const [event, index] = auditWriteCommands(audit);
-  const result = await redis('EVAL', CAS, 7, passkeyAccountKey(account.playerId), credentialKey(credentialId), sessionKey(id), identityPlayerKey(account.playerId), sessionKey(session.id), event[1], index[1],
+  const result = await redis('EVAL', CAS, 9, passkeyAccountKey(account.playerId), credentialKey(credentialId), sessionKey(id), identityPlayerKey(account.playerId), sessionKey(session.id), event[1], index[1],
+    deletedPlayerKey(account.playerId), deletedPlayerKey(pid(session)),
     previous || '', JSON.stringify(account), JSON.stringify(fresh), wallet.raw || '', mode, account.playerId, sessionTtl, sessionRaw, JSON.stringify(audit), audit.sequence, audit.eventId);
   if (result !== 'OK') throw new Error('PASSKEY_STATE_CHANGED');
   setSessionCookie(res, id);
@@ -90,6 +93,8 @@ export const passkeyStatus = async session => {
 };
 export const passkeyAction = async (req, res, session, body) => {
   const context = passkeyContext(req), id = pid(session);
+  // Sign-up and sign-in actions refuse a deleted requester before any proof is checked.
+  if (['begin-register', 'finish-register', 'begin-login', 'finish-login'].includes(body.action)) await assertPlayersNotDeleted(id);
   if (typeof body.action === 'string' && body.action.startsWith('device-')) return deviceAccessAction(res, session, body, context.origin);
   if (body.action === 'begin-register') {
     const { raw, account } = await getAccount(id), wallet = await walletState(id);
@@ -127,6 +132,7 @@ export const passkeyAction = async (req, res, session, body) => {
     if (!b64(response?.id)) throw new Error('PASSKEY_PROOF_INVALID');
     const target = await redis('GET', credentialKey(response.id));
     if (!hex(target)) throw new Error('PASSKEY_PROOF_INVALID');
+    await assertPlayersNotDeleted(target);
     const { raw, account } = await getAccount(target), wallet = await walletState(target);
     const credential = account?.credentials.find(c => c.id === response.id);
     if (!credential || account.walletVersion !== wallet.version || response.response?.userHandle !== Buffer.from(target, 'hex').toString('base64url')) throw new Error('PASSKEY_PROOF_INVALID');
