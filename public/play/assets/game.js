@@ -503,9 +503,15 @@
   elements.categoryButtons.forEach((button) => button.addEventListener('click', () => selectCategory(button.dataset.categoryKey)));
   $('[data-new-run]').addEventListener('click', () => {
     if (requestBusy) return;
+    const nextMode = run?.mode === 'daily' ? 'speed' : activeMode;
     run = null; recoveryNeeded = false; rememberRun(null); $('[data-ranked-recovery]').hidden = true;
+    selectMode(nextMode);
     selectCategory(activeCategory);
     showScreen('start');
+    const setup = $('#timed-games');
+    setup.open = true;
+    setup.querySelector('summary')?.focus({ preventScroll: true });
+    setup.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   $('[data-continue]').addEventListener('click', continueRun);
   $('[data-cashout]').addEventListener('click', () => finishRun(false));

@@ -14,8 +14,12 @@ document.addEventListener('geek-game-state',event=>{
  const detailNode=el('p','',detail||'Game complete. Ready for another round?');detailNode.id='finish-detail';
  const actions=el('div','finish-actions',''),replay=el('button','finish-replay',online?'Play again · new lobby':arcade?'Rematch A.C.E.':'Play again');replay.type='button';
  replay.addEventListener('click',()=>{dialog.close();lastKey=null;document.getElementById(online?'back':'start')?.click();});
- const exit=el('a','finish-exit','Exit to games');exit.href=arcade?'/games/ace/':'/games/';if(arcade)exit.textContent='Back to A.C.E. Arena';
+ const exit=el('a','finish-exit','Choose another game');exit.href=arcade?'/games/ace/':'/games/';if(arcade)exit.textContent='Back to A.C.E. Arena';
  const review=el('button','finish-review','Review board');review.type='button';review.addEventListener('click',()=>dialog.close());
- actions.append(replay,exit,review);dialog.append(art,medal,el('p','finish-kicker','GEEK // GAME COMPLETE'),heading,detailNode,actions);document.body.append(dialog);dialog.showModal();replay.focus();
+ const share=el('button','finish-share','Share Geek Games');share.type='button';share.dataset.shareGame='/games/';share.setAttribute('aria-describedby','finish-share-status');
+ const shareStatus=el('p','game-share-status','');shareStatus.id='finish-share-status';shareStatus.setAttribute('role','status');
+ actions.append(replay,exit,review,share);dialog.append(art,medal,el('p','finish-kicker','GEEK // GAME COMPLETE'),heading,detailNode,actions,shareStatus);document.body.append(dialog);dialog.showModal();replay.focus();
 });
 import('/assets/kaspa-planet.js').catch(()=>{});
+
+import('/assets/share-game.js').catch(()=>{});

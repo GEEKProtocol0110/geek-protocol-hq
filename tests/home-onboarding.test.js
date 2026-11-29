@@ -57,3 +57,10 @@ test('the quiz link opens and focuses its existing timed setup while preserving 
  const play=new URL(decode(actions[0][2]),'https://www.geekprotocol.xyz');
  const ui=deepLink('timed-games',play.search);assert.equal(ui.parent.open,true);assert.equal(ui.target.scrolled.block,'start');assert.equal(ui.document.activeElement,ui.target);
 });
+
+test('GIGA is a named keyboard-accessible link to the game hub',()=>{
+ const link=hero.match(/<a class="hero-visual home-giga-link"[^>]*>[\s\S]*?<\/a>/)?.[0];
+ assert.ok(link);assert.match(link,/href="\/games\/"/);assert.match(link,/aria-label="Explore Geek Games with GIGA"/);
+ assert.ok(!link.includes('aria-hidden="true"><img'),'Interactive artwork must remain accessible');
+ assert.match(link,/giga-kaspa-map-hero-v1\.webp/);assert.match(link,/Explore Geek Games/);
+});

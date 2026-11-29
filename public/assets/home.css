@@ -103,3 +103,20 @@
 .home-onboarding .home-quick-play a:hover{border-color:#8cd4c8;background:#1a383e}
 .home-onboarding .home-quick-play a:focus-visible{outline:3px solid #e8c56e;outline-offset:3px}
 @media(max-width:360px){.home-onboarding .home-quick-play a{flex:1 1 auto;padding-inline:.55rem}}
+
+/* GIGA is an accessible game destination, with the first choices above it on phones. */
+.home-onboarding .hero-copy{min-width:0}
+.home-onboarding .home-giga-link{gap:.5rem;text-decoration:none;color:#b8ded9;align-content:center;justify-items:center;min-width:0;border-radius:16px}
+.home-onboarding .home-giga-link>span{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.9rem}
+.home-onboarding .home-giga-link:hover{color:#f2d18a}
+.home-onboarding .home-giga-link:focus-visible{outline:3px solid #e8c56e;outline-offset:6px}
+.home-onboarding .hero-return a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:540px){
+ .home-onboarding .home-main .hero{padding:88px 16px 24px}
+ .home-onboarding .home-main .hero h1{font-size:clamp(2rem,9vw,2.8rem)}
+ .home-onboarding .hero-lede{font-size:.95rem;line-height:1.6}
+ .home-onboarding .hero-return{margin-top:12px;padding-top:12px}
+ .home-onboarding .home-giga-link{max-width:240px;margin:.75rem auto 0}
+ .home-onboarding .home-quick-play a{flex:1 1 auto;min-height:48px}
+}
+@media(forced-colors:active){.home-onboarding .home-giga-link:focus-visible{outline-color:Highlight}}
