@@ -2739,6 +2739,32 @@
         "public/index.html",
         "public/assets/home.css"
       ]
+    },
+    {
+      "id": "UX-040",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Polish phone entry and connect replay, next-game and safe sharing paths",
+      "owner": "Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned",
+      "nextAction": "Inspect the exact-head hosted checks and Preview before release. Record deployment in the associated PR. Confirm appearance on a real phone separately; compare later analytics under the corrected coverage.",
+      "acceptance": [
+        "GIGA is a named keyboard-accessible link to Geek Games with a visible caption, focus indicator and the existing fixed games-choice analytics category.",
+        "At phone widths the hero uses compact spacing, flexible game buttons and at least 44px account/help links while keeping quiz and learning choices first.",
+        "A finished Daily offers Speed setup for another quiz without automatically creating a run or replaying the daily allowance.",
+        "Quiz results and Memory Grid expose another-game navigation; Memory completion can explicitly shuffle a new board. Existing board-game replay and review behavior remains.",
+        "Share buttons send only fixed public game URLs after a user click; native cancellation never copies, repeated pending clicks are suppressed, and unsupported/failed sharing provides a manual public link.",
+        "Phone finish dialogs can scroll to every action. Hosted behavior/security/site/continuity checks must pass; source, rendered Preview, deployment and physical-phone acceptance are recorded separately."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/MOBILE-GAME-JOURNEY.md",
+        "public/index.html",
+        "public/assets/home.css",
+        "public/assets/share-game.js",
+        "tests/share-game-client.test.js",
+        "tests/home-onboarding.test.js",
+        "tests/ranked-client.test.js"
+      ]
     }
   ]
 }

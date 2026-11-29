@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="/assets/atmosphere.css" />
     <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="../assets/space.css"><link rel="stylesheet" href="../assets/giga.css"><link rel="stylesheet" href="./assets/memory.css">
   <script defer src="../assets/site.js"></script><script defer src="../assets/giga.js"></script><script type="module" src="./assets/memory.js"></script><script defer src="/assets/analytics.js"></script>
-<link rel="stylesheet" href="/assets/welcome.css" /><script defer src="/assets/welcome.js"></script><link rel="stylesheet" href="/assets/site-finish.css"></head>
+<link rel="stylesheet" href="/assets/welcome.css" /><script defer src="/assets/welcome.js"></script><script type="module" src="/assets/share-game.js"></script><link rel="stylesheet" href="/assets/site-finish.css"></head>
 <body class="welcome-page welcome-memory">
   <a class="skip-link" href="#memory-main">Skip to game</a>
   <header class="site-header" data-header>
@@ -60,7 +60,7 @@
       <div class="memory-grid" data-grid role="group" aria-label="Memory cards"></div>
       <p class="memory-feedback" data-feedback role="status" aria-live="polite" aria-atomic="true">Choose a card to begin.</p>
       <button class="button button-secondary" type="button" data-close-pair hidden>Turn both over &amp; try again →</button>
-      <div class="memory-complete" data-complete hidden><div class="section-kicker">GRID CONNECTED</div><h2 data-complete-title tabindex="-1">You found every pair.</h2><p data-complete-text></p><a href="../study/?topic=origins&amp;level=foundations">Try a Kaspa lesson with A.C.E. →</a></div>
+      <div class="memory-complete" data-complete hidden><div class="section-kicker">GRID CONNECTED</div><h2 data-complete-title tabindex="-1">You found every pair.</h2><p data-complete-text></p><div class="memory-next-actions"><button class="button button-primary" type="button" data-replay-memory>Shuffle &amp; play again →</button><a class="button button-secondary" href="/games/">Choose another game →</a><button class="button button-secondary" type="button" data-share-game="/memory/" aria-describedby="memory-share-status">Share Memory Grid</button><a href="../study/?topic=origins&amp;level=foundations">Try a Kaspa lesson with A.C.E. →</a></div><p id="memory-share-status" class="game-share-status" role="status"></p></div>
     </section>
     <section class="memory-review" data-review-panel hidden aria-labelledby="review-title"><div class="section-kicker">KEEP THE IDEAS</div><h2 id="review-title">Your matched concepts.</h2><p>Read the explanation or follow the source. Finding a pair is a chance to explore the idea further.</p><ul data-review></ul></section>
     <p class="memory-boundary">Free, unranked play. Matches and attempts stay on this page and reset when you leave or reload. This mode awards no XP, game credits, tokens, or leaderboard entries. No wallet needed.</p>

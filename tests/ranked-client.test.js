@@ -130,3 +130,14 @@ test('an answer is visibly selected before a delayed reply and is cleared only a
   waiting.resolve(json(state())); await pending;
   assert.ok(buttons.every(b => b.getAttribute('aria-pressed') === 'false'));
 });
+
+test('choosing another quiz after Daily opens Speed setup without starting a new run', async () => {
+  const ui = await page((path, options, body) => body?.action === 'finish' ? json({ ...state('finished'), leaderboard: { entries: [] } }) : undefined);
+  await ui.context.actions.startNewRun(); await ui.context.actions.finishRun(true);
+  await ui.node('[data-new-run]').emit('click');
+  assert.match(ui.node('[data-selected-mode]').textContent, /Speed Signal/);
+  assert.equal(ui.node('#timed-games').open, true);
+  assert.equal(ui.requests.filter(r => r.body?.action === 'start').length, 1);
+  await ui.context.actions.startNewRun();
+  assert.equal(ui.requests.filter(r => r.body?.action === 'start').at(-1).body.mode, 'speed');
+});

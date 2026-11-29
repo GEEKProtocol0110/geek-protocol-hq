@@ -1743,3 +1743,11 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Founder supplied a GIGA poster and selected the central robot, map and Kaspa emblem for the homepage. Prepared a transparent derivative with the built-in image editor, removing promotional text and side constellations; the original poster remains unchanged.
 - Added a versioned WebP with alpha, replaced only the homepage artwork, removed the black circular backing, and retained a compact 280px visual below the primary choices on narrow screens. Shared logo assets, gameplay and analytics are unchanged.
 - DR-043 supersedes the preceding hero asset choice only. Focused/source/hosted/browser/release results are retained in the associated PR. Physical-device appearance remains separate.
+
+## November 28, 2026 — Phone entry and post-game flow (UX-040)
+
+- Continued the founder-approved phone/GIGA/post-game work after the execution workspace dropped offline. Current main was read through GitHub; no local execution or phone rendering is claimed.
+- GIGA becomes an accessible link with a visible game-hub caption. Added compact phone spacing and genuine 44px return/account help link targets while preserving the supplied artwork and primary quiz/lesson choices.
+- Existing board games already expose replay, review and hub navigation. Added share entry points, another-game navigation on saved quiz results, and explicit Memory Grid replay. Returning from a finished Daily selects Speed setup without creating a run.
+- Share controls are user-initiated and accept only three fixed public routes. No current-page query, fragment, score, identity or wallet is shared; cancellation does not trigger clipboard fallback.
+- In-memory source checks and a synthetic share/privacy simulation pass. Reproduced the existing BACKLOG generator exactly before applying the new task. Hosted tests, generated-page checks, Preview and final release results follow in the PR; physical-phone acceptance remains separate.

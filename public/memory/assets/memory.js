@@ -70,6 +70,7 @@ const start = () => {
   $('[data-board-title]').focus({ preventScroll: true });
 };
 $('[data-start]').addEventListener('click', start);
+$('[data-replay-memory]').addEventListener('click', start);
 $('[data-close-pair]').addEventListener('click', () => {
   const first = game.revealed[0]; game = closeMemoryComparison(game); render();
   $('[data-feedback]').textContent = 'Try another pair. You can take as many attempts as you need.';

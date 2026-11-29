@@ -113,6 +113,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-037 | P1 | done | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
 | UX-038 | P1 | needs-evidence | Replace the homepage constellation with the official Geek Protocol logo | Maintainer implements the authorized visual correction; founder confirms actual-phone appearance |
 | UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
+| UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1740,3 +1741,20 @@ Acceptance:
 - Keep original shared logos, navigation, gameplay and analytics behavior; verify asset alpha, page links and continuity, plus hosted preview/release.
 
 Evidence/specification: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/assets/giga-kaspa-map-hero-v1.webp](../../public/assets/giga-kaspa-map-hero-v1.webp), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css).
+
+## UX-040: Polish phone entry and connect replay, next-game and safe sharing paths
+
+**P1 / needs-evidence.** Owner: Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned. Dependencies: none.
+
+Next action: Inspect the exact-head hosted checks and Preview before release. Record deployment in the associated PR. Confirm appearance on a real phone separately; compare later analytics under the corrected coverage.
+
+Acceptance:
+
+- GIGA is a named keyboard-accessible link to Geek Games with a visible caption, focus indicator and the existing fixed games-choice analytics category.
+- At phone widths the hero uses compact spacing, flexible game buttons and at least 44px account/help links while keeping quiz and learning choices first.
+- A finished Daily offers Speed setup for another quiz without automatically creating a run or replaying the daily allowance.
+- Quiz results and Memory Grid expose another-game navigation; Memory completion can explicitly shuffle a new board. Existing board-game replay and review behavior remains.
+- Share buttons send only fixed public game URLs after a user click; native cancellation never copies, repeated pending clicks are suppressed, and unsupported/failed sharing provides a manual public link.
+- Phone finish dialogs can scroll to every action. Hosted behavior/security/site/continuity checks must pass; source, rendered Preview, deployment and physical-phone acceptance are recorded separately.
+
+Evidence/specification: [docs/MOBILE-GAME-JOURNEY.md](../../docs/MOBILE-GAME-JOURNEY.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [public/assets/share-game.js](../../public/assets/share-game.js), [tests/share-game-client.test.js](../../tests/share-game-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js).

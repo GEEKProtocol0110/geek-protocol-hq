@@ -371,5 +371,11 @@
     "status": "implemented-device-review-open",
     "evidence": "docs/HOME-GIGA-MAP.md",
     "nextAction": "The founder selected GIGA holding the map and Kaspa emblem. Hosted/browser/final release evidence is retained in the associated PR; actual-phone appearance remains separate."
+  },
+  "mobileGameJourney": {
+    "task": "UX-040",
+    "status": "implemented-device-review-open",
+    "evidence": "docs/MOBILE-GAME-JOURNEY.md",
+    "nextAction": "The founder approved phone polish, a clickable GIGA and post-game replay/next-game/share review. Exact-head hosted checks, Preview and release results are retained in the associated PR; physical-device acceptance remains separate."
   }
 }
