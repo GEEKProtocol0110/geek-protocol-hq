@@ -115,6 +115,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
 | UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
 | AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
+| SEC-001 | P0 | in-progress | Triage the 22-item security review and harden privileged access | Maintainer; founder reviews release; independent reviewer unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1774,3 +1775,18 @@ Acceptance:
 - Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance.
 
 Evidence/specification: [docs/WALLET-PROOF-ORIGIN-ORDER.md](../../docs/WALLET-PROOF-ORIGIN-ORDER.md), [server/identity.js](../../server/identity.js), [tests/passkeys.test.js](../../tests/passkeys.test.js), [tests/exact-origins.test.js](../../tests/exact-origins.test.js).
+
+## SEC-001: Triage the 22-item security review and harden privileged access
+
+**P0 / in-progress.** Owner: Maintainer; founder reviews release; independent reviewer unassigned. Dependencies: none.
+
+Next action: Inspect refreshed #306 exact-head CI and obtain independent review. Before merge, privately provision distinct Production and Preview owner/MFA credentials, verify recovery and confirm external role-header callers are migrated.
+
+Acceptance:
+
+- Each of the 22 findings has source evidence, disposition and required acceptance without promoting unverified claims.
+- Owner fallback removed, production owner credentials separated from role keys, and missing MFA cannot restore legacy privileged access.
+- Login and CCE/audit/payout-review credential attempts are bounded across User-Agent and endpoint changes, with failing-baseline/passing-candidate regressions.
+- Applicable real-Redis regressions, full verification and continuity checks pass; production provisioning, independent review, merge and deployment recorded separately.
+
+Evidence/specification: [docs/SECURITY-REVIEW-22.md](../../docs/SECURITY-REVIEW-22.md), [docs/OPERATOR-SECURITY.md](../../docs/OPERATOR-SECURITY.md), [tests/operations-mfa.test.js](../../tests/operations-mfa.test.js), [security/review-main-rules.json](../../security/review-main-rules.json).

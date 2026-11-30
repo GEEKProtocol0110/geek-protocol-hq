@@ -2,7 +2,7 @@
 
 Generated from the maintained JSON by `npm run continuity:write`. Update the source record, then regenerate. [Start Here](../../START-HERE.md).
 
-Record date: 2026-11-29. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
+Record date: 2026-11-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
 
 ## Last verified product release
 
@@ -25,9 +25,9 @@ Record date: 2026-11-29. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 ## Current work and pickup
 
-**AUTH-008: source-candidate.** Validate wallet request origins before consuming fresh passkey grants or issued wallet challenges.
+**SEC-001: source-candidate.** Refresh owner MFA enforcement on current HQ; secure enrollment, recovery and release remain pending.
 
-Next task: **AUTH-008**. Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.
+Next task: **SEC-001**. Inspect refreshed #306 exact-head CI and obtain independent review. Before merge, privately provision distinct Production and Preview owner/MFA credentials, verify recovery and confirm external role-header callers are migrated.
 
 ## Holds
 

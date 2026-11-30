@@ -1761,3 +1761,39 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Focused suites pass 81/81 with isolated Redis 7.2.5. Full verification and hosted exact-head results follow in the PR; actual-device and independent acceptance remain open. Broader profile/game/economy deletion guards remain separate.
 
 - **Final local verification:** Full local verification passes: 1032 application tests with required isolated Redis 7.2.5/concurrency two, plus nine Testnet and nine Mainnet offline signer tests (1050 total), zero failures/skips. All remaining verify components and directory checks pass, including 341 security assertions. Initial security-check failure was a stale source-string assertion after moving origin validation; it now checks early validation and exact origin comparison. Hosted exact-head, independent review and physical-device acceptance remain separate.
+
+
+## November 16, 2026 — SEC-001 22-item triage and owner-access hardening
+
+- **Base/branch:** b7521c6db2087d0c40580afa443104f33f4cd212; `codex/security-review-22`. [Detailed review](../SECURITY-REVIEW-22.md) covers all 22 items, including corrections to the body-limit, dependency, Redis-skip and CSP allegations.
+- **Candidate:** remove CCE owner fallback, require distinct production owner key/MFA, prohibit missing-MFA role-key fallback, use network-based login limits and shared pre-auth role-route limits. Update private setup/login guidance and legacy test fixtures; no production secrets inspected or configured.
+- **Evidence:** four new tests fail on original code and pass on candidate. Complete application suite: 969 passed, zero failures/skips, real isolated Redis. First full run lacked the isolated worker SDK; supplying the existing pinned worker installation resolved that environment issue. Full verify follows after continuity generation.
+- **GitHub rules:** public effective-main/ruleset API snapshot confirms active ruleset 26214524, required PR/checks and non-fast-forward/deletion restrictions, but zero required approvals. Public response omits bypass actors. No settings changed.
+- **Open:** deeper races/answer-leak/recovery assessment remains deferred as requested, plus origin selection, upstream costs, browser sink inventory, evidence matrix, external audit and production/recovery acceptance. Published payout/CCE/collection gates unchanged.
+- **Release:** unmerged source candidate. Production private ops will fail closed without separately provisioned owner/MFA; no environment or money movement authorized or performed.
+
+- **Final local verification:** `npm run verify` passed 984 tests/checks (969 application, nine testnet signer, six mainnet signer), zero failures/skips, with real Redis; 325 security assertions and all bank, archive, repository, economy, continuity, metadata and whitepaper checks passed. Both worker signature audits passed (11 registry signatures and one attestation each). Root signature audit failed `EMISSINGSIGNATUREKEY` for `@peculiar/x509@2.2.0`; root provenance verification remains unresolved and is not reported as passed.
+
+- **Saved review:** draft [PR #306](https://github.com/GEEKProtocol0110/geek-protocol-hq/pull/306), remote source `476f18922a9c06c2b2c569e93102f0c7b81f6c36`, verified tree `01da2fd1015f3c4e03bcaf8c8da18fdd2feed2bc` equal to local `459b4c0ba05a13b0f482de32ceecfed61823f963`. Both Vercel preview statuses succeeded. Required GitHub verification, independent review, production owner/MFA provisioning and founder merge remain pending; no release. Local author/committer uses noreply, but the connector publisher did not inherit it; publisher metadata remains a separate item-18 follow-up.
+
+
+## November 17, 2026 — SEC-001 Claude handoff follow-up
+
+- **Scope:** add signed-in dashboard-budget/backoff and Preview/NODE_ENV MFA regressions; record four rollout concerns in [the 22-item review](../SECURITY-REVIEW-22.md). No runtime authorization change.
+- **Internal checks:** 13 operations MFA tests pass against real isolated Redis, including all prior regressions. Full verification follows before publication.
+- **Blockers:** HQ configuration metadata lists neither dedicated owner token nor authenticator (zero hidden Production entries); provisioning/recovery and external Geek Bot callers require operator confirmation before merge. No secrets read/decrypted/provisioned and no bot message sent. Global rate-counter pipeline atomicity remains open for separate work.
+- **Existing remote evidence:** verify run 44012581468 passed on fd08a3c; no submitted reviews/threads returned. Fresh exact-head checks are required for the follow-up. Source-only, no merge/deployment.
+
+- **Follow-up final checks:** full verify passed 986 tests/checks (971 application, nine testnet signer, six mainnet signer), zero failures/skips, with real Redis and 325 security assertions. Production provisioning/external caller confirmation still pending; no runtime policy or environment change.
+
+- **Saved follow-up:** draft [PR #306](https://github.com/GEEKProtocol0110/geek-protocol-hq/pull/306) source `82d14b96e9d981b050a94d22c18b18d45c1deb01`, tree `23b822fdd98fca14659726bf8ddc6b1465aa25c7` exactly matches local `5ce574a5b8dec5702e171e17aabd63fb12655a6b`. Exact-origin work is independently staged in draft [PR #307](https://github.com/GEEKProtocol0110/geek-protocol-hq/pull/307). No merge; provisioning, external caller confirmation and fresh remote verification remain pending. This handoff update changes no runtime code.
+
+
+## November 30, 2026 — Owner MFA candidate refresh (SEC-001 / #306)
+
+- Read Git Bot's reconciled queue, current open PRs and the already merged #338. Its exact-head CI passed, Production 8012b86 is READY, and the canonical health check returned HTTP 200/storage connected at 07:39:16 UTC (2:39:16 AM Detroit). The PR describes the accepted post-journal broadcast race; this is not a promise that deletion can atomically cancel a chain transfer. Payout gates remain off.
+- Refreshed the held #306 candidate on current main 8012b86, preserving #333/#334/#338 auth/deletion guards, wallet UI work, top-wallets and shared atomic rate limits. Conflicts were maintained-record JSON, generated views and appended worklog history.
+- Metadata-only Vercel inspection returned no OPS_ACCESS_TOKEN or OPS_TOTP_SECRET entries and zero hidden Production entries. No secret values were decrypted, generated or changed. Provisioning, recovery and external role-header caller migration remain prerequisites to merge.
+- Verification results and exact published-head evidence follow below and in #306. No production deployment, billing or payout activation is authorized by this draft refresh.
+
+- **Final local validation:** November 30 integration on main 8012b86 preserves all later features and the atomic shared limiter. Owner-enforcement runtime files match prior #306 bdb91e2. Full local verification: 1099 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1117 total), zero failures/skips; 341 security assertions and all supporting verify/directory checks pass. Focused suite 82/82 after worker installation completed; an initial install-time module-resolution failure is retained in the report. No credential provisioning or deployment acceptance.

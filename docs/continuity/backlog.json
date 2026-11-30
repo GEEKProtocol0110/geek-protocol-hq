@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2791,6 +2791,34 @@
       "validationEvidence": [
         "Two regressions fail on unchanged main 4a8a016 because the unused grant/challenge becomes null, then pass after early request-origin validation. Focused passkey, exact-origin, deletion-guard, account-deletion and wallet suites pass 81/81 with isolated Redis 7.2.5.",
         "Full local verification passes: 1032 application tests with required isolated Redis 7.2.5/concurrency two, plus nine Testnet and nine Mainnet offline signer tests (1050 total), zero failures/skips. All remaining verify components and directory checks pass, including 341 security assertions. Initial security-check failure was a stale source-string assertion after moving origin validation; it now checks early validation and exact origin comparison. Hosted exact-head, independent review and physical-device acceptance remain separate."
+      ]
+    },
+    {
+      "id": "SEC-001",
+      "priority": "P0",
+      "status": "in-progress",
+      "title": "Triage the 22-item security review and harden privileged access",
+      "owner": "Maintainer; founder reviews release; independent reviewer unassigned",
+      "nextAction": "Inspect refreshed #306 exact-head CI and obtain independent review. Before merge, privately provision distinct Production and Preview owner/MFA credentials, verify recovery and confirm external role-header callers are migrated.",
+      "acceptance": [
+        "Each of the 22 findings has source evidence, disposition and required acceptance without promoting unverified claims.",
+        "Owner fallback removed, production owner credentials separated from role keys, and missing MFA cannot restore legacy privileged access.",
+        "Login and CCE/audit/payout-review credential attempts are bounded across User-Agent and endpoint changes, with failing-baseline/passing-candidate regressions.",
+        "Applicable real-Redis regressions, full verification and continuity checks pass; production provisioning, independent review, merge and deployment recorded separately."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/SECURITY-REVIEW-22.md",
+        "docs/OPERATOR-SECURITY.md",
+        "tests/operations-mfa.test.js",
+        "security/review-main-rules.json"
+      ],
+      "validationEvidence": [
+        "Four new regression tests fail against b7521c6 and pass with the source candidate. Full npm run verify passes: 969 application tests plus 9 testnet and 6 mainnet signer checks (984 total), zero failures/skips, real isolated Redis; 325 security assertions and all generated/content checks pass.",
+        "Public GitHub API confirms active main ruleset 26214524, required PR/checks and non-fast-forward/deletion blocks; required approval count is zero, bypass actors not exposed. No settings changed.",
+        "npm audit signatures succeeds for both isolated worker graphs (11 registry signatures and one attestation each). Root graph verification exits EMISSINGSIGNATUREKEY for @peculiar/x509@2.2.0: missing corresponding public key(s) for attestations; root provenance verification remains unresolved, not passed.",
+        "November 17 Claude follow-up: 13 MFA regressions pass, including signed-in owner 429/backoff without session revocation and Preview with NODE_ENV=production requiring MFA. Full verify passes 986 checks (971 application, nine testnet and six mainnet signer), zero failures/skips, real Redis; 325 security assertions. Production provisioning, external callers and global rate-counter atomicity remain open.",
+        "November 30 integration on main 8012b86 preserves all later features and the atomic shared limiter. Owner-enforcement runtime files match prior #306 bdb91e2. Full local verification: 1099 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1117 total), zero failures/skips; 341 security assertions and all supporting verify/directory checks pass. Focused suite 82/82 after worker installation completed; an initial install-time module-resolution failure is retained in the report. No credential provisioning or deployment acceptance."
       ]
     }
   ]
