@@ -98,7 +98,8 @@ check(identity.includes('randomBytes(32)'), 'wallet challenges include a 256-bit
 check(identity.includes("redis('GETDEL'"), 'wallet challenges and authorizations are atomically consumed');
 check(identity.includes('geek-identity-bind-v1'), 'wallet and player bindings use an atomic compare-and-set transition');
 check(identityRecords.includes('CHALLENGE_TTL_SECONDS = 5 * 60'), 'wallet challenges expire after five minutes');
-check(identity.includes("challenge.origin !== canonicalOrigin(req)"), 'wallet proofs are rechecked against the exact requesting origin');
+check(/export const verifyIdentityChallenge =[\s\S]*?const origin = canonicalOrigin\(req\);[\s\S]*?const challenge = await consumeChallenge\(session, challengeId\);[\s\S]*?challenge.origin !== origin/.test(identity), 'wallet proofs are rechecked against the exact requesting origin before consumption');
+check(/export const createIdentityChallenge =[\s\S]*?const origin = canonicalOrigin\(req\);[\s\S]*?await consumePasskeyGrant\(session, token, 0\)/.test(identity), 'wallet challenge creation validates the origin before consuming fresh account proof');
 check(identity.includes('decodeIdentityRecord') && playerSession.includes('decodeIdentityRecord'), 'identity and linked sessions validate stored wallet records');
 check(playerSession.includes('decodeSessionRecord') && playerSession.includes('validateSessionRecord'), 'session records are validated before reads and writes');
 check(identity.includes('decodeChallengeRecord') && identity.includes('decodeAuthorizationRecord'), 'one-time proofs and payout authorizations validate stored records');

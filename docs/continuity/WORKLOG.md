@@ -1751,3 +1751,13 @@ The job mac is an explicit ordered field list, including each proof field. Chang
 - Existing board games already expose replay, review and hub navigation. Added share entry points, another-game navigation on saved quiz results, and explicit Memory Grid replay. Returning from a finished Daily selects Speed setup without creating a run.
 - Share controls are user-initiated and accept only three fixed public routes. No current-page query, fragment, score, identity or wallet is shared; cancellation does not trigger clipboard fallback.
 - In-memory source checks and a synthetic share/privacy simulation pass. Reproduced the existing BACKLOG generator exactly before applying the new task. Hosted tests, generated-page checks, Preview and final release results follow in the PR; physical-phone acceptance remains separate.
+
+
+## November 29, 2026 — Wallet proof origin-validation order (AUTH-008)
+
+- Continued HQ after the production Redis quota incident. Read the current Git Bot handoff and open PRs; #333 is already merged. Selected the remaining proof-consumption LOW rather than duplicating that merged work.
+- Confirmed that challenge creation consumes a passkey grant and wallet verification consumes a challenge before rejecting invalid request origins. Both new real-Redis/cryptographic regressions fail on unchanged main 4a8a016 because the original proof record is deleted.
+- Validate the request origin before either consumption. Valid-origin cross-site challenge mismatches still consume and reject; valid proofs remain single-use. Session, signature, expiration, deletion and economic boundaries are preserved.
+- Focused suites pass 81/81 with isolated Redis 7.2.5. Full verification and hosted exact-head results follow in the PR; actual-device and independent acceptance remain open. Broader profile/game/economy deletion guards remain separate.
+
+- **Final local verification:** Full local verification passes: 1032 application tests with required isolated Redis 7.2.5/concurrency two, plus nine Testnet and nine Mainnet offline signer tests (1050 total), zero failures/skips. All remaining verify components and directory checks pass, including 341 security assertions. Initial security-check failure was a stale source-string assertion after moving origin validation; it now checks early validation and exact origin comparison. Hosted exact-head, independent review and physical-device acceptance remain separate.

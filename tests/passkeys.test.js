@@ -11,7 +11,7 @@ import rankedHandler from '../api/ranked.js';
 import { profileHandler } from '../server/player-api.js';
 import { loadQuestionBank } from '../server/questions.js';
 import { passkeyAccountKey } from '../server/passkey-grants.js';
-import { identityPlayerKey } from '../server/identity-keys.js';
+import { identityChallengeKey, identityPlayerKey } from '../server/identity-keys.js';
 import { resetRestoredSessions } from '../scripts/reset-restored-sessions.mjs';
 import rewardsHandler from '../api/rewards.js';
 import { rewardAddressKey } from '../server/reward-addresses.js';
@@ -331,10 +331,10 @@ test('native snapshot recovery rejects restored cookies and proofs, then signs i
   } finally { activeFixture = fixture; await restored.close(); }
 });
 
-const walletLink = async (cookie, token, secret = '7') => {
+const walletLink = async (cookie, token, secret = '7', headers = {}) => {
   const key = new kaspa.PrivateKey(secret.padStart(64, '0')), object = key.toAddress('mainnet');
   const address = object.toString(); object.free(); key.free();
-  const issued = await call(identityHandler, cookie, { action: 'challenge', address, token });
+  const issued = await call(identityHandler, cookie, { action: 'challenge', address, token }, 'POST', headers);
   const submit = () => call(identityHandler, cookie, { action: 'verify', challengeId: issued.body.challenge.challengeId,
     signature: kaspa.signMessage({ message: issued.body.challenge.message, privateKey: secret.padStart(64, '0') }) });
   return { address, issued, submit };
@@ -396,6 +396,47 @@ test('wallet-link proof is session-bound, expires and cannot authorize two chall
   const again = await returnWithPasskey(cookie, enrolled.key, player, 3), current = cookieFrom(again);
   assert.equal((await walletLink(current, again.body.grant.token)).issued.statusCode, 201);
   assert.equal((await walletLink(current, again.body.grant.token, '8')).issued.body.code, 'WALLET_LINK_REAUTH_REQUIRED');
+});
+
+test('invalid request origins cannot consume fresh wallet-link passkey proof', async () => {
+  const enrolled = await enroll(await session());
+  const grantKey = 'geek:passkey:grant:v1:' + hash(enrolled.grant).toString('hex');
+  const original = await fixture.command('GET', grantKey);
+  assert.ok(original);
+  for (const headers of [
+    { origin: 'https://attacker.example' },
+    { origin: origin + '/' },
+    { host: 'attacker.vercel.app', origin: 'https://attacker.vercel.app' },
+    { 'x-forwarded-host': 'attacker.example' },
+    { 'sec-fetch-site': 'cross-site' }
+  ]) {
+    const rejected = await walletLink(enrolled.cookie, enrolled.grant, '7', headers);
+    assert.ok([400, 409].includes(rejected.issued.statusCode), JSON.stringify(rejected.issued.body));
+    assert.match(rejected.issued.body.code, /^IDENTITY_ORIGIN_(INVALID|MISMATCH)$/);
+    assert.equal(await fixture.command('GET', grantKey), original, 'origin rejection must preserve the unused grant');
+    assert.deepEqual(await fixture.command('KEYS', identityChallengeKey('*')), []);
+  }
+  const accepted = await walletLink(enrolled.cookie, enrolled.grant);
+  assert.equal(accepted.issued.statusCode, 201, JSON.stringify(accepted.issued.body));
+  assert.equal(await fixture.command('GET', grantKey), null, 'a valid challenge still consumes fresh proof once');
+  assert.equal((await accepted.submit()).statusCode, 200);
+});
+
+test('invalid request origins cannot consume an issued wallet challenge', async () => {
+  const cookie = await session(), link = await walletLink(cookie);
+  assert.equal(link.issued.statusCode, 201);
+  const challenge = link.issued.body.challenge, challengeKey = identityChallengeKey(challenge.challengeId);
+  const original = await fixture.command('GET', challengeKey);
+  const body = { action: 'verify', challengeId: challenge.challengeId,
+    signature: kaspa.signMessage({ message: challenge.message, privateKey: '7'.padStart(64, '0') }) };
+  for (const headers of [{ origin: 'https://attacker.example' }, { 'x-forwarded-proto': 'http' }]) {
+    const rejected = await call(identityHandler, cookie, body, 'POST', headers);
+    assert.ok([400, 409].includes(rejected.statusCode), JSON.stringify(rejected.body));
+    assert.match(rejected.body.code, /^IDENTITY_ORIGIN_(INVALID|MISMATCH)$/);
+    assert.equal(await fixture.command('GET', challengeKey), original, 'origin rejection must preserve the unused challenge');
+  }
+  assert.equal((await link.submit()).statusCode, 200);
+  assert.equal((await link.submit()).body.code, 'IDENTITY_CHALLENGE_INVALID');
 });
 
 test('a wallet challenge prepared before passkey enrollment cannot bypass fresh proof', async () => {
