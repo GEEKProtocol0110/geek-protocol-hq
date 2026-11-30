@@ -173,3 +173,20 @@ test("a deleted seller's open sticker offer is closed for the buyer and nothing 
   assert.equal(await fixture.command('EXISTS', profileKeyFor(buyer)), 0);
   assert.equal(JSON.parse(await fixture.command('GET', `geek:sticker-trade:${id}`)).status, 'open');
 });
+
+test("a live buyer gets the normal 'offer closed' response for a deleted seller, and the listing hides the seller", async () => {
+  const buyer = await session(), seller = 'f'.repeat(32), live = '2'.repeat(32), id = 'cd'.repeat(16), other = 'ef'.repeat(16);
+  const offer = (tradeId, sellerId, sellerName) => ({ id: tradeId, sellerId, sellerName, giveSticker: 'giga-core', giveQuantity: 1, wantSticker: 'kaspa-k', wantQuantity: 1, status: 'open', createdAt: Date.now(), expiresAt: Date.now() + 60_000 });
+  for (const [tradeId, sellerId, name] of [[id, seller, 'Deleted Seller'], [other, live, 'Live Seller']]) {
+    await fixture.command('SET', `geek:sticker-trade:${tradeId}`, JSON.stringify(offer(tradeId, sellerId, name)));
+    await fixture.command('ZADD', 'geek:sticker-trades:open', String(Date.now() + 60_000), tradeId);
+  }
+  await tombstone(seller);
+  const accepted = await call(sessionHandler, buyer, { action: 'accept-trade', tradeId: id }, 'POST', { service: 'collectibles' });
+  assert.equal(accepted.statusCode, 409, JSON.stringify(accepted.body)); assert.equal(accepted.body.code, 'STICKER_TRADE_CLOSED');
+  const listed = await call(sessionHandler, buyer, undefined, 'GET', { service: 'collectibles' });
+  assert.equal(listed.statusCode, 200, JSON.stringify(listed.body));
+  const text = JSON.stringify(listed.body);
+  assert.doesNotMatch(text, /Deleted Seller/, "a deleted seller's offer and public name are not listed");
+  assert.match(text, /Live Seller/, 'live offers still list');
+});

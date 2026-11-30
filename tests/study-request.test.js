@@ -45,3 +45,11 @@ test('Study preserves conflicts for resume and clears timers on completed respon
   assert.equal((await success.call('/api/ranked/?service=study')).run.id, 'same-run');
   assert.equal(success.cleared(), 1);
 });
+
+test('Study treats a deleted account (410 ACCOUNT_DELETED) like an ended session', async () => {
+  const message = 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.';
+  const c = client(async () => ({ ok: false, status: 410, json: async () => ({ ok: false, code: 'ACCOUNT_DELETED', error: message }) }));
+  await assert.rejects(c.call('/api/ranked/?service=study', { action: 'resume', runId: 'saved-run' }), e => e.status === 401 && e.code === 'ACCOUNT_DELETED' && e.message === message);
+  const other = client(async () => ({ ok: false, status: 410, json: async () => ({ ok: false, code: 'SOMETHING_ELSE', error: 'Gone.' }) }));
+  await assert.rejects(other.call('/api/ranked/?service=study'), e => e.status === 410, 'only ACCOUNT_DELETED maps to the ended-session flow');
+});

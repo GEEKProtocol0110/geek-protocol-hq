@@ -1,4 +1,4 @@
-import { guardedEval, isPlayerDeleted } from './deletion-guard.js';
+import { deletedPlayerKey, guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { recordAuditEvent } from './audit.js';
 import { isStickerId, stickerCatalog } from './collectibles.js';
@@ -144,7 +144,12 @@ export const listStickerTrades = async (playerId, limit = 30) => {
   const ids = await redis('ZREVRANGE', TRADE_INDEX, 0, Math.max(0, Math.min(50, limit) - 1));
   const stored = ids.length ? await pipeline(ids.map((id) => ['GET', tradeKey(id)])) : [];
   const now = Date.now();
-  return stored.map(parseStoredJson).filter((offer) => offer?.status === 'open' && Number(offer.expiresAt) > now).map((offer) => safeOffer(offer, playerId)).filter(Boolean);
+  const open = stored.map(parseStoredJson).filter((offer) => offer?.status === 'open' && Number(offer.expiresAt) > now);
+  // A deleted seller's offers (and public seller name) are hidden; accepting one is refused as closed.
+  const sellers = [...new Set(open.map((offer) => String(offer.sellerId || '')).filter(Boolean))];
+  const tombstones = sellers.length ? await pipeline(sellers.map((id) => ['EXISTS', deletedPlayerKey(id)])) : [];
+  const deleted = new Set(sellers.filter((id, index) => Number(tombstones[index]) === 1));
+  return open.filter((offer) => !deleted.has(String(offer.sellerId || ''))).map((offer) => safeOffer(offer, playerId)).filter(Boolean);
 };
 
 export const createStickerTrade = async ({ playerId, sellerName, giveSticker, giveQuantity, wantSticker, wantQuantity }) => {

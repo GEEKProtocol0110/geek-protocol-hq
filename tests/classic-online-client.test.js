@@ -9,10 +9,12 @@ import {Chess} from '../public/games/chess/vendor/chess.js';
 import {legalCheckers} from '../public/games/classics/checkers-engine.js';
 import {newOnlineRoom,onlineView,transitionOnline} from '../server/classic-online.js';
 const tick=()=>new Promise(r=>setImmediate(r));
+let override=null;
 function client(){
  let stored=null,poll,calls=[];
  const f=clientFixture(async(url,options={})=>{
   calls.push({url,body:options.body});
+  if(override)return override(url,options);
   if(url==='/api/session')return Response.json({ok:true,player:{name:'Host Geek'}});
   if(options.method==='POST'){
    const b=JSON.parse(options.body);if(b.action==='create')stored=newOnlineRoom({code:'PLAY-0123456789AB',game:b.game,visibility:b.visibility,player:{id:'host',name:'Host Geek'}});else stored=transitionOnline(stored,'host',b.action,b);
@@ -45,4 +47,13 @@ test('online Battle Geek deploys through controls and never renders an unscanned
  await f.node('#board').children[1].children.find(b=>b.textContent==='Deploy fleet').emit('click');await tick();assert.equal(f.getStored().position.ready[0],true);
  f.guest('move',{kind:'deploy',fleet:[[0,1,2,3,4],[10,11,12,13],[20,21,22],[30,31,32],[40,41]],revision:f.getStored().revision});await f.poll();
  const enemy=f.node('#board').children[0].children[1].children[1];assert.equal(enemy.children.length,100);assert.equal(enemy.children.every(b=>b.getAttribute('aria-label').endsWith('unknown')),true);await enemy.children[0].emit('click');await tick();assert.equal(f.getStored().position.shots[0][0],true);assert.equal(f.getStored().position.turn,1);
+});
+test('online client ends the session on 410 ACCOUNT_DELETED exactly like 401',async()=>{
+ const message='This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.';
+ const f=client();await f.node('#connect').emit('click');await tick();f.node('#game-type').value='chess';f.node('#visibility').value='private';await f.node('#create-form').emit('submit');await tick();
+ assert.equal(f.getStored().state,'waiting');assert.equal(f.node('#connect-panel').hidden,true);
+ override=async()=>Response.json({ok:false,code:'ACCOUNT_DELETED',error:message},{status:410});
+ try{await f.poll();}finally{override=null;}
+ assert.equal(f.node('#game-panel').hidden,true);assert.equal(f.node('#lounge').hidden,true);assert.equal(f.node('#connect-panel').hidden,false);
+ assert.equal(f.node('#notice').textContent,message);
 });

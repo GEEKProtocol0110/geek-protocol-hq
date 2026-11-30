@@ -1,4 +1,4 @@
-import { guardedEval, isPlayerDeleted } from './deletion-guard.js';
+import { deletedPlayerKey, guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { privateRankedContext, privateRankedProof } from '../workers/mainnet/eligibility.mjs';
 import { jobMac, jobMacMatches, jobMacSecret } from '../workers/mainnet/job-mac.mjs';
@@ -240,6 +240,47 @@ const saveJob = async (key, raw, job, lease, terminal, stuckScore = '') => {
   if (result !== 1) throw new Error('MAINNET_PAYOUT_STATE_CHANGED');
   return job;
 };
+// A deleted player's not-yet-signed job leaves the queue unpaid, and its earning lock and its share of
+// the global, player and address daily caps are released in the same script. Only a `queued` job with no
+// journal and no signed marker qualifies: anything past signing may already be on chain and keeps its
+// normal bookkeeping (see the claim loop).
+const DELETED_RELEASE = `-- geek-mainnet-payout-deleted-release-v1
+if redis.call('EXISTS', KEYS[9]) == 0 then return 0 end
+if redis.call('GET', KEYS[10]) ~= ARGV[5] then return 0 end
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+local signedKind = redis.call('TYPE', KEYS[4]).ok
+if signedKind ~= 'none' and signedKind ~= 'hash' then return -2 end
+if redis.call('HEXISTS', KEYS[4], ARGV[2]) == 1 then return -1 end
+for _, i in ipairs({2, 3}) do
+  local kind = redis.call('TYPE', KEYS[i]).ok
+  if kind ~= 'none' and kind ~= 'zset' then return -2 end
+end
+for i = 5, 8 do
+  local kind = redis.call('TYPE', KEYS[i]).ok
+  if kind ~= 'none' and kind ~= 'string' then return -2 end
+end
+redis.call('ZREM', KEYS[2], ARGV[2])
+redis.call('ZADD', KEYS[3], ARGV[3], ARGV[2])
+if redis.call('GET', KEYS[5]) == ARGV[2] then redis.call('DEL', KEYS[5]) end
+for i = 6, 8 do
+  local spent = redis.call('GET', KEYS[i])
+  if spent and string.match(spent, '^%d+$') then
+    if tonumber(spent) <= tonumber(ARGV[4]) then redis.call('DEL', KEYS[i]) else redis.call('DECRBY', KEYS[i], ARGV[4]) end
+  end
+end
+return 1`;
+export const deletedJobReleasable = job => job?.state === 'queued' && !job.journal && !job.transactionHash;
+const releaseDeletedJob = async (job, raw, lease) => {
+  if (!deletedJobReleasable(job) || !/^[1-9][0-9]*$/.test(String(job.amount || ''))) return false;
+  const day = payoutDay(job.createdAt);
+  const result = await redis('EVAL', DELETED_RELEASE, 10, payoutJobKey(job.id), payoutIndexKey, payoutQuarantineKey, payoutSignedKey,
+    payoutEarnKey(job.id), payoutDayKey(day), payoutPlayerDayKey(day, job.playerId), payoutAddressDayKey(day, job.recipient),
+    deletedPlayerKey(job.playerId), leaseKey, raw, job.id, String(Date.now()), job.amount, lease);
+  if (result === -2) throw new Error('MAINNET_PAYOUT_RECORD_INVALID');
+  if (result !== 1) return false;
+  console.info(JSON.stringify({ event: 'mainnet-payout-quarantine', code: 'PAYOUT_ACCOUNT_DELETED', released: true }));
+  return true;
+};
 const quarantineJob = async (id, code) => {
   await redis('ZADD', payoutQuarantineKey, String(Date.now()), id);
   await redis('ZREM', payoutIndexKey, id);
@@ -267,7 +308,8 @@ const savePreparedJob = async (key, raw, job, lease) => {
       [raw, JSON.stringify(job), lease, job.id, job.journal.reveal.id], job.playerId);
   } catch (error) {
     if (error.message !== 'ACCOUNT_DELETED') throw error;
-    await quarantineJob(job.id, 'PAYOUT_ACCOUNT_DELETED');
+    // The journal was refused, so nothing was stored or broadcast: the stored job is still the queued `raw`.
+    await releaseDeletedJob(JSON.parse(raw), raw, lease);
     throw new Error('MAINNET_PAYOUT_ACCOUNT_DELETED');
   }
   if (result === -1) throw new Error('MAINNET_PAYOUT_ALREADY_SIGNED');
@@ -306,9 +348,14 @@ export async function mainnetPayoutWorkerHandler(req, res) {
         const signedReveal = await redis('HGET', payoutSignedKey, candidate.id);
         if (signedReveal && candidate.journal?.reveal?.id !== signedReveal) { await quarantineJob(id, 'PAYOUT_ALREADY_SIGNED'); continue; }
         if (candidate.state === 'indexed-confirmed' || candidate.state === 'stuck') { await redis('ZREM', payoutIndexKey, id); continue; }
-        // A deleted player is never paid, even for a payout queued before deletion: the job leaves the
-        // active queue unpaid (its record is kept as-is) and is held in quarantine for operator review.
-        if (await isPlayerDeleted(candidate.playerId)) { await quarantineJob(id, 'PAYOUT_ACCOUNT_DELETED'); continue; }
+        // A deleted player's job that was never signed leaves the queue unpaid, releasing its earning lock
+        // and cap share. A job past signing (prepared / awaiting-indexer) may already be on chain: deletion
+        // cannot undo a broadcast, so it keeps normal reconcile/submitted/check bookkeeping and keeps holding
+        // the one-at-a-time slot. HQ cannot tell "journal stored, not yet broadcast" from "broadcast, reply
+        // lost", so withholding it would risk recording a real transfer as unpaid while the next job is sent.
+        if (deletedJobReleasable(candidate) && await isPlayerDeleted(candidate.playerId)) {
+          if (await releaseDeletedJob(candidate, raw, lease)) continue;
+        }
         if (jobIsStuck(candidate)) {
           const journal = candidate.journal ? JSON.stringify(candidate.journal) : '';
           candidate.state = 'stuck'; candidate.stuckAt = Date.now();
@@ -337,7 +384,7 @@ export async function mainnetPayoutWorkerHandler(req, res) {
     let terminal = false;
     if (body.action === 'prepare') {
       if (job.state !== 'queued' || !validJournal(body.journal) || job.amount !== expectedRaw(job.proof)) throw new Error('MAINNET_PAYOUT_STATE_CHANGED');
-      if (await isPlayerDeleted(job.playerId)) { await quarantineJob(job.id, 'PAYOUT_ACCOUNT_DELETED'); throw new Error('MAINNET_PAYOUT_ACCOUNT_DELETED'); }
+      if (await isPlayerDeleted(job.playerId)) { await releaseDeletedJob(job, raw, body.lease); throw new Error('MAINNET_PAYOUT_ACCOUNT_DELETED'); }
       await checkAsset(config);
       job.journal = body.journal; job.transactionHash = body.journal.reveal.id; job.state = 'prepared'; job.preparedAt = Date.now();
     } else if (body.action === 'submitted') {

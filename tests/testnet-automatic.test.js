@@ -8,7 +8,7 @@ import rankedHandler from '../api/ranked.js';
 import operations from '../server/operations.js';
 import rewards from '../api/rewards.js';
 import { loadQuestionBank } from '../server/questions.js';
-import { autoIndex, autoJobKey, enrollmentKey, automaticConfig } from '../server/testnet-automatic.js';
+import { autoDeletedKey, autoIndex, autoJobKey, enrollmentKey, automaticConfig } from '../server/testnet-automatic.js';
 import { processPayment } from '../workers/testnet/process.mjs';
 import { identityPlayerKey } from '../server/identity-keys.js';
 import { rewardAddressKey } from '../server/reward-addresses.js';
@@ -550,6 +550,36 @@ test('a testnet payout queued before deletion is skipped at claim and cannot be 
   assert.equal(prepared.statusCode, 410, JSON.stringify(prepared.body)); assert.equal(prepared.body.code, 'ACCOUNT_DELETED');
   const saved = JSON.parse(await fixture.command('GET', autoJobKey(queued.id)));
   assert.equal(saved.state, 'queued'); assert.equal(saved.journal, undefined);
+  assert.deepEqual(await fixture.command('ZRANGE', autoIndex, 0, -1), [], 'the unstarted job left the claim window');
+  assert.deepEqual(await fixture.command('ZRANGE', autoDeletedKey, 0, -1), [queued.id], 'and is kept, unpaid, for review');
+});
+
+test('deleted players\' unstarted testnet jobs cannot starve live players; in-flight ones keep the one-at-a-time slot', async () => {
+  process.env.TESTNET_AUTO_APPROVED_WALLETS = [recipient, wallet(4), wallet(5)].join(','); process.env.TESTNET_AUTO_DAILY_LIMIT = '3';
+  const gone = await player(); await savedReceiving(gone);
+  let runId = await complete(gone); assert.equal((await play(gone, 'finish', { runId })).statusCode, 200);
+  const live = await player(); await savedReceiving(live, wallet(4));
+  runId = await complete(live); assert.equal((await play(live, 'finish', { runId })).statusCode, 200);
+  const [first, second] = await jobs();
+  assert.equal(first.playerId, gone.split('=')[1]);
+  await fixture.command('SET', deletedPlayerKey(gone.split('=')[1]), 'synthetic-deletion-marker');
+  const claim = (await worker({ action: 'claim' })).body;
+  assert.equal(claim.job.id, second.id, 'the live player is served');
+  assert.deepEqual(await fixture.command('ZRANGE', autoIndex, 0, -1), [second.id]);
+  await worker({ action: 'release', lease: claim.lease });
+  // A job already signed for a player deleted afterwards stays first and keeps normal bookkeeping.
+  const prepared = (await worker({ action: 'claim' })).body;
+  assert.equal((await step('prepare', prepared, prepared.job, { journal })).statusCode, 200);
+  await worker({ action: 'release', lease: prepared.lease });
+  await fixture.command('SET', deletedPlayerKey(live.split('=')[1]), 'synthetic-deletion-marker');
+  const third = await player(); await savedReceiving(third, wallet(5));
+  runId = await complete(third); await play(third, 'finish', { runId });
+  assert.equal((await jobs()).length, 2, 'the third player is queued behind the in-flight job');
+  const held = (await worker({ action: 'claim' })).body;
+  assert.equal(held.job.id, second.id, 'the possibly-broadcast job still holds the sender');
+  assert.equal(held.job.state, 'prepared');
+  const submitted = await step('submitted', held, held.job);
+  assert.equal(submitted.statusCode, 200); assert.equal(submitted.body.job.state, 'awaiting-indexer');
 });
 
 test('a deletion landing during testnet prepare is rechecked inside the job write', async () => {
