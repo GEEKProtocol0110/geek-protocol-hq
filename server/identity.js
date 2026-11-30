@@ -136,6 +136,8 @@ const recordRejectedProof = async (session, reason, challenge = {}) => {
 };
 
 export const createIdentityChallenge = async ({ req, session, address: rawAddress, publicKey: rawPublicKey, intent = 'identity', operation = 'set', payoutAddress: rawPayoutAddress = '', token }) => {
+  // Reject an invalid request origin before consuming one-time account proof.
+  const origin = canonicalOrigin(req);
   const { address, publicKey } = validateWalletProofInputs(rawAddress, rawPublicKey);
   const playerId = stablePlayerId(session);
   const addressHash = hashAuditIdentifier(address);
@@ -189,7 +191,6 @@ export const createIdentityChallenge = async ({ req, session, address: rawAddres
   const expiresAt = now + CHALLENGE_TTL_SECONDS * 1000;
   const challengeId = randomBytes(20).toString('hex');
   const nonce = randomBytes(32).toString('hex');
-  const origin = canonicalOrigin(req);
   const message = challengeMessage({ origin, intent: selectedIntent, address, payoutAddress, nonce, issuedAt: now, expiresAt });
   const challenge = {
     version: PROOF_VERSION,
@@ -282,8 +283,10 @@ const createPayoutAuthorization = async (session, challenge) => {
 };
 
 export const verifyIdentityChallenge = async ({ req, session, challengeId, signature }) => {
+  // Invalid request metadata must not burn a legitimate outstanding challenge.
+  const origin = canonicalOrigin(req);
   const challenge = await consumeChallenge(session, challengeId);
-  if (challenge.origin !== canonicalOrigin(req)) {
+  if (challenge.origin !== origin) {
     await recordRejectedProof(session, 'origin-mismatch', challenge);
     throw new Error('IDENTITY_ORIGIN_MISMATCH');
   }

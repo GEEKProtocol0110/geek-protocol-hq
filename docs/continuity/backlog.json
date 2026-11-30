@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2764,6 +2764,33 @@
         "tests/share-game-client.test.js",
         "tests/home-onboarding.test.js",
         "tests/ranked-client.test.js"
+      ]
+    },
+    {
+      "id": "AUTH-008",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Preserve unused wallet proofs when request-origin validation fails",
+      "owner": "Maintainer implements and verifies; founder reviews release; independent reviewer unassigned",
+      "nextAction": "Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.",
+      "dependsOn": [
+        "SEC-004"
+      ],
+      "acceptance": [
+        "Invalid-origin wallet challenge requests cannot consume a fresh passkey grant or store a challenge.",
+        "Invalid-origin wallet verification requests cannot consume an issued wallet challenge. A subsequent valid request succeeds once.",
+        "Existing allowed-origin mismatch, invalid-signature, wrong-session, expiry, replay and deletion refusals remain enforced.",
+        "Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance."
+      ],
+      "evidence": [
+        "docs/WALLET-PROOF-ORIGIN-ORDER.md",
+        "server/identity.js",
+        "tests/passkeys.test.js",
+        "tests/exact-origins.test.js"
+      ],
+      "validationEvidence": [
+        "Two regressions fail on unchanged main 4a8a016 because the unused grant/challenge becomes null, then pass after early request-origin validation. Focused passkey, exact-origin, deletion-guard, account-deletion and wallet suites pass 81/81 with isolated Redis 7.2.5.",
+        "Full local verification passes: 1032 application tests with required isolated Redis 7.2.5/concurrency two, plus nine Testnet and nine Mainnet offline signer tests (1050 total), zero failures/skips. All remaining verify components and directory checks pass, including 341 security assertions. Initial security-check failure was a stale source-string assertion after moving origin validation; it now checks early validation and exact origin comparison. Hosted exact-head, independent review and physical-device acceptance remain separate."
       ]
     }
   ]

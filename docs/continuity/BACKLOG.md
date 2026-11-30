@@ -114,6 +114,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-038 | P1 | needs-evidence | Replace the homepage constellation with the official Geek Protocol logo | Maintainer implements the authorized visual correction; founder confirms actual-phone appearance |
 | UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
 | UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
+| AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1758,3 +1759,18 @@ Acceptance:
 - Phone finish dialogs can scroll to every action. Hosted behavior/security/site/continuity checks must pass; source, rendered Preview, deployment and physical-phone acceptance are recorded separately.
 
 Evidence/specification: [docs/MOBILE-GAME-JOURNEY.md](../../docs/MOBILE-GAME-JOURNEY.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [public/assets/share-game.js](../../public/assets/share-game.js), [tests/share-game-client.test.js](../../tests/share-game-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js).
+
+## AUTH-008: Preserve unused wallet proofs when request-origin validation fails
+
+**P1 / in-progress.** Owner: Maintainer implements and verifies; founder reviews release; independent reviewer unassigned. Dependencies: SEC-004.
+
+Next action: Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.
+
+Acceptance:
+
+- Invalid-origin wallet challenge requests cannot consume a fresh passkey grant or store a challenge.
+- Invalid-origin wallet verification requests cannot consume an issued wallet challenge. A subsequent valid request succeeds once.
+- Existing allowed-origin mismatch, invalid-signature, wrong-session, expiry, replay and deletion refusals remain enforced.
+- Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance.
+
+Evidence/specification: [docs/WALLET-PROOF-ORIGIN-ORDER.md](../../docs/WALLET-PROOF-ORIGIN-ORDER.md), [server/identity.js](../../server/identity.js), [tests/passkeys.test.js](../../tests/passkeys.test.js), [tests/exact-origins.test.js](../../tests/exact-origins.test.js).
