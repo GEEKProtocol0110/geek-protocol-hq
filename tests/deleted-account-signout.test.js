@@ -47,7 +47,8 @@ test("a deleted account's cookie gets 410 from POST /api/session instead of a si
   const res = await call(sessionHandler, cookie, {});
   deleted(res, 'page-load session refresh'); cleared(res, 'page-load session refresh');
   assert.deepEqual(await sessions(), before, 'no new guest session was created');
-  deleted(await call(sessionHandler, cookie, { action: 'rename', displayName: 'Renamed' }), 'rename');
+  const rename = await call(sessionHandler, cookie, { action: 'rename', displayName: 'Renamed' });
+  deleted(rename, 'rename'); cleared(rename, 'rename');
   deleted(await call(sessionHandler, cookie, { displayName: 'Named start' }), 'named start');
   assert.deepEqual(await sessions(), before);
 });
@@ -77,4 +78,21 @@ test('live players are unaffected: session refresh keeps the same cookie and pla
   const res = await call(sessionHandler, cookie, {});
   assert.equal(res.statusCode, 200); assert.equal(cookieOf(res), cookie); assert.equal(res.body.player.name, 'Live Tester');
   assert.equal((await call(passkeysHandler, cookie, undefined, 'GET')).statusCode, 200);
+});
+
+test('the sign-in path after deletion does not loop: one POST expires the cookie, the next load is a fresh guest', async () => {
+  const { cookie, playerId } = await deviceB();
+  // Header read: 410, cookie deliberately kept (no silent guest from a GET).
+  const read = await call(passkeysHandler, cookie, undefined, 'GET');
+  deleted(read, 'header read'); assert.equal(read.headers['Set-Cookie'], undefined);
+  // Page-load / Start a new guest POST: 410 and the cookie is expired.
+  cleared(await call(sessionHandler, cookie, {}), 'session start');
+  // Reload without the expired cookie: the header is signed out (401), not deleted, and the start makes a guest.
+  assert.equal((await call(passkeysHandler, '', undefined, 'GET')).statusCode, 401);
+  const fresh = await call(sessionHandler, '', {}); assert.equal(fresh.statusCode, 200);
+  const status = await call(passkeysHandler, cookieOf(fresh), undefined, 'GET');
+  assert.equal(status.statusCode, 200); assert.equal(status.body.signedIn, false);
+  assert.notEqual(JSON.parse(await fixture.command('GET', `geek:session:${cookieOf(fresh).split('=')[1]}`)).playerId, playerId);
+  // A resent deleted cookie is still refused; it can never be revived.
+  deleted(await call(sessionHandler, cookie, {}), 'resent deleted cookie');
 });

@@ -29,7 +29,8 @@ export default async function handler(req, res) {
     const body = parseBody(req);
     const existing = await readSession(req);
     if (body.action === 'rename') {
-      if (!existing) throw new Error(isDeletedAccountRequest(req) ? 'ACCOUNT_DELETED' : 'SESSION_REQUIRED');
+      if (!existing && isDeletedAccountRequest(req)) { clearSessionCookie(res); throw new Error('ACCOUNT_DELETED'); }
+      if (!existing) throw new Error('SESSION_REQUIRED');
       if (typeof body.displayName !== 'string' || body.displayName.length > 24 || !cleanName(body.displayName, '')) {
         return sendJson(res, 400, { ok: false, error: 'Enter a profile name with 1–24 characters.' });
       }
