@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { unwrapGuardedEval } from './helpers/deletion-guard-mock.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import sessionHandler from '../api/session.js';
@@ -176,6 +177,8 @@ const execute = (command) => {
     return withScores ? entries.flatMap(([member, score]) => [member, String(score)]) : entries.map(([member]) => member);
   }
   if (name === 'EVAL') {
+    const guarded = unwrapGuardedEval(args, key => strings.has(key));
+    if (guarded) return guarded.deleted ? guarded.result : execute(guarded.command || guarded.eval);
     // This legacy fixture does not model expiry. Real Redis limiter tests own
     // TTL/failure semantics; retain this fixture's existing request counts.
     if (args[0] === RATE_LIMIT_LUA) {

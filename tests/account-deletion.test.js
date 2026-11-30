@@ -92,7 +92,8 @@ test('a guest deletes their own account with typed confirmation and loses every 
   assert.equal(await fixture.command('ZSCORE', board, 'f'.repeat(32)), '500', 'other players keep their standing');
   const ttl = Number(await fixture.command('TTL', deletedPlayerKey(playerId)));
   assert.ok(ttl > 0 && ttl <= TOMBSTONE_TTL);
-  assert.equal((await status(otherDevice)).statusCode, 401, 'a session on another device is revoked');
+  const revoked = await status(otherDevice);
+  assert.equal(revoked.statusCode, 410, 'a session on another device is revoked'); assert.equal(revoked.body.code, 'ACCOUNT_DELETED');
   const events = await fixture.command('KEYS', 'geek:audit:event:*');
   const types = await Promise.all(events.map(async key => JSON.parse(await fixture.command('GET', key)).type));
   assert.ok(types.includes('identity.account.deleted'));
@@ -205,7 +206,7 @@ test('deletion winning a guest first-link race cannot recreate the account or lo
   assert.equal(await fixture.command('EXISTS', deletedPlayerKey(playerId)), 1);
   const records = await Promise.all((await fixture.command('KEYS', 'geek:audit:event:*')).map(async key => JSON.parse(await fixture.command('GET', key))));
   assert.equal(records.some(record => record.type === 'identity.wallet.linked'), false, 'no successful-link audit is committed');
-  assert.equal((await identityCall(cookie, undefined, 'GET')).statusCode, 401);
+  assert.equal((await identityCall(cookie, undefined, 'GET')).statusCode, 410);
   const fresh = await newSession(), freshPlayer = (await sessionRecord(fresh)).playerId;
   assert.equal((await prove(fresh, w)).statusCode, 200, 'a new player can still link the wallet with a fresh signed proof');
   assert.equal(await fixture.command('GET', walletBindingKey(w)), freshPlayer);

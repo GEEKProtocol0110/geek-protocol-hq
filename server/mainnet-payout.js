@@ -1,3 +1,4 @@
+import { guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { privateRankedContext, privateRankedProof } from '../workers/mainnet/eligibility.mjs';
 import { jobMac, jobMacMatches, jobMacSecret } from '../workers/mainnet/job-mac.mjs';
@@ -258,8 +259,17 @@ return 1`;
 
 const savePreparedJob = async (key, raw, job, lease) => {
   job.version = nonce();
-  const result = await redis('EVAL', PREPARE, 3, key, leaseKey, payoutSignedKey,
-    raw, JSON.stringify(job), lease, job.id, job.journal.reveal.id);
+  // The tombstone is rechecked inside the same script that stores the signed journal, so a deletion
+  // landing after claim refuses the journal and the worker never reaches broadcast.
+  let result;
+  try {
+    result = await guardedEval(PREPARE, [key, leaseKey, payoutSignedKey],
+      [raw, JSON.stringify(job), lease, job.id, job.journal.reveal.id], job.playerId);
+  } catch (error) {
+    if (error.message !== 'ACCOUNT_DELETED') throw error;
+    await quarantineJob(job.id, 'PAYOUT_ACCOUNT_DELETED');
+    throw new Error('MAINNET_PAYOUT_ACCOUNT_DELETED');
+  }
   if (result === -1) throw new Error('MAINNET_PAYOUT_ALREADY_SIGNED');
   if (result === -2) throw new Error('MAINNET_PAYOUT_RECORD_INVALID');
   if (result !== 1) throw new Error('MAINNET_PAYOUT_STATE_CHANGED');
@@ -296,6 +306,9 @@ export async function mainnetPayoutWorkerHandler(req, res) {
         const signedReveal = await redis('HGET', payoutSignedKey, candidate.id);
         if (signedReveal && candidate.journal?.reveal?.id !== signedReveal) { await quarantineJob(id, 'PAYOUT_ALREADY_SIGNED'); continue; }
         if (candidate.state === 'indexed-confirmed' || candidate.state === 'stuck') { await redis('ZREM', payoutIndexKey, id); continue; }
+        // A deleted player is never paid, even for a payout queued before deletion: the job leaves the
+        // active queue unpaid (its record is kept as-is) and is held in quarantine for operator review.
+        if (await isPlayerDeleted(candidate.playerId)) { await quarantineJob(id, 'PAYOUT_ACCOUNT_DELETED'); continue; }
         if (jobIsStuck(candidate)) {
           const journal = candidate.journal ? JSON.stringify(candidate.journal) : '';
           candidate.state = 'stuck'; candidate.stuckAt = Date.now();
@@ -324,6 +337,7 @@ export async function mainnetPayoutWorkerHandler(req, res) {
     let terminal = false;
     if (body.action === 'prepare') {
       if (job.state !== 'queued' || !validJournal(body.journal) || job.amount !== expectedRaw(job.proof)) throw new Error('MAINNET_PAYOUT_STATE_CHANGED');
+      if (await isPlayerDeleted(job.playerId)) { await quarantineJob(job.id, 'PAYOUT_ACCOUNT_DELETED'); throw new Error('MAINNET_PAYOUT_ACCOUNT_DELETED'); }
       await checkAsset(config);
       job.journal = body.journal; job.transactionHash = body.journal.reveal.id; job.state = 'prepared'; job.preparedAt = Date.now();
     } else if (body.action === 'submitted') {
@@ -346,6 +360,7 @@ export async function mainnetPayoutWorkerHandler(req, res) {
 }
 
 export function mainnetPayoutError(res, error) {
+  if (error.message === 'MAINNET_PAYOUT_ACCOUNT_DELETED') return sendJson(res, 410, { ok: false, code: 'ACCOUNT_DELETED', error: 'The payout recipient account was deleted. No transfer was made.' });
   if (error.message === 'MAINNET_PAYOUT_STATE_CHANGED') return sendJson(res, 409, { ok: false, error: 'Saved payout state changed. Reload the same payment.' });
   if (String(error.message || '').startsWith('MAINNET_')) return sendJson(res, 503, { ok: false, error: 'Mainnet GEEK payouts are paused. No transfer was made.' });
   return handleApiError(res, error);

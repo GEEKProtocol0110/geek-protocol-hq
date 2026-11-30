@@ -1,3 +1,4 @@
+import { guardedCommand } from './deletion-guard.js';
 import { customGeekId, normalizeGeek, careerEffects, unlockedGeekEffects } from '../public/assets/geek-avatar.js';
 import { avatarCatalog, collectibleProfile } from './collectibles.js';
 import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
@@ -58,11 +59,11 @@ export const collectiblesHandler = async (req, res) => {
       await saveAvatarWithAudit(playerId, customGeekId, customization);
     } else if (action === 'create-trade') {
       const profile = await loadProfile(playerId);
-      await redis('SET', profileKeyFor(playerId), profileJson(profile), 'NX');
+      await guardedCommand(['SET', profileKeyFor(playerId), profileJson(profile), 'NX'], playerId);
       await createStickerTrade({ playerId, sellerName: session.name, giveSticker: body.giveSticker, giveQuantity: body.giveQuantity, wantSticker: body.wantSticker, wantQuantity: body.wantQuantity });
     } else if (action === 'accept-trade') {
       const profile = await loadProfile(playerId);
-      await redis('SET', profileKeyFor(playerId), profileJson(profile), 'NX');
+      await guardedCommand(['SET', profileKeyFor(playerId), profileJson(profile), 'NX'], playerId);
       await acceptStickerTrade({ playerId, buyerName: session.name, tradeId: body.tradeId });
     } else if (action === 'cancel-trade') {
       await cancelStickerTrade({ playerId, tradeId: body.tradeId });

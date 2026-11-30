@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { auditWriteCommands, createAuditRecord } from './audit.js';
 import { loadProfile, profileKeyFor } from './profile.js';
 import { buildJourneyProfile, deriveProgression } from './progression.js';
@@ -31,7 +32,7 @@ export const enterPrestige = async (playerId, expectedPrestige) => {
     next.history = [event, ...state.history].slice(0, 25);
     const record = await createAuditRecord({ actorType: 'alpha-session', actorId: playerId, interactionId: event.id, type: 'player.prestiged', severity: 'info', objectType: 'player', objectId: playerId, outcome: 'success', reason: 'player-chose-level-50-reset', details: { prestige: next.prestige, lifetimeXp: before.xp, levelBefore: 50, levelAfter: 1 } });
     const [audit, index] = auditWriteCommands(record);
-    const saved = await redis('EVAL', PRESTIGE_LUA, 4, profileKeyFor(playerId), prestigeKeyFor(playerId), audit[1], index[1], raw || '', stateRaw, JSON.stringify(next), audit[2], index[2], index[3]);
+    const saved = await guardedEval(PRESTIGE_LUA, [profileKeyFor(playerId), prestigeKeyFor(playerId), audit[1], index[1]], [raw || '', stateRaw, JSON.stringify(next), audit[2], index[2], index[3]], playerId);
     if (Number(saved) === 1) return loadProfile(playerId);
   }
   throw new Error('PROFILE_BUSY');

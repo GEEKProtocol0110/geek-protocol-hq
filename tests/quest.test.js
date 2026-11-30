@@ -161,8 +161,8 @@ run('storage preserves JSON nulls, empty arrays and booleans without a Lua encod
   // Every transition still executes on real Redis, including its TIME and CAS.
   globalThis.fetch = async (url, options) => {
     const values = JSON.parse(options.body);
-    if (values[0] === 'EVAL' && values[1] === QUEST_LUA) {
-      values[1] = `local cjson = {decode = cjson.decode, encode = function() error('Provider encoding is unavailable') end}\n${QUEST_LUA}`;
+    if (values[0] === 'EVAL' && String(values[1]).endsWith(QUEST_LUA)) {
+      values[1] = `local cjson = {decode = cjson.decode, encode = function() error('Provider encoding is unavailable') end}\n${values[1]}`;
       options = { ...options, body: JSON.stringify(values) };
     }
     return transport(url, options);
@@ -191,7 +191,7 @@ run('an invalid post-commit reply reports uncertainty and a read recovers the ac
   const cookie = await fresh(), transport = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     const result = await transport(url, options), values = JSON.parse(options.body);
-    if (values[0] !== 'EVAL' || values[1] !== QUEST_LUA) return result;
+    if (values[0] !== 'EVAL' || !String(values[1]).endsWith(QUEST_LUA)) return result;
     const data = await result.json(), saved = JSON.parse(data.result[1]);
     delete saved.lastCompleted;
     data.result[1] = JSON.stringify(saved);

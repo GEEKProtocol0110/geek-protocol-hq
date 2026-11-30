@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { loadQuestionBank, shuffleOptions } from './questions.js';
 import { promptIdentity } from './question-identity.js';
@@ -261,7 +262,7 @@ export const createRoyale = async (session, category, capacity = ROYALE_CAPACITY
       pendingResult: null, result: null, lastReview: null,
       players: { [playerId]: { slot: 1, name: session.name, ready: false, alive: true,
         lastSeen: 0, correct: 0, eliminatedAt: 0, eliminationReason: '', answer: null } } };
-    const created = await redis('EVAL', CREATE_LUA, 3, royaleKey(code), royaleQuestionsKey(code), royalePublicKey, JSON.stringify(room), pack, ROYALE_TTL);
+    const created = await guardedEval(CREATE_LUA, [royaleKey(code), royaleQuestionsKey(code), royalePublicKey], [JSON.stringify(room), pack, ROYALE_TTL], playerId);
     if (Number(created) === 1) { cache(hash, questions); return transitionRoyale(session, code, 'view'); }
   }
   throw new Error('ROYALE_CODE_UNAVAILABLE');
@@ -270,7 +271,7 @@ export const createRoyale = async (session, category, capacity = ROYALE_CAPACITY
 export const transitionRoyale = async (session, rawCode, action, data = {}) => {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!codePattern.test(code)) throw new Error('ROYALE_NOT_FOUND');
-  const result = await redis('EVAL', ROYALE_TRANSITION_LUA, 2, royaleKey(code), royaleQuestionsKey(code), playerIdFor(session), action, JSON.stringify(data), session.name);
+  const result = await guardedEval(ROYALE_TRANSITION_LUA, [royaleKey(code), royaleQuestionsKey(code)], [playerIdFor(session), action, JSON.stringify(data), session.name], playerIdFor(session));
   if (typeof result !== 'string' || !result.startsWith('{')) throw new Error(result || 'ROYALE_STATE_INVALID');
   return JSON.parse(result);
 };

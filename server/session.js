@@ -11,6 +11,9 @@ const keyFor = (id) => `geek:session:${id}`;
 const nameKeyFor = (id) => `geek:player-name:${id}`;
 // Keep the exact validated storage snapshot private to this request object.
 const snapshots = new WeakMap();
+// Requests whose cookie belongs to a deleted player. readSession still returns null (so a new
+// guest can start); requireSession turns it into ACCOUNT_DELETED (410) for every write path.
+const deletedRequests = new WeakSet();
 const SAVE_SESSION = `-- geek-session-save-v1
 ${tombstoneGuardLua([3], 'MISSING')}
 local current = redis.call('GET', KEYS[1])
@@ -36,7 +39,7 @@ export const readSession = async (req) => {
   if (!session) return null;
   // A deleted player's remaining sessions (other devices, wallet or passkey
   // sessions) end here, before their removed identity records are consulted.
-  if (await isPlayerDeleted(playerIdFor(session))) return null;
+  if (await isPlayerDeleted(playerIdFor(session))) { if (req && typeof req === 'object') deletedRequests.add(req); return null; }
   if (session.passkeyEpoch) {
     const account = decodePasskeyAccount(await redis('GET', passkeyAccountKey(playerIdFor(session))), playerIdFor(session));
     if (!account || account.epoch !== session.passkeyEpoch || !account.credentials.length) return null;
@@ -66,7 +69,7 @@ export const playerIdFor = (session) => String(session?.playerId || session?.id 
 
 export const requireSession = async (req) => {
   const session = await readSession(req);
-  if (!session) throw new Error('SESSION_REQUIRED');
+  if (!session) throw new Error(deletedRequests.has(req) ? 'ACCOUNT_DELETED' : 'SESSION_REQUIRED');
   return session;
 };
 

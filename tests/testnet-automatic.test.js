@@ -2,6 +2,7 @@ import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import kaspa from '@dfns/kaspa-wasm';
 import { redisFixture } from './helpers/redis-fixture.js';
+import { deletedPlayerKey } from '../server/deletion-guard.js';
 import sessionHandler from '../api/session.js';
 import rankedHandler from '../api/ranked.js';
 import operations from '../server/operations.js';
@@ -37,7 +38,7 @@ globalThis.fetch = async (url, options) => {
       : { result: await fixture.command(...values) };
   if (commit && loseReply) { loseReply = false; throw new Error('Synthetic lost reply'); }
   if (fresh && loseFreshReply) { loseFreshReply = false; throw new Error('Synthetic lost fresh-test response'); }
-  if (loseRepairReply && values[0] === 'EVAL' && values[1].includes('geek-testnet-auto-update-v1') && JSON.parse(values[7]).feeRepair) {
+  if (loseRepairReply && values[0] === 'EVAL' && values[1].includes('geek-testnet-auto-update-v1') && JSON.parse(values[3 + Number(values[2]) + 1]).feeRepair) {
     loseRepairReply = false; throw new Error('Synthetic lost fee-repair response');
   }
   return Response.json(result);
@@ -535,4 +536,37 @@ test('queue capacity and corrupt retirement lineage fail closed without dropping
   const child = { ...claim.job, recipient: wallet(4) }; await fixture.command('SET', autoJobKey(child.id), JSON.stringify(child));
   assert.equal((await worker({ action: 'claim' })).statusCode, 503);
   assert.equal(await fixture.command('GET', autoJobKey(second.job.id)), second.raw);
+});
+
+test('a testnet payout queued before deletion is skipped at claim and cannot be prepared; it stays unpaid', async () => {
+  process.env.TESTNET_AUTO_APPROVED_WALLETS = recipient;
+  const p = await player(); await savedReceiving(p);
+  const runId = await complete(p); assert.equal((await play(p, 'finish', { runId })).statusCode, 200);
+  const [queued] = await jobs(); assert.equal(queued.state, 'queued');
+  await fixture.command('SET', deletedPlayerKey(p.split('=')[1]), 'synthetic-deletion-marker');
+  const claim = (await worker({ action: 'claim' })).body;
+  assert.equal(claim.job, null, 'the deleted player is not handed to the signer');
+  const prepared = await step('prepare', claim, queued, { journal });
+  assert.equal(prepared.statusCode, 410, JSON.stringify(prepared.body)); assert.equal(prepared.body.code, 'ACCOUNT_DELETED');
+  const saved = JSON.parse(await fixture.command('GET', autoJobKey(queued.id)));
+  assert.equal(saved.state, 'queued'); assert.equal(saved.journal, undefined);
+});
+
+test('a deletion landing during testnet prepare is rechecked inside the job write', async () => {
+  process.env.TESTNET_AUTO_APPROVED_WALLETS = recipient;
+  const p = await player(); await savedReceiving(p);
+  const runId = await complete(p); assert.equal((await play(p, 'finish', { runId })).statusCode, 200);
+  const claim = (await worker({ action: 'claim' })).body; assert.ok(claim.job);
+  beforeCommit = null;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const values = String(url).startsWith('https://redis.automatic.test') ? JSON.parse(options.body) : null;
+    if (values?.[0] === 'EVAL' && String(values[1]).includes('geek-testnet-auto-update-v1')) {
+      globalThis.fetch = realFetch; await fixture.command('SET', deletedPlayerKey(p.split('=')[1]), 'synthetic-deletion-marker');
+    }
+    return realFetch(url, options);
+  };
+  let prepared; try { prepared = await step('prepare', claim, claim.job, { journal }); } finally { globalThis.fetch = realFetch; }
+  assert.equal(prepared.statusCode, 410, JSON.stringify(prepared.body));
+  assert.equal(JSON.parse(await fixture.command('GET', autoJobKey(claim.job.id))).journal, undefined);
 });

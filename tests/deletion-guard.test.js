@@ -132,7 +132,7 @@ test('passkey sign-up: a deleted requester is refused before options are issued,
   const deleted = await session(), player = (await sessionRecord(deleted)).playerId;
   await tombstone(player);
   // The session layer already ends a deleted player's cookie...
-  refused(await call(passkeysHandler, deleted, { action: 'begin-register' }), 401);
+  refused(await call(passkeysHandler, deleted, { action: 'begin-register' }), 410, 'ACCOUNT_DELETED');
   // ...and the passkey path refuses on its own when handed that session directly.
   const live = await sessionRecord(deleted);
   for (const action of ['begin-register', 'finish-register', 'begin-login', 'finish-login']) {
@@ -195,7 +195,7 @@ test('wallet link and sign-in: a deleted requester is refused by the identity fu
   const issued = await walletChallenge(cookie, w); assert.equal(issued.statusCode, 201);
   const live = await sessionRecord(cookie);
   await tombstone(live.playerId);
-  refused(await walletChallenge(cookie, w), 401);
+  refused(await walletChallenge(cookie, w), 410, 'ACCOUNT_DELETED');
   const req = request(cookie, {});
   await assert.rejects(createIdentityChallenge({ req, session: live, address: w.address }), /ACCOUNT_DELETED/);
   await assert.rejects(verifyIdentityChallenge({ req, session: live, challengeId: issued.body.challenge.challengeId,
@@ -282,9 +282,9 @@ test('after a real deletion every sign-up and sign-in path refuses the deleted p
   const deleted = await call(passkeysHandler, cookieFrom(back), { action: 'delete-account', confirm: 'DELETE', token: back.body.grant.token });
   assert.equal(deleted.statusCode, 200, JSON.stringify(deleted.body));
   // Old cookies are dead on every route.
-  refused(await call(passkeysHandler, owner.cookie, { action: 'begin-register' }), 401);
-  refused(await walletChallenge(owner.cookie, w), 401);
-  refused(await device(owner.cookie, 'start', { label: 'x', acknowledge: true }), 401);
+  refused(await call(passkeysHandler, owner.cookie, { action: 'begin-register' }), 410, 'ACCOUNT_DELETED');
+  refused(await walletChallenge(owner.cookie, w), 410, 'ACCOUNT_DELETED');
+  refused(await device(owner.cookie, 'start', { label: 'x', acknowledge: true }), 410, 'ACCOUNT_DELETED');
   // The passkey no longer signs in, and the wallet links only to a brand-new player.
   refused(await signIn(await session(), owner.key, owner.player, 2), 400, 'PASSKEY_PROOF_INVALID');
   const fresh = await session(); await linkWallet(fresh, w);

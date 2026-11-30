@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { auditWriteCommands, createAuditRecord } from './audit.js';
 import { profileJson, profileKeyFor, profileSnapshot, parseProfile } from './profile.js';
 import { prestigeKeyFor } from './prestige-state.js';
@@ -39,14 +40,16 @@ export const commitRankedState = async ({ playerId, run, previousRun = '', profi
   const record = auditInput ? await createAuditRecord({ actorType: 'alpha-session', actorId: playerId, interactionId: run.id, ...auditInput }) : null;
   const [event, index] = record ? auditWriteCommands(record) : [];
   const profileKey = profileKeyFor(playerId);
-  const result = Number(await redis('EVAL', RANKED_COMMIT_LUA, 22,
-    `geek:run:${run.id}`, profileKey, prestigeKeyFor(playerId), event?.[1] || profileKey, index?.[1] || profileKey, dailyKey || profileKey,
+  const keys = [`geek:run:${run.id}`, profileKey, prestigeKeyFor(playerId), event?.[1] || profileKey, index?.[1] || profileKey, dailyKey || profileKey,
     activeKey || profileKey,
     ...(automaticReward?.keys || Array(8).fill(profileKey)),
-    ...(mainnetPayout?.keys || Array(7).fill(profileKey)),
+    ...(mainnetPayout?.keys || Array(7).fill(profileKey))];
+  if (keys.length !== 22) throw new Error('RANKED_STATE_CHANGED');
+  // The tombstone check runs inside the same script as the grade, the testnet job and the mainnet payout queue entry.
+  const result = Number(await guardedEval(RANKED_COMMIT_LUA, keys, [
     previousRun, snapshot.raw, snapshot.prestigeRaw, JSON.stringify(run), next, ttl, changed ? '1' : '0', dailyKey ? run.id : '', event?.[2] || '', index?.[2] || 0, index?.[3] || '', activeKey ? run.id : '',
     ...(automaticReward?.args || ['', '', '', 0, 0, '', '']),
-    ...(mainnetPayout?.args || ['', '', '', '0', '0', '0', '', '0', '0'])));
+    ...(mainnetPayout?.args || ['', '', '', '0', '0', '0', '', '0', '0'])], playerId));
   if (result === -4) throw new Error('MAINNET_PAYOUT_RECORD_INVALID');
   if (result === -3) throw new Error('TESTNET_AUTO_RECORD_INVALID');
   if (result === -2) throw new Error('AUDIT_STATE_INVALID');
