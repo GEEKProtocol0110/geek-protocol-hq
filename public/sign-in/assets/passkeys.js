@@ -164,6 +164,15 @@
         else if (supported) note.textContent = 'Choose Sign in to open your device’s passkey prompt.';
         document.querySelector('[data-passkey-wallet-help]').hidden = !data.walletLinked;
         if (data.signedIn) document.dispatchEvent(new CustomEvent('geek:passkey-signed-in'));
-      } catch (error) { note.textContent = `${error.message} Reload to check your saved player.`; document.dispatchEvent(new CustomEvent('geek:device-unavailable', {detail:{message:error.message}})); }
+      } catch (error) {
+        if (error.code === 'ACCOUNT_DELETED') {
+          // Deleted on another device: say so rather than silently starting a guest. The server
+          // expired the cookie, so reloading (or choosing guest play) starts a new guest on purpose.
+          note.textContent = `${error.message} Reload this page to start a new guest, or sign in to a different account.`;
+          document.dispatchEvent(new CustomEvent('geek:signed-out'));
+          document.dispatchEvent(new CustomEvent('geek:account-deleted', { detail: { message: error.message } }));
+        } else note.textContent = `${error.message} Reload to check your saved player.`;
+        document.dispatchEvent(new CustomEvent('geek:device-unavailable', {detail:{message:error.message}}));
+      }
     })();
 })();

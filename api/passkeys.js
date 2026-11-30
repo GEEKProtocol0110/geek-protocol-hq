@@ -1,4 +1,4 @@
-import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
+import { clearSessionCookie, clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
 import { requireSession } from '../server/session.js';
 import { rateLimit } from '../server/redis.js';
 import { passkeyAction, passkeyContext, passkeyStatus } from '../server/passkeys.js';
@@ -20,6 +20,8 @@ export default async function handler(req, res) {
     const result = req.method === 'GET' ? await passkeyStatus(session) : await passkeyAction(req, res, session, parseBody(req));
     return sendJson(res, 200, { ok: true, ...result });
   } catch (error) {
+    // Signing out of an account deleted elsewhere: expire its leftover cookie so this browser is signed out.
+    if (error.message === 'ACCOUNT_DELETED' && req.method === 'POST' && (() => { try { return parseBody(req).action; } catch { return ''; } })() === 'logout') clearSessionCookie(res);
     if (error.message.startsWith('DEVICE_')) return sendJson(res, error.message === 'DEVICE_STATE_INVALID' ? 503 : 400, { ok:false, code:error.message, error: error.message === 'DEVICE_GUEST_REQUIRED' ? 'Use a guest browser and confirm that separate guest progress will not be merged.' : error.message === 'DEVICE_LIMIT' ? 'Remove an approved device before adding another (maximum ten).' : error.message === 'DEVICE_REAUTH_REQUIRED' ? 'Sign in with a saved passkey on the approving device first.' : 'Device approval was not completed. Check the code and expiry, or start a new request. Your saved player has not been replaced.' });
     if (error.message === 'ACCOUNT_DELETE_CONFIRM_REQUIRED') return sendJson(res, 400, { ok: false, code: error.message, error: 'Type DELETE to confirm that you want to delete this Geek account.' });
     if (error.message === 'ACCOUNT_DELETE_CHANGED') return sendJson(res, 409, { ok: false, code: error.message, error: 'Your account changed while it was being deleted. Nothing was deleted. Reload and try again.' });

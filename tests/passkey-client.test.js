@@ -167,3 +167,13 @@ test('a guest sees the returning-login path and optional setup without saved-acc
   assert.equal(ui.node('[data-passkey-account]').hidden,true);assert.equal(ui.node('[data-passkey-player-row]').hidden,true);
   assert.match(ui.node('[data-passkey-new-title]').textContent,/New here/);assert.equal(ui.prompts.length,0);
 });
+
+test("sign-in on a deleted account's device shows the deletion message instead of silently starting a guest", async () => {
+  const ui = await mount({ handle: path => path === '/api/session' ? json({ ok: false, code: 'ACCOUNT_DELETED', error: 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.' }, 410) : null });
+  const note = ui.node('[data-passkey-note]').textContent;
+  assert.match(note, /account was deleted/); assert.match(note, /Reload/);
+  assert.ok(ui.events.some(e => e.type === 'geek:signed-out'));
+  assert.ok(ui.events.some(e => e.type === 'geek:account-deleted'));
+  assert.ok(!ui.events.some(e => e.type === 'geek:device-ready'));
+  assert.deepEqual(ui.calls.map(c => c.path), ['/api/session'], 'no status read or guest work after the deleted reply');
+});

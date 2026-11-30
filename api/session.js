@@ -1,6 +1,6 @@
-import { cleanName, clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
+import { cleanName, clearSessionCookie, clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
 import { rateLimit } from '../server/redis.js';
-import { readSession, upsertSession } from '../server/session.js';
+import { isDeletedAccountRequest, readSession, upsertSession } from '../server/session.js';
 import { collectiblesHandler, profileHandler } from '../server/player-api.js';
 import vaultHandler from '../server/vault.js';
 import economyHandler from '../server/economy.js';
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     const body = parseBody(req);
     const existing = await readSession(req);
     if (body.action === 'rename') {
-      if (!existing) throw new Error('SESSION_REQUIRED');
+      if (!existing) throw new Error(isDeletedAccountRequest(req) ? 'ACCOUNT_DELETED' : 'SESSION_REQUIRED');
       if (typeof body.displayName !== 'string' || body.displayName.length > 24 || !cleanName(body.displayName, '')) {
         return sendJson(res, 400, { ok: false, error: 'Enter a profile name with 1–24 characters.' });
       }
@@ -37,6 +37,9 @@ export default async function handler(req, res) {
     // A shared network can onboard a 100-player event without disabling per-player limits.
     const fingerprint = clientFingerprint(req);
     await rateLimit('session-ip', fingerprint, 600, 60 * 10);
+    // A cookie from an account deleted on another device must not silently become a new
+    // Guest Geek. Say so (410) and expire the cookie; the next deliberate start is a new guest.
+    if (!existing && isDeletedAccountRequest(req)) { clearSessionCookie(res); throw new Error('ACCOUNT_DELETED'); }
     if (!existing) await rateLimit('session-create-ip', fingerprint, 120, 60 * 10);
     if (existing) await rateLimit('session', existing.id, 40, 60);
     const session = await upsertSession(req, res, body.displayName);

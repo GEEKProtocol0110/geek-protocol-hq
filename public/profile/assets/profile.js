@@ -13,7 +13,7 @@
     try {
       const response = await fetch(path, { credentials: 'same-origin', ...options, signal: controller.signal, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
       const payload = await response.json().catch(error => { if (controller.signal.aborted) throw error; return {}; });
-      if (!response.ok) throw new Error(payload.error || 'Profile service unavailable.');
+      if (!response.ok) { const error = new Error(payload.error || 'Profile service unavailable.'); error.code = payload.code; error.status = response.status; throw error; }
       return payload;
     } catch (error) {
       if (controller.signal.aborted) throw new Error('The request took too long. Reload to check your saved player before retrying.');
@@ -297,7 +297,13 @@
       window.GeekGiga?.update('progress', { phase: 'unavailable' });
       setText('[data-profile-state]', 'Let’s reconnect your profile');
       window.GeekProfile.currentProfile = null; window.dispatchEvent(new Event('geek:profile-unavailable'));
-      setText('[data-study-note]', `${error.message} Refresh this page to reconnect. You can still read Kaspa 101.`);
+      if (error.code === 'ACCOUNT_DELETED') {
+        // Deleted on another device: no silent new guest. The server expired the cookie, so a refresh starts one on purpose.
+        setText('[data-profile-state]', 'This Geek account was deleted');
+        setText('[data-study-note]', `${error.message} Refresh this page to start a new guest profile. You can still read Kaspa 101.`);
+        document.dispatchEvent(new CustomEvent('geek:signed-out'));
+        document.dispatchEvent(new CustomEvent('geek:account-deleted', { detail: { message: error.message } }));
+      } else setText('[data-study-note]', `${error.message} Refresh this page to reconnect. You can still read Kaspa 101.`);
       $('[data-journey-list]').innerHTML = `<li class="profile-empty">${escapeHtml(error.message)} Your verified data remains on the server.</li>`;
     }
   };

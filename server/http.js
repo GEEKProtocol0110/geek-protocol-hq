@@ -132,6 +132,11 @@ export const setSessionCookie = (res, sessionId) => {
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${sessionId}; Max-Age=${SESSION_TTL}; Path=/; HttpOnly; Secure; SameSite=Lax`);
 };
 
+// Expires the session cookie; used for logout and for a deleted account's leftover cookie.
+export const clearSessionCookie = (res) => {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`);
+};
+
 export const sessionTtl = SESSION_TTL;
 
 export const methodNotAllowed = (res, methods = 'GET, POST, OPTIONS') => {
