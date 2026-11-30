@@ -35,7 +35,7 @@ body :is(.main-nav a,.main-nav summary,.games-header nav a,.news-nav nav a,.dire
 body :is(.brand img,.geek-game-brand img){border-radius:10px}
 body .brand-mark{color:var(--finish-gold)}
 body .nav-more-panel{background:#111f26;border:1px solid #48655d;border-radius:12px;box-shadow:0 14px 40px #0008}
-body :is(.main-nav,.games-header nav,.news-nav nav,.directory-nav) a[aria-current=page]{color:var(--finish-teal);text-decoration-color:var(--finish-gold);text-underline-offset:6px}
+body :is(.main-nav,.games-header nav,.news-nav nav,.directory-nav,.leaders-nav nav,.arena-header nav) a:is([aria-current=page],[aria-current=true]){color:var(--finish-teal);text-decoration-color:var(--finish-gold);text-underline-offset:6px}
 /* Form chrome is scoped to settings/search, not game answer or board controls. */
 body :is(.sign-in-main,.directory-controls,.leaders-filters,.news-controls,.dashboard-board-controls,.online-columns) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#0c1a20;color:#e2efeb;border:1px solid #52716b;border-radius:8px;font-family:var(--finish-font)}
 body :is(.sign-in-main,.directory-controls,.leaders-filters,.dashboard-board-controls) :is(input,select,textarea)::placeholder{color:#9eb8b7;opacity:1}
@@ -69,3 +69,12 @@ body :is(.button,.study-button,.primary-action,.quiet-action,.news-controls butt
  body :is(.news-controls,.market-tabs) button[aria-pressed=true]{outline:2px solid Highlight;background:ButtonFace;color:ButtonText}
  body :is(.sign-in-main,.directory-controls,.leaders-filters,.news-controls,.dashboard-board-controls,.online-columns) :is(input,select,textarea){background:Canvas;color:CanvasText;border-color:CanvasText}
 }
+/* Secondary page headers (leaderboard, games hub, A.C.E. Arena) share the main
+   header's link set, size and current-page treatment (audit Nov 29). */
+body :is(.leaders-nav,.games-header,.arena-header) nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem clamp(1rem,2vw,1.8rem)}
+body :is(.leaders-nav,.games-header,.arena-header) nav a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:#c4d0d4;font-size:.88rem;font-weight:600;letter-spacing:0;text-decoration:none;text-transform:none}
+body :is(.leaders-nav,.games-header,.arena-header) nav a:hover{color:#eff5f6}
+body :is(.leaders-nav,.games-header,.arena-header) nav a[aria-current]{text-decoration-line:underline}
+body :is(.leaders-nav,.games-header,.arena-header) nav a.header-sign-in{padding:.5rem .9rem;border:1px solid #68828b;border-radius:10px;color:#eff5f6;font-weight:750}
+body :is(.leaders-nav,.games-header,.arena-header) nav a.header-sign-in:hover{background:#203138;border-color:#70e6dc}
+body .arena-brand img{border-radius:10px}

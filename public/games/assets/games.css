@@ -8,7 +8,7 @@
 /* Geek arcade: clear reading surfaces, light on the edges. */
 .games-page{font-family:Inter,ui-sans-serif,system-ui,sans-serif;--game-line:#344e60;--game-quiet:#a9c0cd;background-image:radial-gradient(ellipse at 90% 0,#1b6d7028,transparent 44%),radial-gradient(ellipse at 0 45%,#9d782310,transparent 45%)}
 .games-page :is(h1,h2,h3,h4,summary,nav a,.section-kicker,.game-open){font-family:Inter,ui-sans-serif,system-ui,sans-serif;text-shadow:none;filter:none}
-.games-page .section-kicker{font:500 .7rem/1.6 ui-monospace,monospace;letter-spacing:.12em;color:#8edbd3}
+.games-page .section-kicker{font:500 .75rem/1.6 ui-monospace,monospace;letter-spacing:.12em;color:#8edbd3}
 .games-header>a{font:600 .9rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.05em;text-decoration:none}
 .games-header nav a{font-weight:500;color:#bdd3db}
 .games-page .games-hero h1{font-weight:600;letter-spacing:-.045em}.games-hero h1 em{font-style:normal;text-shadow:none}

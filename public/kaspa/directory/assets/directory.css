@@ -28,12 +28,12 @@
 .directory-heading>span{color:#afc2ba;font-size:.8rem;white-space:nowrap}
 .directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .directory-card{display:flex;flex-direction:column;min-width:0;padding:1.4rem;border:1px solid #35464d;border-radius:14px;background:linear-gradient(150deg,#142126,#10181c)}
-.directory-kind{font-size:.65rem;letter-spacing:.07em;text-transform:uppercase;color:#afc2ba;line-height:1.5}
+.directory-kind{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:#afc2ba;line-height:1.5}
 .directory-card h3{font-size:1.08rem;line-height:1.5;margin:.6rem 0 .5rem;text-transform:none;letter-spacing:0}
 .directory-card h3 a{display:block;min-height:44px}
 .directory-card p{font-size:.9rem;line-height:1.75;color:#c4d3cd;margin:0 0 1rem;flex:1}
 .directory-domain{font-size:.75rem;color:#afc2ba;overflow-wrap:anywhere}
-.directory-source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.1rem .6rem;border-top:1px solid #35464d;margin-top:.8rem;font-size:.7rem;color:#afc2ba}
+.directory-source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.1rem .6rem;border-top:1px solid #35464d;margin-top:.8rem;font-size:.75rem;color:#afc2ba}
 .directory-source a{display:inline-flex;align-items:center;min-height:44px}
 .directory-category-note{color:#c4d3cd;line-height:1.8;max-width:800px;font-size:.9rem;margin:0 0 .8rem}
 .directory-category-links,.directory-evidence-links{display:flex;flex-wrap:wrap;gap:.25rem 1rem}

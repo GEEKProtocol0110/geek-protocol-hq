@@ -131,9 +131,11 @@
     if (name === 'complete') elements.completeTitle.focus({ preventScroll: true });
   };
 
+  // Display only: a stored player name such as "You" reads as the viewer's own row, so it is shown in quotes. Stored data is unchanged.
+  const isConfusingBoardName = (name) => /^(you|me|myself|yourself)$/i.test(String(name ?? '').trim());
   const renderLeaderboard = (entries = []) => {
     elements.leaderboard.innerHTML = entries.length
-      ? entries.map((entry) => `<li><b>${pad(entry.rank)}</b><span>${escapeHtml(entry.name)}</span><small>${activeMode === 'gauntlet' ? `R${pad(entry.round)}` : activeMode === 'daily' ? 'DAILY' : 'SPEED'}</small><strong>${format.format(entry.score)}</strong></li>`).join('')
+      ? entries.map((entry) => `<li><b>${pad(entry.rank)}</b>${isConfusingBoardName(entry.name) ? `<span class="board-name-quoted" title="A player chose this display name">“${escapeHtml(String(entry.name).trim())}”</span>` : `<span>${escapeHtml(entry.name)}</span>`}<small>${activeMode === 'gauntlet' ? `R${pad(entry.round)}` : activeMode === 'daily' ? 'DAILY' : 'SPEED'}</small><strong>${format.format(entry.score)}</strong></li>`).join('')
       : '<li class="board-empty">No verified scores yet. Set the first signal.</li>';
   };
 

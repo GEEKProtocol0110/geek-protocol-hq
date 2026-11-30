@@ -9,7 +9,7 @@
 .study-tags { display: flex; flex-wrap: wrap; gap: .55rem; }
 .study-tags span { padding: .35rem .7rem; border: 1px solid var(--line); color: var(--paper-soft); font-size: .8rem; border-radius: 3px; }
 .ace-intro { border-top: 2px solid var(--cyan); padding: 1.6rem; background: #111d1b; }
-.ace-label { color: var(--cyan); font-size: .72rem; font-weight: 700; letter-spacing: .1em; }
+.ace-label { color: var(--cyan); font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
 .ace-intro p { margin: 1.2rem 0; font-size: 1.45rem; line-height: 1.5; }
 .ace-intro small { color: var(--muted); }
 .study-notice { margin: 3rem 0 4rem; padding: 1rem 1.2rem; border-left: 2px solid var(--gold); background: #171a12; color: var(--paper-soft); font-size: .88rem; }
