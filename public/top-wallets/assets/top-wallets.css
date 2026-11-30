@@ -1,0 +1,18 @@
+.wallets-main{background:#080b0b;color:#eef4ef;padding-top:96px}
+.wallets-hero{padding:clamp(4rem,9vw,7rem) clamp(1.5rem,6vw,6rem) clamp(2.5rem,5vw,3.5rem);background:radial-gradient(circle at 75% 35%,rgba(105,230,220,.12),transparent 32%),linear-gradient(135deg,#080b0b 0%,#101817 100%);border-bottom:1px solid rgba(255,255,255,.12)}
+.wallets-hero h1{margin:1.6rem 0;font-size:clamp(3.4rem,9vw,7.5rem);line-height:.84;letter-spacing:-.07em;text-transform:uppercase}.wallets-hero h1 em{color:#69e6dc;font-style:normal}
+.wallets-hero p{max-width:720px;color:#bbc5c0;font-size:clamp(1.05rem,1.8vw,1.25rem);line-height:1.65}
+.wallets-section{padding:clamp(2rem,5vw,4rem) clamp(1rem,5vw,6rem)}
+.wallets-note{max-width:900px;margin:0 0 1.5rem;padding:1rem 1.25rem;background:#142329;border:1px solid #44615e;border-radius:12px;color:#cdd8d3;line-height:1.6}.wallets-note p{margin:0}
+.wallets-tools{display:grid;gap:.4rem;max-width:640px;margin-bottom:1rem}.wallets-tools label{color:#9fb3ad;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.wallets-tools input{padding:.75rem .9rem;color:#eef4ef;background:#0d1414;border:1px solid #44615e;border-radius:10px;font:inherit}
+.wallets-status{color:#bbc5c0;min-height:1.5em}
+.wallets-scroll{overflow-x:auto;border:1px solid rgba(255,255,255,.1);border-radius:12px}
+.wallets-table{width:100%;border-collapse:collapse;font-size:.92rem}.wallets-table th,.wallets-table td{padding:.6rem .75rem;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:middle}
+.wallets-table th{position:sticky;top:0;background:#101817;color:#9fb3ad;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.wallets-number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wallets-address{display:flex;gap:.6rem;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}.wallets-address a{color:#69e6dc;word-break:break-all;text-underline-offset:3px}
+.wallets-copy{flex:none;padding:.3rem .6rem;color:#080b0b;background:#69e6dc;border:0;border-radius:6px;font:inherit;font-size:.75rem;cursor:pointer}
+.wallets-label{color:#f6c643}.wallets-unlabeled{color:#6f7b77}
+.wallets-pager{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}.wallets-pager button{padding:.5rem .9rem;color:#eef4ef;background:#142329;border:1px solid #44615e;border-radius:8px;font:inherit;cursor:pointer}.wallets-pager button:disabled{opacity:.4;cursor:default}
+.wallets-source{color:#909b97;font-size:.85rem}.wallets-source a{color:#69e6dc}
