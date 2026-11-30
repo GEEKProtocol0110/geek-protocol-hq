@@ -9,3 +9,5 @@
 .legal-page .legal-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .legal-footer{max-width:780px;margin:0 auto;padding:0 22px 48px;color:#8fa39a;font-size:.9rem}
 .legal-footer a{color:#92debe;margin-right:14px}
+/* Primary actions keep the button ink colour; `.legal-page a` would otherwise paint teal text on gold (404 Home, audit Nov 29). */
+.legal-page a.button-primary,.legal-page a.button-primary:hover{color:var(--ink)}
