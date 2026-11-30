@@ -259,7 +259,7 @@
       "file": "public/top-wallets/index.html",
       "path": "/top-wallets/",
       "title": "Kaspa Top Wallets \u2014 Top 10,000 Addresses by Balance \u2014 Geek Protocol",
-      "description": "The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and community-reviewed labels.",
+      "description": "The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and unverified api.kaspa.org labels.",
       "index": true,
       "private": false,
       "lastmod": "2026-11-29"

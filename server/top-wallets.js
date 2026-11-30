@@ -17,12 +17,34 @@ const EARLIEST = Date.UTC(2021, 10, 7); // Kaspa mainnet launch.
 
 export const validTopWalletAddress = value => typeof value === 'string' && ADDRESS.test(value) && isValidKaspaMainnetAddress(value);
 
-// Strip control/format characters and markup-significant brackets; output is
-// still rendered with textContent only.
+// Invisible, format, private-use, unassigned and filler characters (LOW-2). Rendering is
+// textContent-only; this keeps labels from hiding text or looking blank.
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Variation_Selector}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\uffa0]/gu;
 export const cleanLabel = value => {
   if (typeof value !== 'string') return '';
-  const text = value.normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/\s+/g, ' ').trim();
-  return text.length >= 1 && text.length <= 80 ? text : '';
+  const text = value.normalize('NFKC').replace(INVISIBLE, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  return text.length >= 1 && text.length <= 80 && /[\p{L}\p{N}]/u.test(text) ? text : '';
+};
+
+// Look-alike folding for the impersonation filter only (never displayed): NFKC, strip
+// accents, lower-case, then map common Cyrillic/Greek/Latin confusables and digit swaps.
+const CONFUSABLES = {
+  'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'з': '3', 'і': 'i', 'ї': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g', 'һ': 'h', 'ӏ': 'l', 'ԛ': 'q', 'ԝ': 'w', 'ү': 'y', 'ɢ': 'g', 'ʀ': 'r',
+  'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x', 'γ': 'y', 'ω': 'w', 'ϲ': 'c', 'ϳ': 'j',
+  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ʜ': 'h', 'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
+  'ı': 'i', 'ł': 'l', 'ø': 'o', 'đ': 'd', 'ß': 'ss', 'ɩ': 'i', 'ǀ': 'l', '|': 'l',
+  '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '9': 'g', '@': 'a', '$': 's', '€': 'e'
+};
+export const foldLookalikes = value => [...String(value).normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()]
+  .map(c => CONFUSABLES[c] ?? c).join('');
+const BLOCKED_WORDS = ['geek', 'giga', 'official', 'airdrop', 'claim', 'reward'];
+const DOMAIN_LIKE = /https?:|:\/\/|\bwww\b|[\p{L}\p{N}-](?:\.|\s*\(dot\)\s*|\s*\[dot\]\s*)\p{L}{2,24}(?![\p{L}])/iu;
+// LOW-3: hide labels that could impersonate this site, promise rewards or point elsewhere.
+export const impersonatingLabel = label => {
+  const folded = foldLookalikes(label);
+  const letters = folded.replace(/[^a-z]/g, '');
+  // Digit swaps fold to letters, so also check the plain lower-cased text for domains like "v1.io".
+  return BLOCKED_WORDS.some(word => letters.includes(word)) || DOMAIN_LIKE.test(folded) || DOMAIN_LIKE.test(String(label).normalize('NFKC').toLowerCase());
 };
 
 export function parseTopAddresses(payload, now = Date.now()) {
@@ -50,7 +72,7 @@ export function parseAddressNames(payload, addresses) {
   for (const entry of payload) {
     const address = entry?.address, name = cleanLabel(entry?.name);
     // Only labels for ranked addresses are published; the first label wins.
-    if (!name || !addresses.has(address) || Object.hasOwn(labels, address) || !validTopWalletAddress(address)) continue;
+    if (!name || impersonatingLabel(name) || !addresses.has(address) || Object.hasOwn(labels, address) || !validTopWalletAddress(address)) continue;
     labels[address] = name;
   }
   return labels;
@@ -79,8 +101,8 @@ const readJson = async (fetchImpl, url, limit) => {
 };
 
 // Try each fixed source in order; the first valid answer wins.
-const firstValid = async (fetchImpl, path, limit, parse) => {
-  for (const origin of TOP_WALLET_SOURCES) {
+const firstValid = async (fetchImpl, path, limit, parse, sources = TOP_WALLET_SOURCES) => {
+  for (const origin of sources) {
     try { return { value: parse(await readJson(fetchImpl, origin + path, limit)), origin }; } catch { /* next source */ }
   }
   throw new Error('TOP_WALLETS_UNAVAILABLE');
@@ -94,7 +116,8 @@ export function createTopWallets(fetchImpl = fetch, now = Date.now) {
     // Labels and supply are optional: keep the last good value, else publish without them.
     // Worst case stays inside the 30 s function limit: 2 × 6 s for the ranking, then 2 × 6 s for both extras in parallel.
     const [names, supply] = await Promise.all([
-      firstValid(fetchImpl, '/addresses/names', LIMITS.names, payload => parseAddressNames(payload, addresses))
+      // Labels come from the primary source only; the mirror is trusted for rankings and supply, not names.
+      firstValid(fetchImpl, '/addresses/names', LIMITS.names, payload => parseAddressNames(payload, addresses), TOP_WALLET_SOURCES.slice(0, 1))
         .catch(() => ({ value: good?.labelsAvailable ? Object.fromEntries(Object.entries(good.labels).filter(([a]) => addresses.has(a))) : null })),
       firstValid(fetchImpl, '/info/coinsupply', LIMITS.supply, parseCoinSupply)
         .catch(() => ({ value: good?.circulatingSupplyKas ?? null }))
@@ -122,10 +145,25 @@ export function createTopWallets(fetchImpl = fetch, now = Date.now) {
   return { latest };
 }
 
+export const TOP_WALLETS_QUERY = 'service=top-wallets';
+// LOW-1: the CDN keys on the full URL, so only the one canonical query is served.
+// Extra, repeated or differently encoded parameters get a small 400 and never reach upstream.
+export const exactTopWalletsQuery = req => {
+  const url = String(req?.url || '');
+  const mark = url.indexOf('?');
+  if (mark < 0 || url.slice(mark + 1) !== TOP_WALLETS_QUERY) return false;
+  const query = req.query || {};
+  return Object.keys(query).length === 1 && query.service === 'top-wallets';
+};
+
 export function topWalletsHandler(service) {
   return async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).end(); }
+    if (!exactTopWalletsQuery(req)) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(400).json({ ok: false, error: 'Use /api/widget?service=top-wallets with no other parameters.' });
+    }
     try {
       const { data, stale } = await service.latest();
       // One public URL, cached by the CDN for an hour; a last-good copy is served while revalidating.
