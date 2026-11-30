@@ -1,3 +1,4 @@
+import { guardedCommand, guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
 import { redis, rateLimit } from './redis.js';
@@ -109,7 +110,7 @@ export default async function studyHandler(req, res) {
       if (!ids.length || ids.length > 5) throw new Error('INVALID_REQUEST');
       const run = { id: randomBytes(20).toString('hex'), sessionId: session.id, topic: body.topic, level, review: Boolean(body.review || body.practiceRunId), ids, index: 0, answers: [], status: 'starting', result: null, nextFromToken: null };
       issue(run);
-      await redis('SET', keyFor(run.id), JSON.stringify(run), 'EX', TTL);
+      await guardedCommand(['SET', keyFor(run.id), JSON.stringify(run), 'EX', TTL], playerIdFor(session));
       return sendJson(res, 201, { ok: true, ...await present(run, session) });
     }
     const { raw, run } = await load(body.runId, session);
@@ -135,7 +136,7 @@ export default async function studyHandler(req, res) {
       run.index += 1;
       issue(run);
     } else throw new Error('INVALID_REQUEST');
-    const saved = await redis('EVAL', compareAndSet, 2, keyFor(run.id), studyProgressKey(session), raw, JSON.stringify(run), TTL, answeredConcept, run.result?.correct ? '1' : '0', run.id, Date.now(), STUDY_PROGRESS_TTL);
+    const saved = await guardedEval(compareAndSet, [keyFor(run.id), studyProgressKey(session)], [raw, JSON.stringify(run), TTL, answeredConcept, run.result?.correct ? '1' : '0', run.id, Date.now(), STUDY_PROGRESS_TTL], playerIdFor(session));
     if (Number(saved) !== 1) {
       const latest = (await load(body.runId, session)).run;
       if ((action === 'answer' && latest.result?.questionToken === body.questionToken) || (action === 'next' && latest.status === 'question' && latest.nextFromToken === body.questionToken)) return sendJson(res, 200, { ok: true, ...await present(latest, session) });

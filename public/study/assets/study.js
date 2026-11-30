@@ -34,7 +34,11 @@
     try {
       const response = await fetch(url, { signal: controller.signal, method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, ...(body ? { body: JSON.stringify(body) } : {}) });
       const data = await response.json().catch(error => { if (controller.signal.aborted) throw error; return {}; });
-      if (!response.ok || !data.ok) { const error = new Error(data.error || 'The learning service could not respond. Please try again.'); error.status = response.status; throw error; }
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.error || 'The learning service could not respond. Please try again.');
+        // A deleted account's cookie (410 ACCOUNT_DELETED) follows the same ended-session flow as 401.
+        error.status = response.status === 410 && data.code === 'ACCOUNT_DELETED' ? 401 : response.status; error.code = data.code; throw error;
+      }
       return data;
     } catch (error) {
       if (controller.signal.aborted) throw new Error('The learning service is taking too long. Try again to check your saved practice.');

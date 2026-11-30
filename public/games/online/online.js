@@ -16,7 +16,7 @@ function expiredSession(){connected=false;room=null;selected=null;document.body.
 function btn(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.disabled=busy;b.addEventListener('click',fn);return b;}
 async function api(body,roomCode){
  const control=new AbortController(),timer=setTimeout(()=>control.abort(),10000);
- try{const response=await fetch(body?endpoint:roomCode?`${endpoint}&code=${encodeURIComponent(roomCode)}`:endpoint,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{}),signal:control.signal});const data=await response.json();if(!response.ok||!data.ok){if(response.status===401)expiredSession();const e=new Error(response.status===401?'Your player session ended. Reload and enter the lounge again.':data.error||'The game could not be updated.');e.status=response.status;throw e;}return data;
+ try{const response=await fetch(body?endpoint:roomCode?`${endpoint}&code=${encodeURIComponent(roomCode)}`:endpoint,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{}),signal:control.signal});const data=await response.json();if(!response.ok||!data.ok){const deleted=response.status===410&&data.code==='ACCOUNT_DELETED',ended=response.status===401||deleted;if(ended)expiredSession();const e=new Error(deleted?data.error:ended?'Your player session ended. Reload and enter the lounge again.':data.error||'The game could not be updated.');e.status=ended?401:response.status;e.code=data.code;throw e;}return data;
  }finally{clearTimeout(timer);}
 }
 async function act(action,extra={}){

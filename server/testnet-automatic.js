@@ -1,3 +1,4 @@
+import { deletedPlayerKey, guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { redis, rateLimit } from './redis.js';
 import { playerIdFor, requireSession } from './session.js';
@@ -17,6 +18,22 @@ export const autoIndex = 'geek:testnet-auto:index:v1';
 export const autoJobKey = id => `geek:testnet-auto:job:${id}`;
 export const enrollmentKey = id => `geek:testnet-auto:player:${id}`;
 const leaseKey = 'geek:testnet-auto:sender-lease:v1';
+// Not-yet-started jobs of deleted players, moved out of the claim window unpaid (record kept).
+export const autoDeletedKey = 'geek:testnet-auto:deleted:v1';
+const DELETED_REMOVE = `-- geek-testnet-auto-deleted-remove-v1
+if redis.call('EXISTS', KEYS[4]) == 0 or redis.call('GET', KEYS[5]) ~= ARGV[3] or redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+for _, i in ipairs({2, 3}) do
+  local kind = redis.call('TYPE', KEYS[i]).ok
+  if kind ~= 'none' and kind ~= 'zset' then return -2 end
+end
+if not redis.call('ZSCORE', KEYS[2], ARGV[2]) or redis.call('ZSCORE', KEYS[3], ARGV[2]) then return 0 end
+redis.call('ZREM', KEYS[2], ARGV[2]); redis.call('ZADD', KEYS[3], ARGV[4], ARGV[2]); return 1`;
+const notStarted = job => job.state === 'queued' && !job.journal && !job.transactionHash && !job.feeRepair;
+const removeDeletedJob = async (job, raw, lease) => {
+  const result = await redis('EVAL', DELETED_REMOVE, 5, autoJobKey(job.id), autoIndex, autoDeletedKey, deletedPlayerKey(job.playerId), leaseKey, raw, job.id, lease, String(Date.now()));
+  if (result === -2) throw new Error('TESTNET_AUTO_RECORD_INVALID');
+  return result === 1;
+};
 const nonce = () => randomBytes(12).toString('hex');
 
 export function automaticConfig() {
@@ -157,9 +174,9 @@ export async function enrollAutomaticPlayer(session, body) {
   const playerId = playerIdFor(session), key = enrollmentKey(playerId), raw = await redis('GET', key), old = decodeEnrollment(raw, playerId);
   if ((old?.version || '') !== (body.version || '')) throw new Error('TESTNET_AUTO_STATE_CHANGED');
   const record = { schema: 1, playerId, recipient: normalizeKaspaAddress(body.recipient), enabled: body.enabled, version: nonce(), createdAt: Date.now() };
-  const outcome = await redis('EVAL', `-- geek-testnet-auto-enroll-v1
+  const outcome = await guardedEval(`-- geek-testnet-auto-enroll-v1
 if (redis.call('GET', KEYS[1]) or '') ~= ARGV[1] then return 0 end
-redis.call('SET', KEYS[1], ARGV[2]); return 1`, 1, key, raw || '', JSON.stringify(record));
+redis.call('SET', KEYS[1], ARGV[2]); return 1`, [key], [raw || '', JSON.stringify(record)], playerId);
   if (outcome !== 1) throw new Error('TESTNET_AUTO_STATE_CHANGED');
   return record;
 }
@@ -187,13 +204,22 @@ export async function automaticWorkerHandler(req, res) {
       const ids = await redis('ZRANGE', autoIndex, 0, 99);
       if (!Array.isArray(ids) || ids.some(id => !hex(id, 64))) throw new Error('TESTNET_AUTO_RECORD_INVALID');
       let job = null;
-      const jobs = [];
-      for (const id of ids) jobs.push(decodeJob(await redis('GET', autoJobKey(id)), id));
+      const jobs = [], raws = new Map();
+      for (const id of ids) { const raw = await redis('GET', autoJobKey(id)); raws.set(id, raw); jobs.push(decodeJob(raw, id)); }
       const retirements = await readRetirements(ids);
       validateRetirements(jobs, retirements);
-      job = await approvedFreshTest({ jobs, retirements, config, lease, leaseKey, jobKey: autoJobKey, index: autoIndex });
-      // One unresolved payment at a time protects the sender UTXOs and token balance.
+      // Deleted players are never paid. A job that never started (queued, unsigned, not retired) leaves the
+      // index unpaid so it cannot occupy the claim window; in-flight jobs keep their normal flow and slot.
+      const removed = new Set();
       for (const candidate of jobs) {
+        if (notStarted(candidate) && !retirements.get(candidate.id) && await isPlayerDeleted(candidate.playerId) &&
+            await removeDeletedJob(candidate, raws.get(candidate.id), lease)) removed.add(candidate.id);
+      }
+      if (removed.size) console.info(JSON.stringify({ event: 'tn10-payout-removed', code: 'PAYOUT_ACCOUNT_DELETED', count: removed.size }));
+      const active = jobs.filter(candidate => !removed.has(candidate.id));
+      job = await approvedFreshTest({ jobs: active, retirements, config, lease, leaseKey, jobKey: autoJobKey, index: autoIndex });
+      // One unresolved payment at a time protects the sender UTXOs and token balance.
+      for (const candidate of active) {
         if (job) break;
         if (candidate.state !== 'indexed-confirmed' && !retirements.get(candidate.id)) { job = candidate; break; }
       }
@@ -234,12 +260,28 @@ export async function automaticWorkerHandler(req, res) {
       job.lastCheckedAt = Date.now();
     }
     job.version = nonce();
-    if (await redis('EVAL', UPDATE, 3, key, leaseKey, retiredJobKey(body.id), raw, JSON.stringify(job), body.lease) !== 1) throw new Error('TESTNET_AUTO_STATE_CHANGED');
+    // Storing a signed journal (prepare / repair-fee) rechecks the tombstone in the same script; bookkeeping
+    // after a broadcast (submitted / check) still records what the chain did.
+    const signing = ['prepare', 'repair-fee'].includes(body.action);
+    if (signing && await isPlayerDeleted(job.playerId)) {
+      if (body.action === 'prepare') await removeDeletedJob(JSON.parse(raw), raw, body.lease);
+      throw new Error('TESTNET_AUTO_ACCOUNT_DELETED');
+    }
+    const updated = signing
+      ? await guardedEval(UPDATE, [key, leaseKey, retiredJobKey(body.id)], [raw, JSON.stringify(job), body.lease], job.playerId)
+        .catch(async error => {
+          if (error.message !== 'ACCOUNT_DELETED') throw error;
+          if (body.action === 'prepare') await removeDeletedJob(JSON.parse(raw), raw, body.lease);
+          throw new Error('TESTNET_AUTO_ACCOUNT_DELETED');
+        })
+      : await redis('EVAL', UPDATE, 3, key, leaseKey, retiredJobKey(body.id), raw, JSON.stringify(job), body.lease);
+    if (updated !== 1) throw new Error('TESTNET_AUTO_STATE_CHANGED');
     if (body.action === 'repair-fee') console.info(JSON.stringify({ event: 'tn10-fee-repair-created', sameFundingInput: true }));
     return sendJson(res, 200, { ok: true, job });
   } catch (error) { return automaticError(res, error); }
 }
 export function automaticError(res, error) {
+  if (error.message === 'TESTNET_AUTO_ACCOUNT_DELETED') return sendJson(res, 410, { ok: false, code: 'ACCOUNT_DELETED', error: 'The payout recipient account was deleted. No transaction was sent.' });
   if (error.message === 'TESTNET_AUTO_STATE_CHANGED') return sendJson(res, 409, { ok: false, error: 'Saved payout state changed. Reload the same payment.' });
   if (error.message.startsWith('TESTNET_')) return sendJson(res, 503, { ok: false, error: 'Automatic testnet payments are paused or could not be verified. Existing payment receipts are retained.' });
   return handleApiError(res, error);

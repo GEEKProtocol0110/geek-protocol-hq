@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
 import { redis, rateLimit } from './redis.js';
@@ -71,7 +72,7 @@ export default async function vaultHandler(req, res) {
       await rateLimit('vault-claim-ip', clientFingerprint(req), 40, 3600);
       const day = vaultDay();
       if (body.dayId !== day.id) throw new Error('VAULT_DAY_CHANGED');
-      const result = await redis('EVAL', claimScript, 1, vaultKey(playerId), day.opensAt, day.closesAt, day.id, day.seal.id, randomBytes(12).toString('hex'));
+      const result = await guardedEval(claimScript, [vaultKey(playerId)], [day.opensAt, day.closesAt, day.id, day.seal.id, randomBytes(12).toString('hex')], playerId);
       if (result[0] === 'DAY_CHANGED') throw new Error('VAULT_DAY_CHANGED');
       if (result[0] === 'STATE_INVALID') throw new Error('VAULT_STATE_INVALID');
       if (!['CLAIMED', 'ALREADY_CLAIMED'].includes(result[0])) throw new Error('VAULT_STATE_INVALID');

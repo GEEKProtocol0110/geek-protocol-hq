@@ -1,4 +1,5 @@
 import { auditWriteCommands, createAuditRecord } from './audit.js';
+import { guardedCommand, guardedEval } from './deletion-guard.js';
 import { pipeline, redis } from './redis.js';
 import { initialPrestigeState, migrateLegacyPrestige, prestigeKeyFor, validatePrestigeState } from './prestige-state.js';
 
@@ -75,7 +76,7 @@ export const loadProfile = async (sessionId) => {
   const profile = parseProfile(raw);
   let stateRaw = prestigeRaw;
   if (!stateRaw) {
-    await redis('SET', prestigeKeyFor(sessionId), JSON.stringify(raw ? migrateLegacyPrestige(profile) : initialPrestigeState()), 'NX');
+    await guardedCommand(['SET', prestigeKeyFor(sessionId), JSON.stringify(raw ? migrateLegacyPrestige(profile) : initialPrestigeState()), 'NX'], sessionId);
     stateRaw = await redis('GET', prestigeKeyFor(sessionId));
   }
   profile.prestigeState = validatePrestigeState(JSON.parse(stateRaw));
@@ -87,7 +88,7 @@ export const loadProfile = async (sessionId) => {
 export const profileJson = profile => { const { prestigeState, ...stored } = profile; return JSON.stringify(stored); };
 
 export const saveProfile = async (sessionId, profile) => {
-  await redis('SET', profileKeyFor(sessionId), profileJson(profile));
+  await guardedCommand(['SET', profileKeyFor(sessionId), profileJson(profile)], sessionId);
   return profile;
 };
 
@@ -106,9 +107,9 @@ export const saveProfileWithAudit = async (sessionId, profile, auditInput, extra
   for (const command of commands) {
     if (!['SET', 'ZADD', 'ZREM'].includes(command[0])) throw new Error('AUDIT_STATE_INVALID');
   }
-  const result = Number(await redis('EVAL', PROFILE_AUDIT_CAS_LUA, 2 + commands.length,
-    profileKeyFor(sessionId), prestigeKeyFor(sessionId), ...commands.map(command => command[1]),
-    snapshot.raw, snapshot.prestigeRaw, next, JSON.stringify(commands)));
+  const result = Number(await guardedEval(PROFILE_AUDIT_CAS_LUA,
+    [profileKeyFor(sessionId), prestigeKeyFor(sessionId), ...commands.map(command => command[1])],
+    [snapshot.raw, snapshot.prestigeRaw, next, JSON.stringify(commands)], sessionId));
   if (result === -1) throw new Error('AUDIT_STATE_INVALID');
   if (result !== 1) throw new Error('PROFILE_STATE_CHANGED');
   return { profile, audit: record };
@@ -146,7 +147,7 @@ export const saveAvatarWithAudit = async (playerId, avatarId, customization = nu
     const previous = await redis('GET', profileKeyFor(playerId));
     const stored = parseProfile(previous);
     const next = { ...stored, avatarId, ...(customization ? { avatarCustomization: customization } : {}) };
-    const saved = await redis('EVAL', AVATAR_PATCH_LUA, 3, profileKeyFor(playerId), event[1], index[1], previous || '', JSON.stringify(next), event[2], index[2], index[3]);
+    const saved = await guardedEval(AVATAR_PATCH_LUA, [profileKeyFor(playerId), event[1], index[1]], [previous || '', JSON.stringify(next), event[2], index[2], index[3]], playerId);
     if (Number(saved) === 1) return;
   }
   throw new Error('PROFILE_BUSY');

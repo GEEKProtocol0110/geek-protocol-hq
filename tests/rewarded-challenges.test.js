@@ -18,7 +18,7 @@ globalThis.fetch = async (url, options) => {
   assert.ok(String(url).startsWith('https://redis.discovery.test'));
   const args = JSON.parse(options.body);
   const result = String(url).endsWith('/pipeline') ? (await fixture.commands(args)).map(result => ({ result })) : { result: await fixture.command(...args) };
-  if (loseReply && args[0] === 'EVAL' && args[1] === PROFILE_AUDIT_CAS_LUA && result.result === 1) { loseReply = false; throw Error('Synthetic lost commit reply'); }
+  if (loseReply && args[0] === 'EVAL' && String(args[1]).endsWith(PROFILE_AUDIT_CAS_LUA) && result.result === 1) { loseReply = false; throw Error('Synthetic lost commit reply'); }
   return Response.json(result);
 };
 beforeEach(async () => { await fixture.command('FLUSHDB'); loseReply = false; });

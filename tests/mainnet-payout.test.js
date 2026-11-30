@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import kaspa from '@dfns/kaspa-wasm';
 import { redisFixture } from './helpers/redis-fixture.js';
+import { deletedPlayerKey } from '../server/deletion-guard.js';
 import sessionHandler from '../api/session.js';
 import rankedHandler from '../api/ranked.js';
 import { loadQuestionBank } from '../server/questions.js';
@@ -599,7 +600,7 @@ test('journal preparation is recoverable across rejected writes and lost acknowl
     const claim = await worker({ action: 'claim' }); assert.equal(claim.statusCode, 200);
     const journal = { commit: { id: 'b'.repeat(64), transaction: 'c'.repeat(80) }, reveal: { id: 'd'.repeat(64), transaction: 'e'.repeat(80) } };
     indexerPayload = () => ({ message: 'successful', result: [{ tick: 'GEEK', state: 'deployed', hashRev: GEEK_DEPLOYMENT_HASH, dec: '8', p: 'KRC-20', op: 'deploy', txAccept: '1', opAccept: '1' }] });
-    const prepareCommand = values => values[0] === 'EVAL' && values[1].startsWith('-- geek-mainnet-payout-prepare-v1');
+    const prepareCommand = values => values[0] === 'EVAL' && String(values[1]).includes('-- geek-mainnet-payout-prepare-v1');
     beforeRedisCommand = async values => {
       if (!prepareCommand(values)) return;
       if (failure === 'before-write') throw new Error('Synthetic request not delivered');
@@ -816,4 +817,161 @@ test('HQ admission skips without crashing when the payout address is unset, inva
   assert.equal(run({ MAINNET_PAYOUT_ADDRESS: TEST_MAINNET_PAYOUT_ADDRESS, VERCEL_ENV: 'production' }), false);
   // Control: the same inputs with a valid sender resolved outside production do configure.
   assert.equal(run({ MAINNET_PAYOUT_ADDRESS: TEST_MAINNET_PAYOUT_ADDRESS }), true);
+});
+
+// ---- Deleted accounts never receive payouts (PR #333 follow-up) ----
+const payoutWorker = body => call(sessionHandler, 'POST', body, '', { service: 'mainnet-worker' }, { origin: '', authorization: `Bearer ${token}` });
+const deployedAsset = () => ({ message: 'successful', result: [{ tick: 'GEEK', state: 'deployed', hashRev: GEEK_DEPLOYMENT_HASH, dec: '8', p: 'KRC-20', op: 'deploy', txAccept: '1', opAccept: '1' }] });
+const testJournal = { commit: { id: 'b'.repeat(64), transaction: 'c'.repeat(80) }, reveal: { id: 'd'.repeat(64), transaction: 'e'.repeat(80) } };
+const queueDailyPayout = async () => {
+  enable();
+  const cookie = await player(); await saveAddress(cookie);
+  let result = await play(cookie, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(cookie, result.body);
+  assert.equal((await play(cookie, 'finish', { runId: result.run.id })).statusCode, 200);
+  const [queued] = await jobs(); assert.ok(queued);
+  return { cookie, queued };
+};
+const assertUnpaid = async id => {
+  const saved = JSON.parse(await fixture.command('GET', payoutJobKey(id)));
+  assert.equal(saved.state, 'queued'); assert.equal(saved.journal, undefined); assert.equal(saved.transactionHash, undefined);
+  assert.equal(await fixture.command('HGET', payoutSignedKey, id), null, 'no transfer was signed');
+  assert.equal((await fixture.command('ZRANGE', payoutIndexKey, 0, -1)).includes(id), false, 'the job left the active queue');
+  assert.equal((await fixture.command('ZRANGE', payoutQuarantineKey, 0, -1)).includes(id), true, 'the job is held for review');
+};
+
+test('a payout queued before deletion is skipped at claim, quarantined unpaid, and cannot be prepared', async () => {
+  const { cookie, queued } = await queueDailyPayout();
+  await fixture.command('SET', deletedPlayerKey(playerId(cookie)), 'synthetic-deletion-marker');
+  const events = [], info = console.info;
+  console.info = (...args) => { events.push(args.map(String).join(' ')); };
+  let claim; try { claim = await payoutWorker({ action: 'claim' }); } finally { console.info = info; }
+  assert.equal(claim.statusCode, 200); assert.equal(claim.body.job, null);
+  assert.match(events.join('\n'), /"code":"PAYOUT_ACCOUNT_DELETED"/);
+  assert.doesNotMatch(events.join('\n'), new RegExp(playerId(cookie)), 'logs carry no player id');
+  await assertUnpaid(queued.id);
+  // L-2: the earning lock and the job's share of the global, player and address daily caps are released together.
+  const day = payoutDay(queued.createdAt);
+  assert.equal(await fixture.command('GET', payoutEarnKey(queued.id)), null);
+  assert.equal(await fixture.command('GET', payoutDayKey(day)), null);
+  assert.equal(await fixture.command('GET', payoutPlayerDayKey(day, playerId(cookie))), null);
+  assert.equal(await fixture.command('GET', payoutAddressDayKey(day, recipient)), null);
+  indexerPayload = deployedAsset;
+  const prepared = await payoutWorker({ action: 'prepare', lease: claim.body.lease, id: queued.id, version: queued.version, journal: testJournal });
+  assert.equal(prepared.statusCode, 410); assert.equal(prepared.body.code, 'ACCOUNT_DELETED');
+  await assertUnpaid(queued.id);
+  assert.equal(mainnetPayoutFlags().settlementEligible, false); assert.equal(mainnetPayoutFlags().withdrawalsEnabled, false);
+});
+
+test('a deletion landing after claim is rechecked inside the journal write, so nothing is signed or broadcast', async () => {
+  const { cookie, queued } = await queueDailyPayout();
+  const claim = await payoutWorker({ action: 'claim' }); assert.equal(claim.body.job.id, queued.id);
+  indexerPayload = deployedAsset;
+  beforeRedisCommand = async values => {
+    if (values[0] !== 'EVAL' || !String(values[1]).includes('-- geek-mainnet-payout-prepare-v1')) return;
+    beforeRedisCommand = null; await fixture.command('SET', deletedPlayerKey(playerId(cookie)), 'synthetic-deletion-marker');
+  };
+  const prepared = await payoutWorker({ action: 'prepare', lease: claim.body.lease, id: queued.id, version: queued.version, journal: testJournal });
+  assert.equal(prepared.statusCode, 410, JSON.stringify(prepared.body)); assert.equal(prepared.body.code, 'ACCOUNT_DELETED');
+  await assertUnpaid(queued.id);
+  // The worker stops at persist-journal: no signer step after it runs.
+  let broadcast = 0;
+  await assert.rejects(() => processPayment({
+    request: async body => { if (body.action === 'claim') return { lease: 'a'.repeat(24), job: claim.body.job, config: claim.body.config, signedReveal: '' };
+      if (body.action === 'prepare') throw Object.assign(new Error('HQ_REQUEST_FAILED'), { status: 410 }); return { ok: true }; },
+    signer: { verify() {}, prepare: async () => testJournal, submit() { broadcast += 1; } }
+  }));
+  assert.equal(broadcast, 0);
+});
+
+test('a deleted player\'s job past signing keeps normal bookkeeping and the one-at-a-time slot (it may be on chain)', async () => {
+  const { cookie, queued } = await queueDailyPayout();
+  const claim = await payoutWorker({ action: 'claim' });
+  indexerPayload = deployedAsset;
+  const prepared = await payoutWorker({ action: 'prepare', lease: claim.body.lease, id: queued.id, version: queued.version, journal: testJournal });
+  assert.equal(prepared.statusCode, 200);
+  await payoutWorker({ action: 'release', lease: claim.body.lease });
+  await fixture.command('SET', deletedPlayerKey(playerId(cookie)), 'synthetic-deletion-marker');
+  // A live player's later job must wait: the possibly-broadcast transfer still holds the sender.
+  const live = await player(); await saveAddress(live);
+  let result = await play(live, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(live, result.body);
+  assert.equal((await play(live, 'finish', { runId: result.run.id })).statusCode, 200);
+  assert.equal((await jobs()).length, 2);
+  const again = await payoutWorker({ action: 'claim' });
+  assert.equal(again.body.job.id, queued.id, 'the prepared job is still reconciled first');
+  assert.equal(again.body.job.state, 'prepared');
+  assert.deepEqual(await fixture.command('ZRANGE', payoutQuarantineKey, 0, -1), [], 'nothing past signing is quarantined');
+  // submitted / check bookkeeping still records what the chain did.
+  let job = (await payoutWorker({ action: 'submitted', lease: again.body.lease, id: queued.id, version: again.body.job.version })).body.job;
+  assert.equal(job.state, 'awaiting-indexer');
+  indexerPayload = url => String(url).includes(`/op/${testJournal.reveal.id}`)
+    ? { message: 'successful', result: [{ p: 'KRC-20', op: 'transfer', hashRev: testJournal.reveal.id, tick: 'GEEK', from: MAINNET_PAYOUT_SENDER, to: recipient, amt: queued.amount, mtsAdd: String(Date.now()), txAccept: '1', opAccept: '1', opScore: '1', checkpoint: 'ab'.repeat(32) }] }
+    : deployedAsset();
+  job = (await payoutWorker({ action: 'check', lease: again.body.lease, id: queued.id, version: job.version })).body.job;
+  assert.equal(job.state, 'indexed-confirmed', 'a transfer that happened is recorded as paid, not as unpaid');
+  assert.equal(await fixture.command('GET', payoutEarnKey(queued.id)), queued.id, 'a confirmed payout keeps its earning lock');
+  await payoutWorker({ action: 'release', lease: again.body.lease });
+  const next = await payoutWorker({ action: 'claim' });
+  assert.notEqual(next.body.job?.id, queued.id); assert.equal(next.body.job.state, 'queued', 'only now is the live player\'s job released');
+});
+
+test('a deleted player cannot queue a payout, including a deletion that lands inside the ranked commit', async () => {
+  enable();
+  const cookie = await player(); await saveAddress(cookie);
+  let result = await play(cookie, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(cookie, result.body);
+  beforeRedisCommand = async values => {
+    if (values[0] !== 'EVAL' || !String(values[1]).includes('geek-ranked-commit-v1')) return;
+    beforeRedisCommand = null; await fixture.command('SET', deletedPlayerKey(playerId(cookie)), 'synthetic-deletion-marker');
+  };
+  const finished = await play(cookie, 'finish', { runId: result.run.id });
+  assert.equal(finished.statusCode, 410, JSON.stringify(finished.body)); assert.equal(finished.body.code, 'ACCOUNT_DELETED');
+  assert.deepEqual(await jobs(), []);
+  assert.equal(await fixture.command('GET', payoutDayKey(payoutDay())), null, 'no daily cap was spent');
+  const again = await play(cookie, 'finish', { runId: result.run.id });
+  assert.equal(again.statusCode, 410); assert.equal(again.body.code, 'ACCOUNT_DELETED');
+});
+
+test('releasing a deleted player\'s queued job returns only its own share of the shared daily cap', async () => {
+  const live = await queueDailyPayout();
+  const deleted = await player(); await saveAddress(deleted);
+  let result = await play(deleted, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(deleted, result.body);
+  assert.equal((await play(deleted, 'finish', { runId: result.run.id })).statusCode, 200);
+  const all = await jobs(), mine = all.find(job => job.playerId === playerId(deleted));
+  const day = payoutDay(mine.createdAt), before = BigInt(await fixture.command('GET', payoutDayKey(day)));
+  await fixture.command('SET', deletedPlayerKey(playerId(deleted)), 'synthetic-deletion-marker');
+  const claim = await payoutWorker({ action: 'claim' });
+  assert.equal(claim.body.job.id, live.queued.id, 'the live player is claimed; the deleted queued job left the queue');
+  assert.equal(BigInt(await fixture.command('GET', payoutDayKey(day))), before - BigInt(mine.amount));
+  assert.equal(await fixture.command('GET', payoutEarnKey(mine.id)), null);
+  assert.equal(await fixture.command('GET', payoutEarnKey(live.queued.id)), live.queued.id, 'the live earning lock is untouched');
+  assert.equal(JSON.parse(await fixture.command('GET', payoutJobKey(mine.id))).state, 'queued', 'the record is kept unpaid');
+});
+
+test('L-4: releasing a deleted player\'s job is idempotent across prepare retries and later claims', async () => {
+  const gone = await queueDailyPayout();
+  const live = await player(); await saveAddress(live);
+  let result = await play(live, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(live, result.body);
+  assert.equal((await play(live, 'finish', { runId: result.run.id })).statusCode, 200);
+  const day = payoutDay(gone.queued.createdAt), amount = BigInt(gone.queued.amount);
+  const caps = async () => Promise.all([payoutDayKey(day), payoutPlayerDayKey(day, playerId(live)), payoutAddressDayKey(day, recipient)].map(async key => BigInt(await fixture.command('GET', key) || '0')));
+  const [globalBefore, liveBefore, addressBefore] = await caps();
+  const claim = await payoutWorker({ action: 'claim' }); assert.equal(claim.body.job.id, gone.queued.id);
+  await fixture.command('SET', deletedPlayerKey(playerId(gone.cookie)), 'synthetic-deletion-marker');
+  indexerPayload = deployedAsset;
+  const retry = lease => payoutWorker({ action: 'prepare', lease, id: gone.queued.id, version: gone.queued.version, journal: testJournal });
+  for (let i = 0; i < 3; i++) { const res = await retry(claim.body.lease); assert.equal(res.statusCode, 410); assert.equal(res.body.code, 'ACCOUNT_DELETED'); }
+  await payoutWorker({ action: 'release', lease: claim.body.lease });
+  const fresh = await payoutWorker({ action: 'claim' });
+  assert.equal(fresh.body.job.id, (await jobs()).find(job => job.playerId === playerId(live)).id);
+  assert.equal((await retry(fresh.body.lease)).statusCode, 410, 'a retry under a fresh lease is refused too');
+  const [globalAfter, liveAfter, addressAfter] = await caps();
+  assert.equal(globalAfter, globalBefore - amount, 'the global cap drops exactly once');
+  assert.equal(addressAfter, addressBefore - amount, 'the shared address cap drops exactly once');
+  assert.equal(liveAfter, liveBefore, "the live player's cap is untouched");
+  assert.equal(await fixture.command('GET', payoutEarnKey(gone.queued.id)), null);
+  assert.deepEqual(await fixture.command('ZRANGE', payoutQuarantineKey, 0, -1), [gone.queued.id]);
 });

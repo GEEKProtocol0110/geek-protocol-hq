@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { parseStoredJson, pipeline, redis } from './redis.js';
 import { cleanName } from './http.js';
 import { playerIdFor } from './session.js';
@@ -53,6 +54,6 @@ export const recordVerifiedScore = async ({ session, category, score, round, mod
   const selectedMode = cleanMode(mode);
   if (!Number.isInteger(score) || score <= 0) return { improved: false, entries: await listLeaderboard(category, selectedMode) };
   const playerId = playerIdFor(session);
-  const improved = Number(await redis('EVAL', VERIFIED_SCORE_LUA, 2, boardKey(category, selectedMode), metaKey(category, selectedMode), playerId, score, JSON.stringify({ name: session.name, round, mode: selectedMode, updatedAt: Date.now(), verified: true }))) === 1;
+  const improved = Number(await guardedEval(VERIFIED_SCORE_LUA, [boardKey(category, selectedMode), metaKey(category, selectedMode)], [playerId, score, JSON.stringify({ name: session.name, round, mode: selectedMode, updatedAt: Date.now(), verified: true })], playerId)) === 1;
   return { improved, entries: await listLeaderboard(category, selectedMode) };
 };

@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import kaspa from '@dfns/kaspa-wasm';
 import { generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
@@ -125,8 +126,7 @@ export async function receivingAddressesHandler(req, res) {
       objectType: 'receiving-address', objectId: id, interactionId: session.id, reason: 'fresh-account-confirmation',
       details: { network: proof.network, addressHash: proof.address ? hashAuditIdentifier(proof.address) : '', ownershipVerified: false, mainnetSettlementEnabled: false } });
     const [event, index] = auditWriteCommands(audit);
-    const saved = await redis('EVAL', SAVE, 7, rewardAddressKey(id), `geek:session:${session.id}`, passkeyAccountKey(id), identityPlayerKey(id), profileKeyFor(id), event[1], index[1],
-      state.raw || '', access.sessionRaw, access.accountRaw, access.identityRaw || '', state.legacyRaw || '', JSON.stringify(record), JSON.stringify(access.account), JSON.stringify(audit), audit.sequence, audit.eventId);
+    const saved = await guardedEval(SAVE, [rewardAddressKey(id), `geek:session:${session.id}`, passkeyAccountKey(id), identityPlayerKey(id), profileKeyFor(id), event[1], index[1]], [state.raw || '', access.sessionRaw, access.accountRaw, access.identityRaw || '', state.legacyRaw || '', JSON.stringify(record), JSON.stringify(access.account), JSON.stringify(audit), audit.sequence, audit.eventId], id);
     if (saved !== 'OK') throw new Error(saved === 'INVALID' ? 'REWARD_ADDRESS_STATE_INVALID' : 'REWARD_ADDRESS_CHANGED');
     return sendJson(res, 200, { ok: true, ...view({ record }, access) });
   } catch (error) {
@@ -136,7 +136,7 @@ export async function receivingAddressesHandler(req, res) {
     if (code === 'REWARD_ADDRESS_CHANGED') return sendJson(res, 409, { ok: false, code, error: 'Your saved account or address changed. Reload before trying again.' });
     if (code === 'REWARD_ADDRESS_INVALID') return sendJson(res, 400, { ok: false, code, error: 'Check the address and its selected network, then confirm it before saving.' });
     if (['REWARD_ADDRESS_STATE_INVALID', 'PASSKEY_STATE_INVALID', 'PROFILE_STATE_INVALID'].includes(code)) return sendJson(res, 503, { ok: false, code, error: 'Saved addresses are temporarily unavailable. Your settings have not been replaced.' });
-    if (code === 'REWARD_ADDRESS_PROOF_INVALID' || (!code.startsWith('REDIS_') && !['RATE_LIMITED', 'SESSION_REQUIRED', 'SESSION_CHANGED', 'SESSION_STATE_INVALID', 'IDENTITY_STATE_INVALID'].includes(code))) return sendJson(res, 400, { ok: false, code: 'REWARD_ADDRESS_PROOF_INVALID', error: 'Account confirmation was not completed. Retry with a passkey for this Geek account.' });
+    if (code === 'REWARD_ADDRESS_PROOF_INVALID' || (!code.startsWith('REDIS_') && !['RATE_LIMITED', 'ACCOUNT_DELETED', 'SESSION_REQUIRED', 'SESSION_CHANGED', 'SESSION_STATE_INVALID', 'IDENTITY_STATE_INVALID'].includes(code))) return sendJson(res, 400, { ok: false, code: 'REWARD_ADDRESS_PROOF_INVALID', error: 'Account confirmation was not completed. Retry with a passkey for this Geek account.' });
     return handleApiError(res, error);
   }
 }

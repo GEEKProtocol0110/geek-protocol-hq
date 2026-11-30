@@ -1,3 +1,4 @@
+import { guardedCommand, guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { questionById, selectRoundQuestionIds, shuffleOptions } from './questions.js';
 import { redis } from './redis.js';
@@ -70,7 +71,7 @@ export const matchView = (match, sessionId, now = Date.now()) => {
   };
 };
 
-export const createMatch = async ({ code, category, focus, roster }) => {
+export const createMatch = async ({ code, category, focus, roster, playerId }) => {
   const questionIds = await selectRoundQuestionIds(category, 1, [], focus);
   const questions = await Promise.all(questionIds.slice(0, LOBBY_QUESTION_COUNT).map(async (id) => {
     const question = await questionById(category, id);
@@ -89,17 +90,17 @@ export const createMatch = async ({ code, category, focus, roster }) => {
     questions,
     players: Object.fromEntries(roster.map(({ id, name }) => [id, { name, score: 0, answers: {} }]))
   };
-  const claimed = await redis('SET', matchKey(code), JSON.stringify(match), 'EX', MATCH_TTL, 'NX');
+  const claimed = await guardedCommand(['SET', matchKey(code), JSON.stringify(match), 'EX', MATCH_TTL, 'NX'], playerId);
   if (claimed !== 'OK') throw new Error('MATCH_ALREADY_STARTED');
   return match;
 };
 
-export const submitMatchAnswer = async ({ code, match, sessionId, questionNumber, selectedIndex }) => {
+export const submitMatchAnswer = async ({ code, match, sessionId, playerId = sessionId, questionNumber, selectedIndex }) => {
   const now = Date.now();
   const index = Number(questionNumber) - 1;
   if (!Number.isInteger(index) || index < 0 || index >= LOBBY_QUESTION_COUNT
     || !Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3) throw new Error('INVALID_REQUEST');
-  const result = await redis('EVAL', ANSWER_MATCH_LUA, 1, matchKey(code), match.id, index, now, sessionId, selectedIndex, MATCH_TTL);
+  const result = await guardedEval(ANSWER_MATCH_LUA, [matchKey(code)], [match.id, index, now, sessionId, selectedIndex, MATCH_TTL], playerId);
   if (typeof result !== 'string' || !result.startsWith('{')) throw new Error(result || 'MATCH_QUESTION_CLOSED');
   return JSON.parse(result);
 };

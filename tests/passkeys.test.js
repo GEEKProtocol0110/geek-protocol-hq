@@ -422,6 +422,28 @@ test('invalid request origins cannot consume fresh wallet-link passkey proof', a
   assert.equal((await accepted.submit()).statusCode, 200);
 });
 
+// PR #333 review LOW: the origin is checked before any one-time grant is consumed on every grant path.
+test('invalid request origins cannot consume the grant that authorizes account deletion', async () => {
+  const guest = await session(), player = guest.split('=')[1], enrolled = await enroll(guest);
+  const grantKey = 'geek:passkey:grant:v1:' + hash(enrolled.grant).toString('hex');
+  const original = await fixture.command('GET', grantKey);
+  assert.ok(original);
+  for (const headers of [
+    { origin: 'https://attacker.example' },
+    { origin: origin + '/' },
+    { host: 'attacker.vercel.app', origin: 'https://attacker.vercel.app' }
+  ]) {
+    const rejected = await call(passkeysHandler, enrolled.cookie, { action: 'delete-account', confirm: 'DELETE', token: enrolled.grant }, 'POST', headers);
+    assert.notEqual(rejected.statusCode, 200, JSON.stringify(rejected.body));
+    assert.equal(await fixture.command('GET', grantKey), original, 'origin rejection must preserve the unused grant');
+    assert.equal(await fixture.command('EXISTS', deletedPlayerKey(player)), 0);
+  }
+  const deleted = await call(passkeysHandler, enrolled.cookie, { action: 'delete-account', confirm: 'DELETE', token: enrolled.grant });
+  assert.equal(deleted.statusCode, 200, JSON.stringify(deleted.body));
+  assert.equal(await fixture.command('GET', grantKey), null, 'a valid request still consumes the grant once');
+  assert.equal(await fixture.command('EXISTS', deletedPlayerKey(player)), 1);
+});
+
 test('invalid request origins cannot consume an issued wallet challenge', async () => {
   const cookie = await session(), link = await walletLink(cookie);
   assert.equal(link.issued.statusCode, 201);
@@ -835,7 +857,7 @@ test('a preserved passkey can freshly authorize account deletion after first wal
   assert.equal(await fixture.command('GET', passkeyAccountKey(player)), null);
   assert.deepEqual(await fixture.command('KEYS', 'geek:identity:wallet:*'), []);
   assert.equal(await fixture.command('EXISTS', deletedPlayerKey(player)), 1);
-  assert.equal((await call(passkeysHandler, enrolled.cookie, null, 'GET')).statusCode, 401);
+  { const gone = await call(passkeysHandler, enrolled.cookie, null, 'GET'); assert.equal(gone.statusCode, 410); assert.equal(gone.body.code, 'ACCOUNT_DELETED'); }
   const refused = await returnWithPasskey(await session(), enrolled.key, player, 2);
   assert.equal(refused.body.code, 'PASSKEY_PROOF_INVALID');
   assert.equal(refused.body.signedIn, undefined);
@@ -861,5 +883,5 @@ test('deletion on another device during first-link commit cannot recreate the de
   assert.equal(await fixture.command('GET', passkeyAccountKey(player)), null);
   assert.deepEqual(await fixture.command('KEYS', 'geek:identity:wallet:*'), []);
   assert.equal(await fixture.command('EXISTS', deletedPlayerKey(player)), 1);
-  assert.equal((await call(passkeysHandler, enrolled.cookie, null, 'GET')).statusCode, 401);
+  { const gone = await call(passkeysHandler, enrolled.cookie, null, 'GET'); assert.equal(gone.statusCode, 410); assert.equal(gone.body.code, 'ACCOUNT_DELETED'); }
 });

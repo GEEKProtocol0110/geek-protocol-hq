@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { createHash } from 'node:crypto';
 import { redis } from './redis.js';
 import { splitFee } from '../public/economy/assets/amounts.js';
@@ -70,7 +71,7 @@ export const appendPlannedTransaction = async (playerId, input) => {
     const raw = await redis('GET', key);
     const planned = planTransaction(decodeLedger(raw), input);
     if (planned.duplicate) return planned;
-    if (await redis('EVAL', ledgerCasScript, 1, key, raw ?? '', JSON.stringify(planned.state)) === 1) return planned;
+    if (await guardedEval(ledgerCasScript, [key], [raw ?? '', JSON.stringify(planned.state)], playerId) === 1) return planned;
   }
   throw new Error('ECONOMY_LEDGER_BUSY');
 };
