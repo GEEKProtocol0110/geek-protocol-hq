@@ -4,6 +4,7 @@
 // memory per instance and the CDN caches the single public response for an
 // hour, so browsers never contact the upstream API.
 import { isValidKaspaMainnetAddress } from './kaspa-address.js';
+import { SKELETON_GROUPS } from './confusables-data.js';
 
 export const TOP_WALLET_SOURCES = Object.freeze(['https://api.kaspa.org', 'https://api.kaspa.stream']);
 export const TOP_WALLET_COUNT = 10_000;
@@ -20,32 +21,52 @@ export const validTopWalletAddress = value => typeof value === 'string' && ADDRE
 // Invisible, format, private-use, unassigned and filler characters (LOW-2). Rendering is
 // textContent-only; this keeps labels from hiding text or looking blank.
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Variation_Selector}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\uffa0]/gu;
+// At most two combining marks per base character, counting precomposed accents (stops "Zalgo").
+const MARK_RUN = /(\p{M}{2})\p{M}+/gu;
 export const cleanLabel = value => {
   if (typeof value !== 'string') return '';
-  const text = value.normalize('NFKC').replace(INVISIBLE, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  const text = value.normalize('NFKD').replace(INVISIBLE, '').replace(MARK_RUN, '$1').normalize('NFC').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   return text.length >= 1 && text.length <= 80 && /[\p{L}\p{N}]/u.test(text) ? text : '';
 };
 
-// Look-alike folding for the impersonation filter only (never displayed): NFKC, strip
-// accents, lower-case, then map common Cyrillic/Greek/Latin confusables and digit swaps.
+// Look-alike folding for the impersonation filter only (never displayed). A UTS #39
+// style skeleton: NFKC, lower-case, map through the generated Unicode confusables table
+// (server/confusables-data.js: Cherokee, Armenian, Cyrillic, Greek, Latin-extended…),
+// strip accents, map again. The small hand-written map below wins over the table where
+// UTS #39's prototype is not the letter people read (ε/ԑ look like e, not ꞓ) and adds
+// leetspeak digit/symbol swaps. 1, | and capital I all fold to l, and i and l are then
+// treated as one letter, so both readings ("c1aim" = claim, "officia1" = official) match.
+const SKELETON = new Map();
+for (const [target, points] of Object.entries(SKELETON_GROUPS)) for (const cp of points.split(' ')) SKELETON.set(String.fromCodePoint(parseInt(cp, 36)), target);
 const CONFUSABLES = {
-  'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'з': '3', 'і': 'i', 'ї': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g', 'һ': 'h', 'ӏ': 'l', 'ԛ': 'q', 'ԝ': 'w', 'ү': 'y', 'ɢ': 'g', 'ʀ': 'r',
-  'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x', 'γ': 'y', 'ω': 'w', 'ϲ': 'c', 'ϳ': 'j',
-  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ʜ': 'h', 'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
-  'ı': 'i', 'ł': 'l', 'ø': 'o', 'đ': 'd', 'ß': 'ss', 'ɩ': 'i', 'ǀ': 'l', '|': 'l',
-  '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '9': 'g', '@': 'a', '$': 's', '€': 'e'
+  'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'з': '3', 'і': 'i', 'ї': 'i', 'ј': 'j', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'ѕ': 's', 'ԁ': 'd', 'һ': 'h', 'ӏ': 'l', 'ԛ': 'q', 'ԝ': 'w', 'ү': 'y',
+  'α': 'a', 'β': 'b', 'η': 'n', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x', 'γ': 'y', 'ω': 'w', 'ϲ': 'c', 'ϳ': 'j', 'ı': 'i', 'ɩ': 'i',
+  'ε': 'e', 'ԑ': 'e', 'є': 'e', 'ϵ': 'e', 'ꞓ': 'e', 'ɛ': 'e', 'ß': 'ss', 'ø': 'o',
+  '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '9': 'g', '@': 'a', '$': 's', '€': 'e'
 };
-export const foldLookalikes = value => [...String(value).normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()]
-  .map(c => CONFUSABLES[c] ?? c).join('');
-const BLOCKED_WORDS = ['geek', 'giga', 'official', 'airdrop', 'claim', 'reward'];
-const DOMAIN_LIKE = /https?:|:\/\/|\bwww\b|[\p{L}\p{N}-](?:\.|\s*\(dot\)\s*|\s*\[dot\]\s*)\p{L}{2,24}(?![\p{L}])/iu;
+const mapChars = text => [...text].map(c => CONFUSABLES[c] ?? SKELETON.get(c) ?? c).join('');
+export const foldLookalikes = value => mapChars(mapChars(String(value).normalize('NFKC').toLowerCase()).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()).toLowerCase();
+const letterSkeleton = value => foldLookalikes(value).replace(/[^a-z]/g, '').replace(/i/g, 'l');
+const BLOCKED_WORDS = Object.freeze(['geek', 'giga', 'official', 'airdrop', 'claim', 'reward']);
+const BLOCKED_SKELETONS = BLOCKED_WORDS.map(letterSkeleton);
+// Spaced, bracketed, ideographic and "(dot)" separators all become a plain "." before the domain check.
+export const normalizeDots = value => String(value).normalize('NFKC').toLowerCase()
+  .replace(/[\u3002\uff0e\uff61\ufe52\u2024\u0701\u0702\ua4f8\u06d4]/g, '.')
+  .replace(/\s*(?:[([{<]\s*(?:\.|dot)\s*[)\]}>]|\bdot\b)\s*/g, '.')
+  .replace(/\s*\.\s*/g, '.');
+const DOMAIN_LIKE = /https?:|:\/\/|\bwww\b|[\p{L}\p{N}-]\.\p{L}{2,24}(?![\p{L}])/iu;
+export const blockedWordLabel = label => { const letters = letterSkeleton(label); return BLOCKED_SKELETONS.some(word => letters.includes(word)); };
+export const domainLikeLabel = label => DOMAIN_LIKE.test(normalizeDots(label)) || DOMAIN_LIKE.test(normalizeDots(foldLookalikes(label)));
 // LOW-3: hide labels that could impersonate this site, promise rewards or point elsewhere.
-export const impersonatingLabel = label => {
-  const folded = foldLookalikes(label);
-  const letters = folded.replace(/[^a-z]/g, '');
-  // Digit swaps fold to letters, so also check the plain lower-cased text for domains like "v1.io".
-  return BLOCKED_WORDS.some(word => letters.includes(word)) || DOMAIN_LIKE.test(folded) || DOMAIN_LIKE.test(String(label).normalize('NFKC').toLowerCase());
-};
+export const impersonatingLabel = label => blockedWordLabel(label) || domainLikeLabel(label);
+
+// Known legitimate api.kaspa.org labels that only trip the domain rule. Exact match on the
+// cleaned label (no folding), so look-alike spoofs ("Gаte.io" with Cyrillic а) still fall to
+// the filter, and an entry can never carry a blocked word (checked at load and in tests).
+export const LABEL_ALLOW_LIST = Object.freeze(['Gate.io', 'Kaspa.stream donation', 'Kaspa.News donation', 'SoloPool.org']);
+for (const name of LABEL_ALLOW_LIST) if (cleanLabel(name) !== name || blockedWordLabel(name)) throw new Error(`TOP_WALLETS_ALLOW_LIST:${name}`);
+const ALLOWED = new Set(LABEL_ALLOW_LIST);
+export const publishableLabel = label => !!label && !blockedWordLabel(label) && (ALLOWED.has(label) || !domainLikeLabel(label));
 
 export function parseTopAddresses(payload, now = Date.now()) {
   const snapshot = Array.isArray(payload) ? payload[0] : null;
@@ -72,7 +93,7 @@ export function parseAddressNames(payload, addresses) {
   for (const entry of payload) {
     const address = entry?.address, name = cleanLabel(entry?.name);
     // Only labels for ranked addresses are published; the first label wins.
-    if (!name || impersonatingLabel(name) || !addresses.has(address) || Object.hasOwn(labels, address) || !validTopWalletAddress(address)) continue;
+    if (!publishableLabel(name) || !addresses.has(address) || Object.hasOwn(labels, address) || !validTopWalletAddress(address)) continue;
     labels[address] = name;
   }
   return labels;

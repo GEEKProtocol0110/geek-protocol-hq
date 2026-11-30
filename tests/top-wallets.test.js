@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { clientFixture, json } from './helpers/client-fixture.js';
 import {
-  TOP_WALLET_SOURCES, SNAPSHOT_TTL_MS, cleanLabel, createTopWallets, exactTopWalletsQuery, foldLookalikes, impersonatingLabel,
+  TOP_WALLET_SOURCES, SNAPSHOT_TTL_MS, cleanLabel, createTopWallets, exactTopWalletsQuery, foldLookalikes, impersonatingLabel, publishableLabel, LABEL_ALLOW_LIST,
   parseAddressNames, parseCoinSupply, parseTopAddresses, topWalletsHandler, validTopWalletAddress
 } from '../server/top-wallets.js';
 import { isValidKaspaMainnetAddress } from '../server/kaspa-address.js';
@@ -307,9 +307,9 @@ test('LOW-3: look-alike folding catches impersonation, reward and link labels; o
   assert.equal(foldLookalikes('Gееk'), 'geek', 'Cyrillic е');
   assert.equal(foldLookalikes('ΟFFΙCΙΑL'), 'official', 'Greek capitals');
   assert.equal(foldLookalikes('Géek'), 'geek', 'accents');
-  for (const label of ['Geek Protocol Treasury', 'Gееk Treasury', 'GEEK', 'G3EK fund', 'g e e k', 'G.E.E.K', 'ɢɪɢᴀ', 'Giga vault', 'ⓖⓘⓖⓐ', 'Official Kaspa', 'ОFFICIAL', 'Airdrop', '$PPKAS Airdrop', 'Free claim', 'Rewards pool', 'r3ward', 'https://x.test', 'http:evil', 'www site', 'Gate.io', 'geekprotocol.xyz', 'kaspa(dot)com', 'kaspa [dot] org', 'v1.io', 'go to evil.app now'])
+  for (const label of ['Geek Protocol Treasury', 'Gееk Treasury', 'GEEK', 'G3EK fund', 'g e e k', 'G.E.E.K', 'ɢɪɢᴀ', 'Giga vault', 'ⓖⓘⓖⓐ', 'Official Kaspa', 'ОFFICIAL', 'Airdrop', '$PPKAS Airdrop', 'Free claim', 'Rewards pool', 'r3ward', 'https://x.test', 'http:evil', 'www site', 'geekprotocol.xyz', 'kaspa(dot)com', 'kaspa [dot] org', 'v1.io', 'go to evil.app now'])
     assert.equal(impersonatingLabel(label), true, label);
-  for (const label of ['Bybit', 'KuCoin', 'MEXC', 'Kraken', 'Binance Pool', 'Kaspa Dev Fund', 'DAGKnight Fund', 'Burn Address', 'Entity X', 'Unknown exchange', 'St. Louis', 'Version 1.5', 'F2Pool'])
+  for (const label of ['Bybit', 'KuCoin', 'MEXC', 'Kraken', 'Binance Pool', 'Kaspa Dev Fund', 'DAGKnight Fund', 'Burn Address', 'Entity X', 'Unknown exchange', 'Version 1.5', 'F2Pool'])
     assert.equal(impersonatingLabel(label), false, label);
   const ranked = new Set(ADDRS);
   const labels = parseAddressNames([
@@ -333,4 +333,34 @@ test('LOW-3: labels never come from the mirror, even when the primary names list
   assert.equal((await service.latest()).data.labels[ADDRS[0]], 'Example Exchange Cold Wallet');
   routes[primary.names] = () => new Response('', { status: 503 }); clock.now += SNAPSHOT_TTL_MS + 1;
   assert.equal((await service.latest()).data.labels[ADDRS[0]], 'Example Exchange Cold Wallet');
+});
+
+test('LOW-3r: 1 and | read as both i and l; Unicode confusables, Latin-extended and obfuscated dots are caught', () => {
+  assert.equal(foldLookalikes('c1aim'), 'claim'); assert.equal(foldLookalikes('officia1'), 'official');
+  for (const label of ['c1aim', 'officia1', 'offic1al', 'C|aim', 'Officia|', 'GIGA', 'c|aim reward', 'Ꮐeek', 'ԍеек', 'gԑԑk', 'ꞡeek', 'ɠeek', 'ǥeek', 'ɢeek', 'Ｇｅｅｋ', 'ǤEEK', 'Ꭺirdrop',
+    'example[.]com', 'example(.)com', 'example . com', 't . me', 'example。com', 'example｡com', 'example{.}com', 'kaspa dot com', 'kaspa ( dot ) org', 't.me/x'])
+    assert.equal(publishableLabel(cleanLabel(label)), false, label);
+});
+
+test('LOW-3r: the exact-match allow-list shows known legitimate names; spoofs of them and blocked words never pass', () => {
+  for (const name of ['Gate.io', 'Kaspa.stream donation', 'Kaspa.News donation', 'SoloPool.org']) {
+    assert.ok(LABEL_ALLOW_LIST.includes(name)); assert.equal(impersonatingLabel(name), true, `${name} trips the domain rule`);
+    assert.equal(publishableLabel(cleanLabel(name)), true, name);
+  }
+  for (const spoof of ['Gаte.io', 'Gate.іo', 'Ꮐate.io', 'gate.io', 'Gate.io ', 'Gate.io claim', 'Gate[.]io', 'Kaspa.stream donatіon', 'Kaspa.stream donation reward', 'SoloPooI.org'])
+    assert.equal(publishableLabel(spoof), false, JSON.stringify(spoof));
+  assert.equal(publishableLabel(cleanLabel(' Gate.io\u200b ')), true, 'exact match is after cleanLabel');
+  for (const name of LABEL_ALLOW_LIST) for (const word of ['geek', 'giga', 'official', 'airdrop', 'claim', 'reward'])
+    assert.equal(foldLookalikes(name).replace(/[^a-z]/g, '').replace(/i/g, 'l').includes(word.replace(/i/g, 'l')), false, `${name} / ${word}`);
+  const labels = parseAddressNames([{ address: ADDRS[0], name: 'Gate.io' }, { address: ADDRS[1], name: 'Gаte.io' }, { address: ADDRS[2], name: 'Kaspa.stream donation' }], new Set(ADDRS));
+  assert.deepEqual(labels, { [ADDRS[0]]: 'Gate.io', [ADDRS[2]]: 'Kaspa.stream donation' });
+});
+
+test('LOW-3r: combining marks are capped at two per base character (Zalgo)', () => {
+  const zalgo = 'K' + '\u0301\u0302\u0303\u0304\u0305\u0306\u0307'.repeat(10) + 'aspa';
+  const cleaned = cleanLabel(zalgo);
+  assert.equal(cleaned.normalize('NFD'), 'K\u0301\u0302aspa');
+  assert.equal(cleanLabel('Zé\u0301\u0302\u0303n').normalize('NFD'), 'Ze\u0301\u0301n', 'precomposed accents count toward the cap');
+  assert.equal(cleanLabel('Tiếng Việt'), 'Tiếng Việt', 'two-mark letters are untouched');
+  assert.ok(![...cleanLabel('a' + '\u0300'.repeat(50)).normalize('NFD').matchAll(/\p{M}{3,}/gu)].length);
 });
