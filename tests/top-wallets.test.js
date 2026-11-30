@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { clientFixture, json } from './helpers/client-fixture.js';
 import {
-  TOP_WALLET_SOURCES, SNAPSHOT_TTL_MS, cleanLabel, createTopWallets, exactTopWalletsQuery, foldLookalikes, impersonatingLabel, publishableLabel, LABEL_ALLOW_LIST,
+  TOP_WALLET_SOURCES, SNAPSHOT_TTL_MS, cleanLabel, createTopWallets, exactTopWalletsQuery, widgetServiceRoute, foldLookalikes, impersonatingLabel, publishableLabel, LABEL_ALLOW_LIST,
   parseAddressNames, parseCoinSupply, parseTopAddresses, topWalletsHandler, validTopWalletAddress
 } from '../server/top-wallets.js';
 import { isValidKaspaMainnetAddress } from '../server/kaspa-address.js';
@@ -160,7 +160,7 @@ test('the public handler is GET-only, CDN-cached for an hour, and never fabricat
   const down = capture(); await topWalletsHandler({ latest: async () => { throw new Error('down'); } })(canonical, down);
   assert.equal(down.code, 503); assert.deepEqual(down.body, { ok: false, available: false }); assert.equal(down.headers['Cache-Control'], 'no-store');
   const route = readFileSync('api/widget.js', 'utf8');
-  assert.match(route, /service === 'top-wallets'\) return topWallets\(req, res\)/);
+  assert.match(route, /route === 'top-wallets'\) return topWallets\(req, res\)/);
   assert.doesNotMatch(readFileSync('server/top-wallets.js', 'utf8'), /redis/i, 'no storage use');
 });
 
@@ -191,7 +191,7 @@ test('the client fetches only the same-origin endpoint and renders 100 text-only
   assert.equal(rank.textContent, '1'); assert.equal(balance.textContent, '2,000,000,000'); assert.equal(share.textContent, '7.1850%');
   assert.equal(label.textContent, 'Example Exchange Cold Wallet');
   const [link, copy] = cell.children[0].children;
-  assert.deepEqual(link.children.map(c => c.textContent), [ADDRS[0].slice(0, 10) + '…' + ADDRS[0].slice(-5), ADDRS[0].slice(0, 20) + '…' + ADDRS[0].slice(-10), ADDRS[0]]); assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[0]); assert.equal(link.rel, 'noopener noreferrer');
+  assert.deepEqual(link.children.map(c => c.textContent), [ADDRS[0].slice(6, 11) + '…' + ADDRS[0].slice(-5), ADDRS[0].slice(0, 20) + '…' + ADDRS[0].slice(-10), ADDRS[0]]); assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[0]); assert.equal(link.rel, 'noopener noreferrer');
   await copy.emit('click'); assert.deepEqual(copied, [ADDRS[0]]); assert.equal(copy.textContent, 'Copied');
   assert.equal(els.body.children[1].children[4].textContent, '<img src=x onerror=alert(1)>', 'labels are text, never markup');
   assert.equal(els.body.children[1].children[4].innerHTML, '');
@@ -386,7 +386,7 @@ test('UX: addresses are shortened for display only; link, title, aria-label and 
   const data = await served(), copied = [];
   const { root, els, api, f } = mount(async () => json(data));
   await api.init({ root, fetchImpl: async () => json(data), clipboard: { writeText: async t => copied.push(t) } });
-  assert.equal(api.shortAddress(ADDRS[7]), ADDRS[7].slice(0, 10) + '…' + ADDRS[7].slice(-5));
+  assert.equal(api.shortAddress(ADDRS[7]), ADDRS[7].slice(6, 11) + '…' + ADDRS[7].slice(-5));
   const wrap = els.body.children[7].children[1].children[0];
   assert.equal(wrap.className, 'wallets-address-cell');
   const [link, copy] = wrap.children;
@@ -396,8 +396,9 @@ test('UX: addresses are shortened for display only; link, title, aria-label and 
   // Copy announces through the live region and resets after about two seconds.
   await copy.emit('click');
   assert.deepEqual(copied, [ADDRS[7]]); assert.equal(copy.textContent, 'Copied'); assert.equal(els.announce.textContent, 'Copied the address ranked 8.');
+  assert.equal(copy.dataset.state, 'copied'); assert.equal(copy.getAttribute('aria-label'), 'Copy address ranked 8', 'icon-sized Copy keeps its accessible name');
   assert.equal(api.COPY_RESET_MS, 2000); f.expire(2000);
-  assert.equal(copy.textContent, 'Copy'); assert.equal(els.announce.textContent, '');
+  assert.equal(copy.textContent, 'Copy'); assert.equal(els.announce.textContent, ''); assert.equal(copy.dataset.state, undefined);
   const failing = mount(async () => json(data));
   await failing.api.init({ root: failing.root, fetchImpl: async () => json(data), clipboard: { writeText: async () => { throw new Error('denied'); } } });
   const failCopy = failing.els.body.children[0].children[1].children[0].children[1];
@@ -430,7 +431,7 @@ test('UX: paging returns to the top of the table, instantly under reduced motion
 test('UX: page markup and styles fix alignment, sticky headers, skip link, contrast and stable widths', () => {
   assert.match(html, /<a class="skip-link" href="#wallets-table">Skip to the top wallets table<\/a>/);
   assert.match(html, /<div class="wallets-scroll" id="wallets-table" tabindex="0" role="region"/);
-  assert.match(html, /<th scope="col" class="wallets-number">Balance \(KAS\)<\/th><th scope="col" class="wallets-number">% of circulating<\/th>/);
+  assert.match(html, /<th scope="col" class="wallets-number">Balance \(KAS\)<\/th><th scope="col" class="wallets-number"><span class="wallets-wide">% of circulating<\/span><span class="wallets-narrow">% supply<\/span><\/th>/);
   assert.match(html, /<colgroup>(?:<col class="wallets-col-[a-z]+" \/>){5}<\/colgroup>/);
   assert.match(html, /role="status" aria-live="polite" data-wallets-announce/);
   assert.match(html, /<button type="button" class="wallets-clear" aria-label="Clear search" data-wallets-clear hidden>×<\/button>/);
@@ -443,4 +444,91 @@ test('UX: page markup and styles fix alignment, sticky headers, skip link, contr
   const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const dash = css.match(/\.wallets-unlabeled\{color:(#[0-9a-f]{6})\}/)[1];
   assert.ok((lum(dash) + 0.05) / (lum('#080b0b') + 0.05) >= 4.5, `unlabeled dash ${dash} meets 4.5:1`);
+});
+
+// ---- Follow-up (PR #337 retest) ----
+test('MED-A: phones fit Rank, Address, Balance and %; Label moves under the address; Copy is an icon', async () => {
+  const phone = css.match(/@media \(max-width:700px\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(phone, /\.wallets-table th:last-child,\.wallets-table td:last-child\{display:none\}/);
+  assert.match(phone, /\.wallets-inline-label\{display:block\}/);
+  assert.match(phone, /\.wallets-copy\{width:1\.9rem;min-width:1\.9rem;height:1\.9rem;padding:0;font-size:0/);
+  const rem = name => Number(phone.match(new RegExp(`\\.wallets-col-${name}\\{width:([\\d.]+)rem\\}`))[1]);
+  const total = rem('rank') + rem('address') + rem('balance') + rem('share');
+  assert.ok(total * 16 <= 360 - 2 * 8 - 2, `phone columns (${total}rem) fit a 360px screen`);
+  assert.ok(Math.abs(Number(phone.match(/\.wallets-table\{min-width:([\d.]+)rem/)[1]) - total) < 0.001, 'min-width matches the column sum, so only narrower screens scroll');
+  assert.match(css, /\.wallets-address-cell\{[^}]*justify-content:flex-start/);
+  const data = await served();
+  const { root, els, api } = mount(async () => json(data));
+  await api.init({ root, fetchImpl: async () => json(data) });
+  const [labelled, plain] = [els.body.children[0].children[1], els.body.children[2].children[1]];
+  assert.equal(labelled.children[1].className, 'wallets-inline-label'); assert.equal(labelled.children[1].textContent, 'Example Exchange Cold Wallet');
+  assert.equal(plain.children.length, 1, 'no inline label when there is none');
+});
+
+test('LOW-B: address breakpoints show each form only where it fits, with the full form from 1240px', () => {
+  assert.match(css, /@media \(min-width:900px\)\{[^\n]*\.wallets-address-cell a\{width:31ch\}[^\n]*\.wallets-address-medium\{display:inline\}/);
+  assert.match(css, /@media \(min-width:1240px\)\{\.wallets-col-address\{width:40rem\}[^\n]*\.wallets-address-cell a\{width:69ch\}[^\n]*\.wallets-address-full\{display:inline\}/);
+  assert.match(css, /\.wallets-address-cell a\{[^}]*width:11ch/);
+});
+
+test('LOW-A: pasting the on-screen shortened form finds the address', async () => {
+  const data = await served();
+  const { api } = mount(async () => json(data));
+  const target = data.rows[42][0];
+  for (const shown of [api.shortAddress(target), api.mediumAddress(target), ' ' + api.mediumAddress(target).toUpperCase() + ' ', target.slice(0, 14) + '...' + target.slice(-6)]) {
+    const hits = api.filterRows(data.rows, shown);
+    assert.ok(hits.some(r => r.rank === 43), shown); assert.ok(hits.length <= 3, `${shown} is specific`);
+  }
+  assert.equal(api.filterRows(data.rows, 'zzzz…zzzz').length, 0);
+  assert.equal(api.filterRows(data.rows, 'a…b…c').length, 0, 'two ellipses never match');
+  assert.equal(api.filterRows(data.rows, target.slice(10, 30)).length, 1, 'plain substring search unchanged');
+});
+
+test('LOW-C: a pager button that becomes disabled hands focus to the table region', async () => {
+  const data = await served();
+  const { root, els, api, f } = mount(async () => json(data));
+  await api.init({ root, fetchImpl: async () => json(data) });
+  els.last.focus(); await els.last.emit('click');
+  assert.equal(els.last.disabled, true); assert.equal(f.document.activeElement, els.scroll);
+  els.next.focus(); await els.prev.emit('click');
+  assert.equal(f.document.activeElement, els.next, 'focus stays put when the pressed button is still enabled');
+  els.first.focus(); await els.first.emit('click');
+  assert.equal(els.first.disabled, true); assert.equal(f.document.activeElement, els.scroll);
+});
+
+test('LOW-E: every non-canonical way of naming top-wallets gets 400 no-store on both paths; other services keep their routes', async () => {
+  const { default: widget } = await import('../api/widget.js');
+  const req = (url, query) => ({ method: 'GET', url, query });
+  const cases = [
+    ['?service=top%2Dwallets', { service: 'top-wallets' }, 'top-wallets'],
+    ['?service=top-wallet%73', { service: 'top-wallets' }, 'top-wallets'],
+    ['?%73ervice=top-wallets', { service: 'top-wallets' }, 'top-wallets'],
+    ['?service=top%252Dwallets', { service: 'top%2Dwallets' }, 'top-wallets'],
+    ['?service=Top-wallets', { service: 'Top-wallets' }, 'top-wallets'],
+    ['?service=TOP-WALLETS', { service: 'TOP-WALLETS' }, 'top-wallets'],
+    ['?service=+top-wallets', { service: ' top-wallets' }, 'top-wallets'],
+    ['?service=top-wallets%20', { service: 'top-wallets ' }, 'top-wallets'],
+    ['?SERVICE=top-wallets', { SERVICE: 'top-wallets' }, 'top-wallets'],
+    ['?service=top-wallets&x=1', { service: 'top-wallets', x: '1' }, 'top-wallets'],
+    ['?service=top-wallets&service=top-wallets', { service: ['top-wallets', 'top-wallets'] }, 'duplicate'],
+    ['?service=top-wallets&service=markets', { service: ['top-wallets', 'markets'] }, 'duplicate'],
+    ['?service=markets&SERVICE=top-wallets', { service: 'markets', SERVICE: 'top-wallets' }, 'duplicate'],
+    ['?service=markets&service=markets', { service: ['markets', 'markets'] }, 'duplicate']
+  ];
+  for (const path of ['/api/widget', '/api/widget/']) for (const [query, parsed, route] of cases) {
+    assert.equal(widgetServiceRoute(req(path + query, parsed)), route, path + query);
+    const res = capture(); await widget(req(path + query, parsed), res);
+    assert.equal(res.code, 400, path + query); assert.equal(res.headers['Cache-Control'], 'no-store', path + query); assert.equal(res.body.ok, false);
+  }
+  // Canonical and other services are routed as before (no network is touched here).
+  for (const path of ['/api/widget', '/api/widget/']) {
+    assert.equal(widgetServiceRoute(req(path + '?service=top-wallets', { service: 'top-wallets' })), 'top-wallets');
+    assert.equal(widgetServiceRoute(req(path + '?service=markets', { service: 'markets' })), 'markets');
+    assert.equal(widgetServiceRoute(req(path + '?service=markets&x=1', { service: 'markets', x: '1' })), 'markets');
+    assert.equal(widgetServiceRoute(req(path, {})), 'downloads');
+    assert.equal(widgetServiceRoute(req(path + '?download=1', { download: '1' })), 'downloads');
+    assert.equal(widgetServiceRoute(req(path + '?service=crypto-markets', { service: 'crypto-markets' })), 'downloads');
+    assert.equal(widgetServiceRoute(req(path + '?service=top-walletsx', { service: 'top-walletsx' })), 'downloads');
+  }
+  assert.equal(widgetServiceRoute(req('/api/widget?service=%E0%A4%A', { service: '%E0%A4%A' })), 'downloads', 'malformed encoding does not throw');
 });

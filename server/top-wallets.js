@@ -177,6 +177,39 @@ export const exactTopWalletsQuery = req => {
   return Object.keys(query).length === 1 && query.service === 'top-wallets';
 };
 
+// LOW-E: routing for /api/widget and /api/widget/. Anything that names the service more than
+// once, or whose service value decodes (any case, padding or percent-encoding) to top-wallets,
+// goes to the top-wallets handler, which serves only the exact canonical query and otherwise
+// answers 400 no-store. Other widget services keep their existing routing.
+const decodeRepeatedly = text => {
+  let value = String(text);
+  for (let i = 0; i < 3; i++) {
+    let next;
+    try { next = decodeURIComponent(value.replace(/\+/g, ' ')); } catch { break; }
+    if (next === value) break;
+    value = next;
+  }
+  return value;
+};
+const serviceName = value => decodeRepeatedly(value).replace(/\s+/g, '').toLowerCase();
+export const widgetServiceRoute = req => {
+  const url = String(req?.url || '');
+  const mark = url.indexOf('?');
+  const raw = mark < 0 ? '' : url.slice(mark + 1);
+  const rawValues = [];
+  for (const pair of raw ? raw.split('&') : []) {
+    const eq = pair.indexOf('=');
+    const key = eq < 0 ? pair : pair.slice(0, eq);
+    if (serviceName(key) === 'service') rawValues.push(eq < 0 ? '' : pair.slice(eq + 1));
+  }
+  const query = req?.query && typeof req.query === 'object' ? req.query : {};
+  const parsedValues = Object.keys(query).filter(key => serviceName(key) === 'service').flatMap(key => [].concat(query[key]));
+  if (rawValues.length > 1 || parsedValues.length > 1) return 'duplicate';
+  if ([...rawValues, ...parsedValues].some(value => serviceName(value) === 'top-wallets')) return 'top-wallets';
+  if (query.service === 'markets') return 'markets';
+  return 'downloads';
+};
+
 export function topWalletsHandler(service) {
   return async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');

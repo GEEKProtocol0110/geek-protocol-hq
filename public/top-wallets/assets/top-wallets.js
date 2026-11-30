@@ -20,14 +20,25 @@
     return data.rows.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === 'string' && ADDRESS.test(row[0]) && Number.isSafeInteger(row[1]) && row[1] >= 0);
   };
   const normalizeQuery = value => String(value || '').trim().toLowerCase().replace(/\s+/g, '');
+  // A pasted on-screen form ("kaspa:qpz2…uk5a", "qpz2v…uk5a", "...") matches by its start and end.
+  const ELLIPSIS = /…|\.{3}/;
+  const matcher = query => {
+    if (!ELLIPSIS.test(query)) return address => address.includes(query);
+    const [head, ...rest] = query.split(ELLIPSIS), tail = rest.join('');
+    if (rest.length !== 1) return () => false;
+    return address => (!head || address.startsWith(head) || address.startsWith('kaspa:' + head)) && address.endsWith(tail) && head.length + tail.length < address.length;
+  };
   const filterRows = (rows, query) => {
     const q = normalizeQuery(query);
     const indexed = rows.map((row, index) => ({ rank: index + 1, address: row[0], amount: row[1] }));
-    return q ? indexed.filter(r => r.address.includes(q)) : indexed;
+    if (!q) return indexed;
+    const match = matcher(q);
+    return indexed.filter(r => match(r.address));
   };
   const pageCount = total => Math.max(1, Math.ceil(total / PAGE));
   // Display only; the link, its title, aria-label and Copy always use the full address.
-  const shortAddress = address => address.slice(0, 10) + '…' + address.slice(-5);
+  // Phones and tablets drop the shared "kaspa:" prefix.
+  const shortAddress = address => address.slice(6, 11) + '…' + address.slice(-5);
   const mediumAddress = address => address.slice(0, 20) + '…' + address.slice(-10);
   const COPY_RESET_MS = 2000;
   const formatSnapshot = date => date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -62,11 +73,11 @@
         const writer = clipboard || globalThis.navigator?.clipboard;
         if (!writer?.writeText) throw new Error('no clipboard');
         await writer.writeText(address);
-        button.textContent = 'Copied'; message = `Copied the address ranked ${rank}.`;
-      } catch { button.textContent = 'Copy failed'; message = `Could not copy the address ranked ${rank}.`; }
+        button.textContent = 'Copied'; button.dataset.state = 'copied'; message = `Copied the address ranked ${rank}.`;
+      } catch { button.textContent = 'Copy failed'; button.dataset.state = 'failed'; message = `Could not copy the address ranked ${rank}.`; }
       if (announce) announce.textContent = message;
       clearTimeout(resets.get(button));
-      resets.set(button, setTimeout(() => { button.textContent = 'Copy'; if (announce && announce.textContent === message) announce.textContent = ''; }, COPY_RESET_MS));
+      resets.set(button, setTimeout(() => { button.textContent = 'Copy'; delete button.dataset.state; if (announce && announce.textContent === message) announce.textContent = ''; }, COPY_RESET_MS));
     };
     const render = () => {
       const pages = pageCount(matches.length);
@@ -86,6 +97,8 @@
         button.addEventListener('click', () => copy(row.address, button, row.rank));
         wrap.append(link, button); cell.append(wrap);
         const name = Object.hasOwn(labels, row.address) && typeof labels[row.address] === 'string' ? labels[row.address] : '';
+        // Phones hide the Label column and show the label under the address instead.
+        if (name) cell.append(node('div', name, 'wallets-inline-label'));
         tr.append(node('td', String(row.rank), 'wallets-number'), cell, node('td', formatKas(row.amount), 'wallets-number'), node('td', formatShare(row.amount, supply), 'wallets-number'), node('td', name || '—', name ? 'wallets-label' : 'wallets-unlabeled'));
         return tr;
       }));
@@ -99,16 +112,18 @@
         : `Showing ranks ${whole.format((page - 1) * PAGE + 1)}–${whole.format(Math.min(page * PAGE, matches.length))} of ${whole.format(matches.length)}.`;
     };
     // Page changes bring the top of the table back into view (instantly under reduced motion).
-    const go = next => {
+    const go = (next, from) => {
       page = next; render();
       if (scroller) scroller.scrollTop = 0;
       const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
       status.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      // A pager button that just became disabled drops focus; hand it to the table region instead.
+      if (from?.disabled) (scroller || from.closest?.('[data-top-wallets]'))?.focus?.({ preventScroll: true });
     };
-    buttons.first.addEventListener('click', () => go(1));
-    buttons.prev.addEventListener('click', () => go(page - 1));
-    buttons.next.addEventListener('click', () => go(page + 1));
-    buttons.last.addEventListener('click', () => go(pageCount(matches.length)));
+    buttons.first.addEventListener('click', () => go(1, buttons.first));
+    buttons.prev.addEventListener('click', () => go(page - 1, buttons.prev));
+    buttons.next.addEventListener('click', () => go(page + 1, buttons.next));
+    buttons.last.addEventListener('click', () => go(pageCount(matches.length), buttons.last));
     const update = () => { matches = filterRows(data.rows, search.value); page = 1; if (clear) clear.hidden = !search.value; render(); };
     search.addEventListener('input', update);
     clear?.addEventListener('click', () => { search.value = ''; update(); search.focus(); });

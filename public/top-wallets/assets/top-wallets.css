@@ -11,23 +11,38 @@
 .wallets-clear{position:absolute;top:50%;right:.45rem;transform:translateY(-50%);width:2rem;height:2rem;padding:0;color:#69e6dc;background:#142329;border:1px solid #44615e;border-radius:8px;font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}
 .wallets-clear:hover{color:#080b0b;background:#69e6dc}.wallets-clear[hidden]{display:none}
 .wallets-status{color:#bbc5c0;min-height:1.5em;margin:.25rem 0 .75rem;scroll-margin-top:96px}
-/* One scroll box in both directions keeps the sticky header working and lets narrow screens scroll sideways. */
+/* One scroll box in both directions keeps the sticky header working; on very narrow screens it also scrolls sideways. */
 .wallets-scroll{max-height:min(78vh,calc(100vh - 140px));overflow:auto;overscroll-behavior-x:contain;border:1px solid rgba(255,255,255,.1);border-radius:12px;scroll-margin-top:96px}
-.wallets-table{width:100%;min-width:46rem;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.92rem;font-variant-numeric:tabular-nums}
-.wallets-col-rank{width:4.5rem}.wallets-col-address{width:16.5rem}.wallets-col-balance{width:10.5rem}.wallets-col-share{width:7.5rem}.wallets-col-label{width:auto}
+.wallets-table{width:100%;min-width:34rem;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.92rem;font-variant-numeric:tabular-nums}
+.wallets-col-rank{width:4.5rem}.wallets-col-address{width:12.5rem}.wallets-col-balance{width:9rem}.wallets-col-share{width:6rem}.wallets-col-label{width:auto}
 .wallets-table th,.wallets-table td{padding:.6rem .75rem;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:middle}
 .wallets-table th{position:sticky;top:0;z-index:1;background:#101817;color:#9fb3ad;font-size:.75rem;letter-spacing:.08em;line-height:1.3;text-transform:uppercase}
 .wallets-table .wallets-number{text-align:right;white-space:nowrap}
 .wallets-table th.wallets-number{white-space:normal}
-.wallets-address-cell{display:flex;gap:.6rem;align-items:center;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}
-.wallets-address-cell a{min-width:0;overflow:hidden;color:#69e6dc;white-space:nowrap;text-overflow:ellipsis;text-underline-offset:3px}
+.wallets-wide{display:none}.wallets-narrow{display:inline}
+/* The link is sized to the shown form (monospace ch), so Copy sits right after it and lines up row to row. */
+.wallets-address-cell{display:flex;gap:.6rem;align-items:center;justify-content:flex-start;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}
+.wallets-address-cell a{flex:0 1 auto;width:11ch;min-width:0;overflow:hidden;color:#69e6dc;white-space:nowrap;text-overflow:ellipsis;text-underline-offset:3px}
 .wallets-address-medium,.wallets-address-full{display:none}
-.wallets-copy{flex:none;min-width:4.6rem;padding:.3rem .6rem;color:#080b0b;background:#69e6dc;border:0;border-radius:6px;font:inherit;font-size:.75rem;cursor:pointer}
+.wallets-copy{flex:none;position:relative;min-width:4.6rem;padding:.3rem .6rem;color:#080b0b;background:#69e6dc;border:0;border-radius:6px;font:inherit;font-size:.75rem;cursor:pointer}
+.wallets-inline-label{display:none;margin-top:.2rem;color:#f6c643;font-size:.8rem;overflow-wrap:anywhere}
 .wallets-label{color:#f6c643;overflow-wrap:anywhere}.wallets-unlabeled{color:#7b8682}
 .wallets-pager{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}.wallets-pager button{padding:.5rem .9rem;color:#eef4ef;background:#142329;border:1px solid #44615e;border-radius:8px;font:inherit;cursor:pointer}.wallets-pager button:disabled{opacity:.4;cursor:default}
 .wallets-source{color:#909b97;font-size:.85rem}.wallets-source a{color:#69e6dc}
-/* The visible address shortens with the screen (kaspa:qpz2…uk5a on phones); the link, its title and aria-label, and Copy always carry the full address. */
-@media (min-width:900px){.wallets-col-address{width:22rem}.wallets-address-medium{display:inline}.wallets-address-short{display:none}}
-@media (min-width:1500px){.wallets-col-address{width:41rem}.wallets-address-cell{font-size:.78rem}.wallets-address-full{display:inline}.wallets-address-medium{display:none}}
-@media (max-width:640px){.wallets-main{padding-top:84px}.wallets-table{font-size:.88rem}.wallets-table th,.wallets-table td{padding:.55rem .6rem}.wallets-col-rank{width:3.6rem}.wallets-col-address{width:14.5rem}.wallets-col-balance{width:9rem}.wallets-col-share{width:6.6rem}.wallets-col-label{width:10rem}}
+/* The visible address shortens with the screen (qpz2v…uk5a on phones); the link, its title and aria-label, and Copy always carry the full address. */
+@media (min-width:900px){.wallets-wide{display:inline}.wallets-narrow{display:none}.wallets-table{min-width:46rem}.wallets-col-address{width:22rem}.wallets-col-balance{width:10.5rem}.wallets-col-share{width:7.5rem}.wallets-address-cell a{width:31ch}.wallets-address-medium{display:inline}.wallets-address-short{display:none}}
+@media (min-width:1240px){.wallets-col-address{width:40rem}.wallets-address-cell{font-size:.78rem}.wallets-address-cell a{width:69ch}.wallets-address-full{display:inline}.wallets-address-medium{display:none}}
+/* Phones: Rank, Address, Balance and % fit without a sideways swipe; the label moves under the address and Copy becomes an icon (its accessible name is unchanged). */
+@media (max-width:700px){
+  .wallets-main{padding-top:84px}.wallets-section{padding-left:.5rem;padding-right:.5rem}
+  .wallets-table{min-width:21.1rem;font-size:.82rem}.wallets-table th,.wallets-table td{padding:.5rem .35rem}.wallets-table th{font-size:.66rem;letter-spacing:.04em}
+  .wallets-col-rank{width:2.7rem}.wallets-col-address{width:8.1rem}.wallets-col-balance{width:6.25rem}.wallets-col-share{width:4.05rem}.wallets-col-label{width:0}
+  .wallets-table th:last-child,.wallets-table td:last-child{display:none}
+  .wallets-address-cell{gap:.35rem;font-size:.76rem}.wallets-inline-label{display:block}
+  .wallets-copy{width:1.9rem;min-width:1.9rem;height:1.9rem;padding:0;font-size:0;line-height:0}
+  .wallets-copy::before,.wallets-copy::after{content:'';position:absolute;width:.62rem;height:.72rem;border:2px solid #080b0b;border-radius:2px}
+  .wallets-copy::before{top:.4rem;left:.42rem;opacity:.55}.wallets-copy::after{top:.62rem;left:.66rem;background:#69e6dc}
+  .wallets-copy[data-state]::before{content:'✓';position:static;width:auto;height:auto;border:0;opacity:1;font-size:1rem;line-height:1.9rem;font-weight:700}
+  .wallets-copy[data-state=failed]::before{content:'!'}.wallets-copy[data-state]::after{display:none}
+}
 @media (prefers-reduced-motion:reduce){.wallets-scroll{scroll-behavior:auto}}
