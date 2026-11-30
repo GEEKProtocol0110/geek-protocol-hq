@@ -103,9 +103,9 @@
 .welcome-page .level-core { gap:1.5rem; }
 .welcome-page .level-orbit { width:110px; height:110px; flex-shrink:0; }
 .welcome-page .level-orbit strong { font-size:2.2rem; }
-.welcome-page .level-orbit small { font-size:.65rem; }
+.welcome-page .level-orbit small { font-size:.75rem; }
 .welcome-page .level-copy h2 { font-size:1.5rem; margin:.3rem 0; }
-.welcome-page .level-copy>span { font-size:.7rem; }
+.welcome-page .level-copy>span { font-size:.75rem; }
 .welcome-page .level-copy>p { font-size:.9rem; }
 .welcome-page .level-copy>small { font-size:.8rem; }
 .welcome-records { padding-top:1rem; }
@@ -183,7 +183,7 @@
  .welcome-page .welcome-career-goals { grid-template-columns:1fr; padding:1rem; }
  .welcome-page .level-core { display:flex; align-items:center; gap:1rem; }
  .welcome-page .level-orbit { width:80px; height:80px; }
- .welcome-page .level-orbit small { font-size:.55rem; }
+ .welcome-page .level-orbit small { font-size:.75rem; }
  .welcome-page .level-orbit strong { font-size:1.7rem; }
  .welcome-page .level-copy { min-width:0; }
  .welcome-page .level-copy h2 { font-size:1.15rem; }

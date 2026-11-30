@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
+  // Display only: a stored player name such as "You" reads as the viewer's own row, so it is shown in quotes. Stored data is unchanged.
+  const isConfusingBoardName = (name) => /^(you|me|myself|yourself)$/i.test(String(name ?? '').trim());
   const format = new Intl.NumberFormat('en-US');
   let profile = null, busy = false, prestigeNeedsRefresh = false, boardSequence = 0, challengeSequence = 0;
   const node = (tag, text, className) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; };
@@ -49,7 +51,7 @@
       $('[data-dashboard-rank]').textContent = !profile ? 'Connect your profile to see your standing.' : data.mine ? `Your rank: #${data.mine.rank} · ${format.format(data.mine.score)} best score` : 'Your rank: no submitted score here yet';
       $('[data-dashboard-board]').replaceChildren(...data.entries.map(entry => {
         const row = node('tr');
-        row.append(node('td', `#${entry.rank}`), node('td', entry.name), node('td', entry.level === null ? 'Unavailable' : `P${entry.prestige} · L${entry.level}`), node('td', format.format(entry.score)));
+        row.append(node('td', `#${entry.rank}`), node('td', isConfusingBoardName(entry.name) ? `“${String(entry.name).trim()}”` : entry.name), node('td', entry.level === null ? 'Unavailable' : `P${entry.prestige} · L${entry.level}`), node('td', format.format(entry.score)));
         return row;
       }));
     } catch (error) { if (sequence === boardSequence) $('[data-dashboard-board-note]').textContent = error.message; }

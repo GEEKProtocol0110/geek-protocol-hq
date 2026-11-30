@@ -45,3 +45,5 @@ body.is-playing .kaspa-matrix{opacity:.04}
 @media(prefers-reduced-motion:reduce){.kaspa-matrix,.kaspa-matrix *,.kaspa-space-nebula,.kaspa-planet{animation:none!important;transition:none!important}.kaspa-matrix-slices{display:none!important}}
 @media(forced-colors:active){.kaspa-matrix,.kaspa-matrix-slices,.kaspa-space,.kaspa-planet{display:none!important}}
 @media print{.kaspa-matrix,.kaspa-matrix-slices,.kaspa-space,.kaspa-planet{display:none!important}}
+/* Opaque hub feature panels already separate copy from the code rain; the rain halo there read as a blurred box (audit Nov 29). */
+html.kaspa-matrix-on .arcade-hub .games-hero .games-lede{text-shadow:none}

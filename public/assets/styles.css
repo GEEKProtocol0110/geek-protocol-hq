@@ -62,6 +62,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-weight: 700;
 }
 .skip-link:focus { transform: translateY(0); }
+/* Page link colours such as `.directory-page a` (0,1,1) load later and would
+   paint the skip link cyan on cyan. These selectors (0,1,2)/(0,2,2) win
+   without !important, so the link stays ink on cyan on every page. */
+body a.skip-link,
+body a.skip-link:is(:visited, :hover, :focus, :focus-visible) { background: var(--cyan); color: var(--ink); }
 
 .site-header {
   height: 78px;
@@ -469,7 +474,7 @@ h1 em { color: var(--gold); font-style: normal; }
 .system-card:nth-child(2n) { border-right: 0; }
 .system-card:nth-child(n+3) { border-bottom: 0; }
 .system-index { position: absolute; top: 1.6rem; right: 1.7rem; color: #98a39e; font-size: .7rem; font-weight: 700; }
-.card-label { color: #52716e; font-size: .65rem; font-weight: 700; letter-spacing: .13em; }
+.card-label { color: #52716e; font-size: .75rem; font-weight: 700; letter-spacing: .13em; }
 .system-card h3 { margin: 5.2rem 0 1rem; font-size: clamp(2.3rem, 4vw, 4rem); }
 .system-card > p:last-of-type { max-width: 460px; color: #58615e; }
 .system-card-featured { background: var(--ink); color: #dce4e7; }
@@ -624,9 +629,9 @@ h1 em { color: var(--gold); font-style: normal; }
 .footer-brand > span { font-weight: 700; letter-spacing: .08em; }
 .footer-brand p { margin: .6rem 0 0; color: var(--muted); font-size: .8rem; }
 .footer-links { display: flex; gap: 1.5rem; }
-.footer-links a { color: var(--paper-soft); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
+.footer-links a { color: var(--paper-soft); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
 .footer-links a:hover { color: var(--gold); }
-.footer-copy { grid-column: 1 / -1; margin: 0; color: #7a8480; font-size: .68rem; }
+.footer-copy { grid-column: 1 / -1; margin: 0; color: #7a8480; font-size: .75rem; }
 
 @media (max-width: 1050px) {
   .hero { height: auto; max-height: none; grid-template-columns: 1fr; padding-top: 150px; }
@@ -744,7 +749,7 @@ h1 em { color: var(--gold); font-style: normal; }
 .nav-more summary::after { content: '⌄'; margin-left: .45rem; color: var(--cyan); }
 .nav-more summary:hover, .nav-more[open] summary { color: #dce4e7; }
 .nav-more summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
-.nav-more-panel { position: absolute; right: 0; top: calc(100% + 1.55rem); width: 210px; max-height: calc(100dvh - 110px); overflow-y: auto; display: grid; padding: .45rem; border: 1px solid var(--line); background: #111817; box-shadow: 0 18px 40px #0008; }
+.nav-more-panel { position: absolute; z-index: 3; right: 0; top: calc(100% + 1.55rem); width: 210px; max-height: calc(100dvh - 110px); overflow-y: auto; display: grid; padding: .45rem; border: 1px solid var(--line); background: #111817; box-shadow: 0 18px 40px #0008; }
 .nav-more-panel a { padding: .65rem .8rem; }
 .nav-more-panel a:hover { background: #1d2927; }
 .main-nav .nav-cta { background: var(--gold); color: var(--ink); border-radius: 3px; }
