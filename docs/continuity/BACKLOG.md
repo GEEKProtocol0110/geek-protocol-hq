@@ -103,6 +103,18 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-033 | P1 | done | Keep active game controls and boards together without focus-driven scrolling | Maintainer; founder reviews release; physical-device acceptance unassigned |
 | UX-034 | P1 | done | Let one player face A.C.E. in the two-player local strategy games | Maintainer; founder reviews release; independent difficulty/device acceptance unassigned |
 | UX-035 | P1 | in-progress | Build the A.C.E. Arcade milestone with saved games and a personal practice desk | Maintainer; founder reviews release; physical-device acceptance unassigned |
+| UX-036 | P2 | in-progress | Add the founder-supplied GEEK Credits Song to Hall of Thanks | Maintainer; founder reviews preview and phone sound |
+| SEC-002 | P1 | in-progress | Restrict wallet proofs and Royale writes to exact trusted origins | Maintainer; founder reviews release and real-wallet acceptance; independent reviewer unassigned |
+| SEC-003 | P1 | in-progress | Make shared rate counters atomic and fail closed on invalid state | Maintainer; founder reviews merge; independent reviewer unassigned |
+| AUTH-006 | P0 | in-progress | Require fresh account proof for a first recovery-wallet link | Maintainer implements; independent reviewer unassigned; founder reviews release and devices |
+| SEC-004 | P0 | in-progress | Assemble and verify the combined origin, limiter and wallet-link release | Maintainer prepares candidate; founder reviews release; independent reviewer unassigned |
+| AUTH-007 | P1 | in-progress | Reject wallet binding after concurrent account deletion | Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices |
+| ECO-009 | P2 | in-progress | Connect the official YouTube channel from HQ and GitHub | Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot |
+| UX-037 | P1 | done | Repair HQ analytics coverage and offer direct homepage game paths | Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned |
+| UX-038 | P1 | needs-evidence | Replace the homepage constellation with the official Geek Protocol logo | Maintainer implements the authorized visual correction; founder confirms actual-phone appearance |
+| UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
+| UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
+| AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 | SEC-001 | P0 | in-progress | Triage the 22-item security review and harden privileged access | Maintainer; founder reviews release; independent reviewer unassigned |
 
 ## CONT-001: Publish the continuation system
@@ -929,7 +941,7 @@ Evidence/specification: [public/about/index.html](../../public/about/index.html)
 
 **P1 / done.** Owner: Maintainer prepares source; founder reviews release and supplies additional Hall links. Dependencies: none.
 
-Next action: Maintain the deployed directory and Hall credits; checked KRC-20 expansion continues under ECO-003. Additional named Hall acknowledgments require their own source and scope.
+Next action: Maintain the deployed directory and Hall credits; checked KRC-20 expansion continues under ECO-003. Additional named Hall acknowledgments require their own source and scope. Review the Kaspa Live, Kaspet, Kaspa Daily Charts, Kaspa Links, Kaspa Explained and kascov directory additions. Kaskad merged in PR #318 and was verified live. Review KaspaCom Covenant Explorer and Kasway in PR #320. The Truth is live from #322. Founder requested its card describe an independent developer analyzing currencies through thermodynamics and physics; verify the wording follow-up before release. Independent site-content and browser review remain separate.
 
 Acceptance:
 
@@ -1211,7 +1223,7 @@ Evidence/specification: [docs/TABLETOP-ART.md](../../docs/TABLETOP-ART.md), [pub
 
 **P2 / in-progress.** Owner: Maintainer; founder release review. Dependencies: ECO-003.
 
-Next action: Review PR #256: GEEK/BMT token-network and utility-state cards plus six learning resources; founder approval required for merge.
+Next action: Review the DAGKnight Explained learning-resource addition to the Education directory, which landed in #317 (education-resources).
 
 Acceptance:
 
@@ -1577,11 +1589,198 @@ Acceptance:
 
 Evidence/specification: [docs/ARCADE-300.md](../../docs/ARCADE-300.md), [public/games/ace/index.html](../../public/games/ace/index.html), [public/games/assets/arcade-book.js](../../public/games/assets/arcade-book.js), [public/games/assets/arcade-session.js](../../public/games/assets/arcade-session.js), [public/games/assets/arena.js](../../public/games/assets/arena.js), [tests/arcade-practice.test.js](../../tests/arcade-practice.test.js), [tests/arcade-hub-ux.test.js](../../tests/arcade-hub-ux.test.js).
 
+## UX-036: Add the founder-supplied GEEK Credits Song to Hall of Thanks
+
+**P2 / in-progress.** Owner: Maintainer; founder reviews preview and phone sound. Dependencies: none.
+
+Next action: Verify the web rendition and explicit-play controls; publish draft with hosted preview before release.
+
+Acceptance:
+
+- Named GEEK Credits Song player uses the supplied full track and accessible Play/Pause, seek and volume controls.
+- No page load, unrelated interaction or stored preference starts playback; preload none and native no-JavaScript controls remain.
+- Local web audio is metadata-stripped and decodes fully; page fits narrow screens. Record preview and remaining actual-phone acceptance separately.
+
+Evidence/specification: [docs/HALL-OF-THANKS.md](../../docs/HALL-OF-THANKS.md), [public/thanks/index.html](../../public/thanks/index.html), [public/thanks/assets/music.js](../../public/thanks/assets/music.js), [tests/thanks-music.test.js](../../tests/thanks-music.test.js).
+
+## SEC-002: Restrict wallet proofs and Royale writes to exact trusted origins
+
+**P1 / in-progress.** Owner: Maintainer; founder reviews release and real-wallet acceptance; independent reviewer unassigned. Dependencies: none.
+
+Next action: Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.
+
+Acceptance:
+
+- Matching attacker Origin and spoofed forwarded Host, arbitrary Vercel tenants, non-HTTPS and multi-value/array headers are rejected.
+- Explicit exact preview entries work, and a proof issued on one allowed origin fails verification on another while valid same-origin proof remains usable.
+- Restoring wildcard trust makes a targeted negative-control test fail; the weakened code is never committed.
+- Existing passkey/WebAuthn, wallet, Royale and full repository checks pass on the assembled head; live wallet/device acceptance and release status remain separate.
+- Preserve all economic gates and document Claude handoff concerns, branch integration and outstanding rate-counter atomicity without claiming those separate tasks are complete.
+
+Evidence/specification: [docs/EXACT-ORIGIN-REVIEW.md](../../docs/EXACT-ORIGIN-REVIEW.md), [server/request-origin.js](../../server/request-origin.js), [tests/exact-origins.test.js](../../tests/exact-origins.test.js), [docs/IDENTITY-PROTOCOL.md](../../docs/IDENTITY-PROTOCOL.md).
+
+## SEC-003: Make shared rate counters atomic and fail closed on invalid state
+
+**P1 / in-progress.** Owner: Maintainer; founder reviews merge; independent reviewer unassigned. Dependencies: none.
+
+Next action: Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.
+
+Acceptance:
+
+- New and missing-expiry counters use one expiring write and cannot be stranded by a rejected separate expiry command.
+- Existing expiring counters retain their exact deadline, exhausted legacy budgets stay exhausted during repair, and no automatic retry follows a lost acknowledgment.
+- Real-Redis concurrency, ACL write/expiry failures, malformed results/state, invalid policy and expiry recovery tests pass; baseline negative controls demonstrate the failures.
+- The application suite, isolated signer checks and all remaining verify components pass; preserve domain failure injection and update continuity/source evidence honestly.
+- Keep owner/MFA, origin and economic holds intact; integration, exact-head CI, founder merge and production acceptance remain separately evidenced.
+
+Evidence/specification: [docs/ATOMIC-RATE-LIMIT.md](../../docs/ATOMIC-RATE-LIMIT.md), [server/redis.js](../../server/redis.js), [tests/rate-limit.test.js](../../tests/rate-limit.test.js).
+
+## AUTH-006: Require fresh account proof for a first recovery-wallet link
+
+**P0 / in-progress.** Owner: Maintainer implements; independent reviewer unassigned; founder reviews release and devices. Dependencies: AUTH-005.
+
+Next action: Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.
+
+Acceptance:
+
+- An existing passkey-only bearer session cannot add its first recovery wallet without fresh user-verified account proof.
+- First linking commits wallet identity and existing credential wallet-version continuity atomically against exact account and requesting-session snapshots. Existing passkeys, stable player ID and progress remain usable.
+- Missing, expired, replayed, wrong-session or raced proofs fail closed; an earlier guest challenge cannot adopt later passkey credentials. Revoked sessions cannot be recreated by an in-flight wallet link.
+- Browser-provider and manual message flows submit a fresh one-use account grant explicitly; no background wallet proof, unbounded request or automatic write retry.
+- Record baseline negative controls, real-Redis cryptographic regressions, full repository checks and exact PR/CI status separately from deployment and physical-device acceptance.
+
+Evidence/specification: [docs/WALLET-LINK-REAUTH.md](../../docs/WALLET-LINK-REAUTH.md), [tests/passkeys.test.js](../../tests/passkeys.test.js), [tests/wallet-quick-login.test.js](../../tests/wallet-quick-login.test.js), [tests/sign-in-copy.test.js](../../tests/sign-in-copy.test.js), [docs/SECURITY-QUEUE-2026-11-21.md](../../docs/SECURITY-QUEUE-2026-11-21.md).
+
+## SEC-004: Assemble and verify the combined origin, limiter and wallet-link release
+
+**P0 / in-progress.** Owner: Maintainer prepares candidate; founder reviews release; independent reviewer unassigned. Dependencies: SEC-002, SEC-003, AUTH-006.
+
+Next action: GitHub reports #324 merged as c8029d162788c934b768973581f1e4b8d7e62446 on November 25. Auth runtime, API and tests match reviewed source 0f35636; the merge includes the separate ai dependency update. Database resources are confirmed distinct from provider metadata. Physical-device and Production authentication acceptance remain separate. AUTH-007 closes the retained deletion-marker LOW in draft #326.
+
+Acceptance:
+
+- Preserve pinned #307/#308/#309 implementations and all maintained tasks/history; resolve identity imports retaining both origin and passkey protections.
+- Full application, signer, security, content, economy, continuity, site and whitepaper verification passes on the assembled source; prior compatibility-only results stay historical.
+- Use only exact branch-scoped Preview origins for wallet/Royale and WebAuthn; preserve Production and the existing fixed Preview alias.
+- Record actual independent review, Preview data isolation, hosted check and physical-device acceptance separately. Do not describe missing results as accepted.
+- Preserve owner/MFA #306, private bank, migration, payout, CCE and collection holds; do not close original PRs before accepted replacement release.
+
+Evidence/specification: [docs/SECURITY-RELEASE-CANDIDATE.md](../../docs/SECURITY-RELEASE-CANDIDATE.md), [docs/EXACT-ORIGIN-REVIEW.md](../../docs/EXACT-ORIGIN-REVIEW.md), [docs/ATOMIC-RATE-LIMIT.md](../../docs/ATOMIC-RATE-LIMIT.md), [docs/WALLET-LINK-REAUTH.md](../../docs/WALLET-LINK-REAUTH.md).
+
+## AUTH-007: Reject wallet binding after concurrent account deletion
+
+**P1 / in-progress.** Owner: Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices. Dependencies: SEC-004.
+
+Next action: Draft #326 integrates current main f95a0dc after observed #324 merge c8029d1. Fresh local verification passes 1006 application and 18 signer checks, with all supporting checks. Publish the exact refreshed head and inspect hosted checks; request independent review of that head through Geek Bot. Preview database isolation and authenticated origin/session boundaries are confirmed. Actual-device acceptance and founder release approval remain pending.
+
+Acceptance:
+
+- One binding Lua transition checks the existing target-player and requester-player tombstones before any wallet, identity, credential, session or successful-audit write.
+- Deletion winning the first-link or recovery race returns the existing conflict without recreating deleted state, changing a live owner, or locking a released wallet.
+- Linking winning first leaves the existing deletion snapshot comparison intact; freshly authorized deletion and fresh-player linking/recovery remain usable.
+- Shipped handlers with signed synthetic proofs and isolated real Redis reproduce three failures on unchanged parent and pass them with the guard; reverse-order, original access and no-partial-write behavior are checked.
+- Record focused/full local verification, exact published head and hosted results separately from independent review, database isolation, device acceptance and founder release.
+
+Evidence/specification: [docs/WALLET-LINK-DELETION-GUARD.md](../../docs/WALLET-LINK-DELETION-GUARD.md), [docs/ACCOUNT-DELETION.md](../../docs/ACCOUNT-DELETION.md), [server/identity.js](../../server/identity.js), [tests/account-deletion.test.js](../../tests/account-deletion.test.js), [tests/api.test.js](../../tests/api.test.js).
+
+## ECO-009: Connect the official YouTube channel from HQ and GitHub
+
+**P2 / in-progress.** Owner: Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot. Dependencies: ECO-005.
+
+Next action: Publish the scoped link changes through pull requests, inspect exact-head checks and verify the deployed links. The YouTube channel and its content stay under YouTube Bot via Geek Bot.
+
+Acceptance:
+
+- Use the verified official channel https://www.youtube.com/@GeekProtocol-0110 without the share tracking parameter.
+- Expose a labelled YouTube link from the HQ homepage footer, About official sources, Media official links and HQ README; add it to home/About Organization sameAs metadata.
+- Add the same channel to the GitHub profile README; preserve current branding, existing links and release boundaries.
+- Run required repository verification and record exact PR/deployment status separately from source checks.
+
+Evidence/specification: [docs/YOUTUBE-OFFICIAL-LINKS.md](../../docs/YOUTUBE-OFFICIAL-LINKS.md), [public/index.html](../../public/index.html), [public/about/index.html](../../public/about/index.html), [public/media/index.html](../../public/media/index.html), [README.md](../../README.md).
+
+## UX-037: Repair HQ analytics coverage and offer direct homepage game paths
+
+**P1 / done.** Owner: Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned. Dependencies: none.
+
+Next action: Keep the 49-route coverage regression green; compare future page/choice/quiz activity over matching intervals. Physical-phone acceptance and traffic growth remain separate.
+
+Acceptance:
+
+- Every opted-in public route both loads analytics and passes its explicit route allowlist; sign-in, operations, support forms and unlisted routes remain excluded.
+- Homepage offers visible Chess, Memory Grid and All games shortcuts alongside the quiz and lesson.
+- Only fixed homepage choices and server-confirmed quiz start/save categories are sent; queries, fragments, identities, answers and scores are removed, browser privacy preferences honored.
+- Failed or resumed runs do not count as new starts; repeat saves are suppressed within the page; provider failures cannot affect gameplay.
+- Record hosted and production evidence separately from source checks; earlier missing page traffic is not treated as abandonment or backfilled.
+
+Evidence/specification: [docs/HQ-ANALYTICS-GAME-PATHS.md](../../docs/HQ-ANALYTICS-GAME-PATHS.md), [public/assets/analytics.js](../../public/assets/analytics.js), [tests/analytics.test.js](../../tests/analytics.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js).
+
+## UX-038: Replace the homepage constellation with the official Geek Protocol logo
+
+**P1 / needs-evidence.** Owner: Maintainer implements the authorized visual correction; founder confirms actual-phone appearance. Dependencies: none.
+
+Next action: Retain the existing official GIGA logo and homepage shortcuts. Exact hosted/release evidence is recorded in the associated PR; physical-phone appearance remains separate.
+
+Acceptance:
+
+- Homepage no longer references the constellation artwork the founder identified as resembling a pentagram.
+- Use the existing official logo with a crisp image and restrained cyan edge against the starry background.
+- Preserve primary learning/game links, responsive layout and decorative accessibility semantics.
+- Pass home behavior, site, continuity and whitespace checks; record preview and live release results in the PR.
+
+Evidence/specification: [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [docs/HOME-BRAND-LOGO.md](../../docs/HOME-BRAND-LOGO.md).
+
+## UX-039: Use the founder-selected GIGA map and Kaspa emblem on the homepage
+
+**P1 / needs-evidence.** Owner: Maintainer implements the authorized artwork placement; founder confirms physical-device appearance. Dependencies: none.
+
+Next action: Preserve the new GIGA/map artwork and earlier learning/game paths. Exact source, hosted checks and final deployment evidence are recorded in the associated PR; physical-device appearance remains separate.
+
+Acceptance:
+
+- Hero uses a transparent derivative of the founder-supplied GIGA holding the map with the Kaspa emblem, without promotional lettering or side constellations.
+- Preserve the supplied character design, map and Kaspa emblem; distinguish edited derivative from the original poster.
+- Remove the previous circular black backing and show compact artwork below the primary links on narrow screens.
+- Keep original shared logos, navigation, gameplay and analytics behavior; verify asset alpha, page links and continuity, plus hosted preview/release.
+
+Evidence/specification: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/assets/giga-kaspa-map-hero-v1.webp](../../public/assets/giga-kaspa-map-hero-v1.webp), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css).
+
+## UX-040: Polish phone entry and connect replay, next-game and safe sharing paths
+
+**P1 / needs-evidence.** Owner: Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned. Dependencies: none.
+
+Next action: Inspect the exact-head hosted checks and Preview before release. Record deployment in the associated PR. Confirm appearance on a real phone separately; compare later analytics under the corrected coverage.
+
+Acceptance:
+
+- GIGA is a named keyboard-accessible link to Geek Games with a visible caption, focus indicator and the existing fixed games-choice analytics category.
+- At phone widths the hero uses compact spacing, flexible game buttons and at least 44px account/help links while keeping quiz and learning choices first.
+- A finished Daily offers Speed setup for another quiz without automatically creating a run or replaying the daily allowance.
+- Quiz results and Memory Grid expose another-game navigation; Memory completion can explicitly shuffle a new board. Existing board-game replay and review behavior remains.
+- Share buttons send only fixed public game URLs after a user click; native cancellation never copies, repeated pending clicks are suppressed, and unsupported/failed sharing provides a manual public link.
+- Phone finish dialogs can scroll to every action. Hosted behavior/security/site/continuity checks must pass; source, rendered Preview, deployment and physical-phone acceptance are recorded separately.
+
+Evidence/specification: [docs/MOBILE-GAME-JOURNEY.md](../../docs/MOBILE-GAME-JOURNEY.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css), [public/assets/share-game.js](../../public/assets/share-game.js), [tests/share-game-client.test.js](../../tests/share-game-client.test.js), [tests/home-onboarding.test.js](../../tests/home-onboarding.test.js), [tests/ranked-client.test.js](../../tests/ranked-client.test.js).
+
+## AUTH-008: Preserve unused wallet proofs when request-origin validation fails
+
+**P1 / in-progress.** Owner: Maintainer implements and verifies; founder reviews release; independent reviewer unassigned. Dependencies: SEC-004.
+
+Next action: Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.
+
+Acceptance:
+
+- Invalid-origin wallet challenge requests cannot consume a fresh passkey grant or store a challenge.
+- Invalid-origin wallet verification requests cannot consume an issued wallet challenge. A subsequent valid request succeeds once.
+- Existing allowed-origin mismatch, invalid-signature, wrong-session, expiry, replay and deletion refusals remain enforced.
+- Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance.
+
+Evidence/specification: [docs/WALLET-PROOF-ORIGIN-ORDER.md](../../docs/WALLET-PROOF-ORIGIN-ORDER.md), [server/identity.js](../../server/identity.js), [tests/passkeys.test.js](../../tests/passkeys.test.js), [tests/exact-origins.test.js](../../tests/exact-origins.test.js).
+
 ## SEC-001: Triage the 22-item security review and harden privileged access
 
 **P0 / in-progress.** Owner: Maintainer; founder reviews release; independent reviewer unassigned. Dependencies: none.
 
-Next action: Review dedicated owner/MFA enforcement and provisioning requirements; verify exact-head CI before merge. Then address origin and upstream-resource gaps and complete separate adversarial reviews of races, answer leakage and recovery. No settlement activation.
+Next action: Inspect refreshed #306 exact-head CI and obtain independent review. Before merge, privately provision distinct Production and Preview owner/MFA credentials, verify recovery and confirm external role-header callers are migrated.
 
 Acceptance:
 

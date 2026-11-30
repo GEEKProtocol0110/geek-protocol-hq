@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { studyCatalog } from './study-curriculum.js';
 import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
@@ -83,8 +84,8 @@ export const answerTutor = async (body, playerId, generate = generateLessonAnswe
   if (blocked || body.useAI !== true || !config.enabled) return { ...fallback, reason: blocked ? 'scope' : body.useAI ? 'unavailable' : 'authored' };
   const { budget, leases } = keys(), token = randomBytes(16).toString('hex'), playerKey = `${namespace()}:player:${playerId}`;
   let reservation;
-  try { reservation = await redis('EVAL', RESERVE, 3, budget, leases, playerKey, token, config.dailyLimit); }
-  catch { return { ...fallback, reason: 'unavailable' }; }
+  try { reservation = await guardedEval(RESERVE, [budget, leases, playerKey], [token, config.dailyLimit], playerId); }
+  catch (error) { if (error?.message === 'ACCOUNT_DELETED') throw error; return { ...fallback, reason: 'unavailable' }; }
   if (reservation !== 'OK') return { ...fallback, reason: reservation === 'LIMIT' ? 'daily-limit' : reservation === 'BUSY' ? 'busy' : 'unavailable' };
   const controller = new AbortController();
   let timer;

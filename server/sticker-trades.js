@@ -1,3 +1,4 @@
+import { deletedPlayerKey, guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { recordAuditEvent } from './audit.js';
 import { isStickerId, stickerCatalog } from './collectibles.js';
@@ -131,17 +132,24 @@ export const listStickerTrades = async (playerId, limit = 30) => {
       continue;
     }
     try {
-      const result = await redis('EVAL', CANCEL_TRADE_LUA, 3, tradeKey(id), profileKeyFor(expired.sellerId), TRADE_INDEX, expired.sellerId, Date.now(), TRADE_TTL_SECONDS);
+      const result = await guardedEval(CANCEL_TRADE_LUA, [tradeKey(id), profileKeyFor(expired.sellerId), TRADE_INDEX], [expired.sellerId, Date.now(), TRADE_TTL_SECONDS], expired.sellerId);
       throwForResult(result);
       await auditTrade('collectible.trade-expired', expired.sellerId, expired, 'expired-offer-released-reserved-inventory');
     } catch (error) {
+      // A deleted seller's expired offer is dropped from the index without restoring stock to (and so recreating) their profile.
+      if (error?.message === 'ACCOUNT_DELETED') { await redis('ZREM', TRADE_INDEX, id); continue; }
       if (!['STICKER_TRADE_CLOSED', 'STICKER_TRADE_NOT_FOUND'].includes(error?.message)) console.error('Expired sticker trade cleanup failed', error);
     }
   }
   const ids = await redis('ZREVRANGE', TRADE_INDEX, 0, Math.max(0, Math.min(50, limit) - 1));
   const stored = ids.length ? await pipeline(ids.map((id) => ['GET', tradeKey(id)])) : [];
   const now = Date.now();
-  return stored.map(parseStoredJson).filter((offer) => offer?.status === 'open' && Number(offer.expiresAt) > now).map((offer) => safeOffer(offer, playerId)).filter(Boolean);
+  const open = stored.map(parseStoredJson).filter((offer) => offer?.status === 'open' && Number(offer.expiresAt) > now);
+  // A deleted seller's offers (and public seller name) are hidden; accepting one is refused as closed.
+  const sellers = [...new Set(open.map((offer) => String(offer.sellerId || '')).filter(Boolean))];
+  const tombstones = sellers.length ? await pipeline(sellers.map((id) => ['EXISTS', deletedPlayerKey(id)])) : [];
+  const deleted = new Set(sellers.filter((id, index) => Number(tombstones[index]) === 1));
+  return open.filter((offer) => !deleted.has(String(offer.sellerId || ''))).map((offer) => safeOffer(offer, playerId)).filter(Boolean);
 };
 
 export const createStickerTrade = async ({ playerId, sellerName, giveSticker, giveQuantity, wantSticker, wantQuantity }) => {
@@ -151,7 +159,7 @@ export const createStickerTrade = async ({ playerId, sellerName, giveSticker, gi
   if (give < 1 || give > 9 || want < 1 || want > 9) throw new Error('STICKER_TRADE_INVALID');
   const now = Date.now();
   const offer = { id: randomBytes(16).toString('hex'), sellerId: playerId, sellerName: String(sellerName || 'Guest Geek').slice(0, 24), giveSticker, giveQuantity: give, wantSticker, wantQuantity: want, status: 'open', createdAt: now, expiresAt: now + TRADE_TTL_SECONDS * 1000 };
-  const result = await redis('EVAL', CREATE_TRADE_LUA, 3, profileKeyFor(playerId), tradeKey(offer.id), TRADE_INDEX, giveSticker, give, JSON.stringify(offer), TRADE_TTL_SECONDS, offer.expiresAt, offer.id);
+  const result = await guardedEval(CREATE_TRADE_LUA, [profileKeyFor(playerId), tradeKey(offer.id), TRADE_INDEX], [giveSticker, give, JSON.stringify(offer), TRADE_TTL_SECONDS, offer.expiresAt, offer.id], playerId);
   throwForResult(result);
   await auditTrade('collectible.trade-created', playerId, offer, 'player-created-off-chain-sticker-offer');
   return safeOffer(offer, playerId);
@@ -161,7 +169,10 @@ export const acceptStickerTrade = async ({ playerId, buyerName, tradeId }) => {
   if (!tradeIdPattern.test(String(tradeId || ''))) throw new Error('STICKER_TRADE_NOT_FOUND');
   const offer = parseStoredJson(await redis('GET', tradeKey(tradeId)));
   if (!offer) throw new Error('STICKER_TRADE_NOT_FOUND');
-  const result = await redis('EVAL', ACCEPT_TRADE_LUA, 4, tradeKey(tradeId), profileKeyFor(offer.sellerId), profileKeyFor(playerId), TRADE_INDEX, Date.now(), playerId, String(buyerName || 'Guest Geek').slice(0, 24), TRADE_TTL_SECONDS);
+  // A deleted seller's offer is closed for the buyer; only the buyer's own deletion is ACCOUNT_DELETED.
+  if (await isPlayerDeleted(offer.sellerId)) throw new Error('STICKER_TRADE_CLOSED');
+  const result = await guardedEval(ACCEPT_TRADE_LUA, [tradeKey(tradeId), profileKeyFor(offer.sellerId), profileKeyFor(playerId), TRADE_INDEX], [Date.now(), playerId, String(buyerName || 'Guest Geek').slice(0, 24), TRADE_TTL_SECONDS], [playerId, offer.sellerId])
+    .catch(async error => { throw error.message === 'ACCOUNT_DELETED' && !await isPlayerDeleted(playerId) ? new Error('STICKER_TRADE_CLOSED') : error; });
   throwForResult(result);
   await auditTrade('collectible.trade-accepted', playerId, offer, 'atomic-off-chain-sticker-swap');
   return { id: tradeId, status: 'accepted' };
@@ -169,7 +180,7 @@ export const acceptStickerTrade = async ({ playerId, buyerName, tradeId }) => {
 
 export const cancelStickerTrade = async ({ playerId, tradeId }) => {
   if (!tradeIdPattern.test(String(tradeId || ''))) throw new Error('STICKER_TRADE_NOT_FOUND');
-  const result = await redis('EVAL', CANCEL_TRADE_LUA, 3, tradeKey(tradeId), profileKeyFor(playerId), TRADE_INDEX, playerId, Date.now(), TRADE_TTL_SECONDS);
+  const result = await guardedEval(CANCEL_TRADE_LUA, [tradeKey(tradeId), profileKeyFor(playerId), TRADE_INDEX], [playerId, Date.now(), TRADE_TTL_SECONDS], playerId);
   throwForResult(result);
   await auditTrade('collectible.trade-cancelled', playerId, { id: tradeId, giveSticker: '', giveQuantity: 0, wantSticker: '', wantQuantity: 0 }, 'seller-cancelled-off-chain-sticker-offer');
   return { id: tradeId, status: 'cancelled' };

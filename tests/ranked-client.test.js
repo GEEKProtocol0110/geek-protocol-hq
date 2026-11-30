@@ -8,7 +8,7 @@ const profile = { xp: 60, balance: 0, bestRound: 0, bestScore: 0, totalRuns: 0, 
 const state = (status = 'question') => ({ ok: true, profile, run: { id, mode: 'daily', category: 'kaspa', round: 1, completedRound: status === 'question' ? 0 : 1, questionIndex: 0, questionCount: 5, maxRounds: 1, correct: 1, streak: 1, totalScore: status === 'question' ? 0 : 1500, roundScore: 1500, startBalance: 0, fees: 0, rewards: 0, status, answeredReview: [{ prompt: 'A graded question', selected: 'One', answer: 'One', correct: true, sourceState: 'Reviewed' }] }, question: status === 'question' ? { token: 'synthetic-token', number: 1, prompt: 'A learning question', options: ['One', 'Two', 'Three', 'Four'], topic: 'Kaspa', difficulty: 'easy', sourceState: 'SOURCE-REVIEWED', expiresAt: Date.now() + 15000, serverNow: Date.now(), durationMs: 15000 } : null,
   result: { correct: true, answer: 'One', correctIndex: 0, streak: 1, scoreAdded: 1500 }, roundResult: status === 'between-rounds' ? { correct: 1, answered: 5, roundScore: 1500, xpEarned: 60, reward: 0, label: 'DAILY SIGNAL' } : null });
 const page = async (intercept = () => undefined, saved = null) => {
-  const storage = new Map(saved ? [[key, saved]] : []), requests = [];
+  const storage = new Map(saved ? [[key, saved]] : []), requests = [], tracked = [];
   const ui = clientFixture(async (path, options = {}) => {
     const body = options.body && JSON.parse(options.body); requests.push({ path, body });
     const response = intercept(path, options, body); if (response !== undefined) return response;
@@ -18,6 +18,7 @@ const page = async (intercept = () => undefined, saved = null) => {
     return json(state());
   }, { localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) } });
   ui.window.location = { search: '?mode=daily' }; ui.window.GEEK_QUESTION_COUNTS = { kaspa: 100 };
+  ui.window.GeekAnalytics = { track: (name, data) => tracked.push({ name, ...data }) };
   ui.window.scrollTo = () => {}; ui.window.confirm = () => true;
   ui.window.setTimeout = ui.context.setTimeout; ui.window.clearTimeout = ui.context.clearTimeout;
   ui.window.setInterval = () => 1; ui.window.clearInterval = () => {};
@@ -28,8 +29,28 @@ const page = async (intercept = () => undefined, saved = null) => {
   Object.defineProperty(answers, 'innerHTML', { get: () => markup, set: value => { markup = value; buttons = [...value.matchAll(/data-answer="(\d)"/g)].map(match => { const button = ui.make('button'); button.dataset.answer = match[1]; button.classList.add = () => {}; return button; }); } });
   answers.querySelectorAll = selector => selector === '.answer' ? buttons : [];
   ui.run(source.replace('  initialize();\n})();', '  globalThis.actions = { startNewRun, answerQuestion, nextQuestion, reconnectRun, finishRun }; globalThis.startup = initialize();\n})();'));
-  await ui.context.startup; return { ...ui, requests, storage };
+  await ui.context.startup; return { ...ui, requests, storage, tracked };
 };
+
+test('quiz counters follow successful writes, omit private state and deduplicate saved confirmations', async () => {
+  const ui = await page((path, options, body) => body?.action === 'finish' ? json({ ...state('finished'), leaderboard: { entries: [] } }) : undefined);
+  assert.deepEqual(ui.tracked, []);
+  await ui.context.actions.startNewRun();
+  assert.deepEqual(ui.tracked, [{ name: 'Quiz started', mode: 'daily', category: 'kaspa' }]);
+  await ui.context.actions.finishRun(true); await ui.context.actions.finishRun(true);
+  assert.deepEqual(ui.tracked, [{ name: 'Quiz started', mode: 'daily', category: 'kaspa' }, { name: 'Quiz saved', mode: 'daily', category: 'kaspa' }]);
+  const recovered = await page(path => path.includes('runId=') ? json(state('between-rounds')) : undefined, id);
+  await recovered.context.actions.reconnectRun(); assert.deepEqual(recovered.tracked, []);
+});
+
+test('failed starts are not play counts and an analytics outage cannot interrupt a confirmed game', async () => {
+  const lost = await page((path, options, body) => body?.action === 'start' ? Promise.reject(new Error('Reply lost')) : undefined);
+  await lost.context.actions.startNewRun(); assert.deepEqual(lost.tracked, []);
+  const ui = await page(); ui.window.GeekAnalytics.track = () => { throw Error('Provider unavailable'); };
+  await ui.context.actions.startNewRun();
+  assert.equal(ui.node('[data-question]').textContent, 'A learning question');
+  assert.equal(ui.node('[data-ranked-recovery]').hidden, true);
+});
 
 test('a lost start reply stores only a recovery pointer and reconnects without a second start', async () => {
   const ui = await page((path, options, body) => body?.action === 'start' ? Promise.reject(new TypeError('Reply lost')) : path.includes('resume=1') ? json(state()) : undefined);
@@ -108,4 +129,15 @@ test('an answer is visibly selected before a delayed reply and is cleared only a
   assert.equal(ui.requests.filter(r => r.body?.action === 'answer').length, 1);
   waiting.resolve(json(state())); await pending;
   assert.ok(buttons.every(b => b.getAttribute('aria-pressed') === 'false'));
+});
+
+test('choosing another quiz after Daily opens Speed setup without starting a new run', async () => {
+  const ui = await page((path, options, body) => body?.action === 'finish' ? json({ ...state('finished'), leaderboard: { entries: [] } }) : undefined);
+  await ui.context.actions.startNewRun(); await ui.context.actions.finishRun(true);
+  await ui.node('[data-new-run]').emit('click');
+  assert.match(ui.node('[data-selected-mode]').textContent, /Speed Signal/);
+  assert.equal(ui.node('#timed-games').open, true);
+  assert.equal(ui.requests.filter(r => r.body?.action === 'start').length, 1);
+  await ui.context.actions.startNewRun();
+  assert.equal(ui.requests.filter(r => r.body?.action === 'start').at(-1).body.mode, 'speed');
 });

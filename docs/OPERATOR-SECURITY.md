@@ -26,6 +26,18 @@ The independent-audit gate for individual hardware-backed privileged access rema
 
 Use the secure offline enrollment copy to add the same authenticator on a replacement device. If compromise is suspected, use the independently secured Vercel account to provision a **new** authenticator secret and rotate the owner key, then redeploy and verify login. For planned rotation, enroll the new secret before replacing the environment value. Removing or blanking it fails closed in production. Never delete the replay guard to reuse a code. See [Backup recovery](BACKUP-RECOVERY.md) for database recovery; the authenticator secret is not in Redis backups.
 
+## Release checklist for the held #306 candidate
+
+As of November 30, 2026, a metadata-only HQ environment inspection lists neither `OPS_ACCESS_TOKEN` nor `OPS_TOTP_SECRET`, with zero hidden Production entries. This establishes missing configuration, not a secret-value audit.
+
+- Prepare the dedicated owner key and authenticator using the private enrollment procedure above. Keep the recovery copy and independently secured Vercel access usable before enforcing the requirement.
+- Provision Production and the review Preview separately. Preview with `NODE_ENV=production` also fails closed without MFA; use different owner/authenticator credentials there.
+- Inventory external callers of moderation, audit and payout-review APIs. Confirm migration from standalone role headers before activation; a repository search cannot establish what an external bot sends. The owner cookie lasts 30 minutes and is not an unattended service credential.
+- Verify login with both factors, logout/return, wrong-code and replay refusal, configured workspace access and recovery on the isolated review deployment. Record the result without keys, codes, enrollment files or recovery material.
+- Review the refreshed exact-head checks, then obtain the founder's merge decision. Missing configuration intentionally prevents Operations access. Never restore access by removing MFA enforcement.
+
+This checklist does not provision credentials, authorize a merge, or enable payouts. Public learning and account authentication are separate from Operations enrollment.
+
 ## Evidence
 
 `tests/operations-mfa.test.js` checks [RFC 4226](https://www.rfc-editor.org/rfc/rfc4226.html) and [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html) vectors, both-factor enforcement, races/replay, clock windows, configuration changes, API bypasses, origin checks, rate limits, unavailable/corrupt storage and private enrollment files. Repository and synthetic browser verification are internal checks. No production secret is generated, inspected or configured by this release.

@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import {createHash,randomUUID,timingSafeEqual,ECDH} from 'node:crypto';
 import * as webpush from 'web-push';
 import {redis,parseStoredJson} from './redis.js';
@@ -40,7 +41,7 @@ redis.call('HSET',KEYS[1],ARGV[2],ARGV[3]);redis.call('EXPIRE',KEYS[1],ARGV[4])
 redis.call('SET',KEYS[2],ARGV[1],'EX',ARGV[4]);redis.call('ZADD',KEYS[3],ARGV[6],ARGV[2]);redis.call('EXPIRE',KEYS[3],ARGV[4]);return 1`;
 export async function savePushSubscription(id,input){
  if(!pushReady())throw Error('PUSH_UNAVAILABLE');const sub=validateSubscription(input),hash=sha(sub.endpoint),now=Date.now();
- const r=await redis('EVAL',SAVE,3,subscriptions(id),owners(hash),registry(),sha(id),hash,JSON.stringify(sub),DAYS,now,now+DAYS*1000);
+ const r=await guardedEval(SAVE, [subscriptions(id), owners(hash), registry()], [sha(id), hash, JSON.stringify(sub), DAYS, now, now+DAYS*1000], id);
  if(r!==1)throw Error(r===-1?'PUSH_OWNED':'PUSH_LIMIT');return {enabled:true};
 }
 export async function hasPushSubscription(id,hash){return /^[a-f0-9]{64}$/.test(hash||'')&&Boolean(await redis('HGET',subscriptions(id),hash));}

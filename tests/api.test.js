@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { unwrapGuardedEval } from './helpers/deletion-guard-mock.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import sessionHandler from '../api/session.js';
@@ -24,6 +25,7 @@ import { publishedCommunityQuestionById, recordCommunityQuestionUse } from '../s
 import { studyQuestionById, studyBank } from '../server/study-curriculum.js';
 import { challengePeriod, CHALLENGE_CAP } from '../server/challenge-periods.js';
 import { vaultDay, vaultKey, vaultSeals } from '../server/vault.js';
+import { RATE_LIMIT_LUA } from '../server/redis.js';
 
 test('level 50 is a manual boundary and lifetime XP never auto-prestiges', () => {
   const p = defaultProfile();
@@ -175,8 +177,17 @@ const execute = (command) => {
     return withScores ? entries.flatMap(([member, score]) => [member, String(score)]) : entries.map(([member]) => member);
   }
   if (name === 'EVAL') {
+    const guarded = unwrapGuardedEval(args, key => strings.has(key));
+    if (guarded) return guarded.deleted ? guarded.result : execute(guarded.command || guarded.eval);
+    // This legacy fixture does not model expiry. Real Redis limiter tests own
+    // TTL/failure semantics; retain this fixture's existing request counts.
+    if (args[0] === RATE_LIMIT_LUA) {
+      assert.equal(args[1], 1);
+      return execute(['INCR', args[2]]);
+    }
     if (String(args[0]).includes('geek-session-save-v1')) {
-      const [sessionKey,nameKey] = args.slice(2,4), [previous,next,ttl,name,action] = args.slice(4);
+      const count = Number(args[1]), [sessionKey,nameKey,deletedKey] = args.slice(2,2+count), [previous,next,ttl,name,action] = args.slice(2+count);
+      if (deletedKey && strings.has(deletedKey)) return 'MISSING';
       const current = strings.get(sessionKey);
       if (previous && current === undefined) return 'MISSING';
       if (previous ? current !== previous : current !== undefined) return 'CHANGED';
@@ -380,13 +391,17 @@ const execute = (command) => {
       const keyCount = Number(args[1]);
       const keys = args.slice(2, 2 + keyCount);
       const values = args.slice(2 + keyCount);
+      if (strings.has(keys[6]) || strings.has(keys[7])) return 'DELETED';
       const wallet = strings.get(keys[0]);
       const player = strings.get(keys[1]);
       if (wallet && wallet !== String(values[0])) return 'WALLET_BOUND';
       if ((!values[1] && player) || (values[1] && player !== String(values[1]))) return 'PLAYER_CONFLICT';
+      if ((strings.get(keys[5]) || '') !== String(values[8])) return 'PASSKEY_CONFLICT';
+      if (strings.get(keys[2]) !== String(values[10])) return 'SESSION_CONFLICT';
       if (strings.has(keys[3])) return 'AUDIT_CONFLICT';
       strings.set(keys[0], String(values[0]));
       strings.set(keys[1], String(values[2]));
+      if (values[9]) strings.set(keys[5], String(values[9]));
       strings.set(keys[2], String(values[3]));
       strings.set(keys[3], String(values[5]));
       const index = sorted.get(keys[4]) || new Map();

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- site-metadata:start -->
+    <title>Kaspa Top Wallets — Top 10,000 Addresses by Balance — Geek Protocol</title>
+    <meta name="description" content="The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and unverified api.kaspa.org labels." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="index,follow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/app/giga-apple-touch.png" />
+    <link rel="icon" type="image/png" href="/assets/geek-protocol-logo-v2.png" />
+    <link rel="canonical" href="https://www.geekprotocol.xyz/top-wallets/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Geek Protocol" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Kaspa Top Wallets — Top 10,000 Addresses by Balance — Geek Protocol" />
+    <meta property="og:description" content="The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and unverified api.kaspa.org labels." />
+    <meta property="og:url" content="https://www.geekprotocol.xyz/top-wallets/" />
+    <meta property="og:image" content="https://www.geekprotocol.xyz/assets/share-default-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Geek Protocol: Your first steps into Kaspa. GIGA, the gold robot mascot, beside the Kaspa emblem." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@geekonkas" />
+    <meta name="twitter:title" content="Kaspa Top Wallets — Top 10,000 Addresses by Balance — Geek Protocol" />
+    <meta name="twitter:description" content="The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and unverified api.kaspa.org labels." />
+    <meta name="twitter:image" content="https://www.geekprotocol.xyz/assets/share-default-v1.png" />
+    <meta name="twitter:image:alt" content="Geek Protocol: Your first steps into Kaspa. GIGA, the gold robot mascot, beside the Kaspa emblem." />
+    <!-- site-metadata:end -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/assets/atmosphere.css" />
+    <link rel="stylesheet" href="/assets/space.css" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="/top-wallets/assets/top-wallets.css" />
+    <script defer src="/assets/site.js"></script>
+    <link rel="stylesheet" href="/assets/welcome.css" /><script defer src="/assets/welcome.js"></script>
+    <script defer src="/top-wallets/assets/top-wallets.js"></script>
+  <link rel="stylesheet" href="/assets/site-finish.css"></head>
+  <body class="welcome-page">
+    <a class="skip-link" href="#wallets-table">Skip to the top wallets table</a>
+    <header class="site-header scrolled" data-header>
+      <a class="brand" href="/" aria-label="Geek Protocol home"><img src="/assets/geek-protocol-logo-v2.png" alt="" width="48" height="48" /><span>GEEK<span class="brand-mark">//</span>WALLETS</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle><span></span><span></span><span></span><span class="sr-only">Open menu</span></button>
+      <nav id="main-nav" class="main-nav" aria-label="Main navigation" data-nav><a href="../study/">Learn</a><a href="../quest/">Adventure</a><a href="../play/">Play</a><a href="../profile/">My HQ</a><details class="nav-more"><summary>More</summary><div class="nav-more-panel"><a href="https://geek-mini.vercel.app/">Geek Mini ↗</a><a href="/tools/#kaspa-widget">Free Kaspa widget</a><a href="../kaspa/">Kaspa field guide</a><a href="../memory/">Memory Grid</a><a href="../duel/">Duel with a friend or A.C.E.</a><a href="../challenges/">Challenges &amp; XP</a><a href="https://geekjr.xyz/">Geek Jr · for younger children ↗</a><a href="/thanks/">Hall of Thanks</a><a href="#project-links">About the project</a></div></details></nav>
+    </header>
+
+    <main id="main" class="wallets-main" data-top-wallets>
+      <section class="wallets-hero">
+        <div class="section-kicker">KASPA · RICH LIST</div>
+        <h1>TOP <em>WALLETS.</em></h1>
+        <p>The 10,000 Kaspa addresses with the largest KAS balances, from an hourly public snapshot. Search for an address, open it in the Kaspa explorer, or copy it.</p>
+      </section>
+
+      <section class="wallets-section" aria-labelledby="wallets-title">
+        <h2 id="wallets-title" class="sr-only">Top 10,000 Kaspa addresses</h2>
+        <aside class="wallets-note" aria-label="How to read this list">
+          <p><strong>Read this first.</strong> Ranks are per <em>address</em>, not per person or organization: one owner can hold many addresses, and one address (an exchange, for example) can hold funds for many people. A missing label says nothing about who owns an address. Labels come from api.kaspa.org’s public address names and are not verified by Geek Protocol; labels that could impersonate this site, promise rewards or point to a website are hidden. Balances are whole KAS (rounded down), and the list may lag the network by about an hour.</p>
+        </aside>
+        <div class="wallets-tools">
+          <label for="wallets-search">Search by address</label>
+          <div class="wallets-search-box"><input id="wallets-search" type="search" inputmode="text" autocomplete="off" spellcheck="false" placeholder="kaspa:q…" data-wallets-search disabled /><button type="button" class="wallets-clear" aria-label="Clear search" data-wallets-clear hidden>×</button></div>
+        </div>
+        <p class="wallets-status" role="status" aria-live="polite" data-wallets-status>Loading the latest snapshot…</p>
+        <p class="sr-only" role="status" aria-live="polite" data-wallets-announce></p>
+        <div class="wallets-scroll" id="wallets-table" tabindex="0" role="region" aria-label="Top Kaspa addresses table, scroll sideways for more columns" data-wallets-scroll>
+          <table class="wallets-table">
+            <caption class="sr-only">Top Kaspa addresses by balance</caption>
+            <colgroup><col class="wallets-col-rank" /><col class="wallets-col-address" /><col class="wallets-col-balance" /><col class="wallets-col-share" /><col class="wallets-col-label" /></colgroup>
+            <thead><tr><th scope="col" class="wallets-number">Rank</th><th scope="col">Address</th><th scope="col" class="wallets-number">Balance (KAS)</th><th scope="col" class="wallets-number"><span class="wallets-wide">% of circulating</span><span class="wallets-narrow">% supply</span></th><th scope="col">Label</th></tr></thead>
+            <tbody data-wallets-body></tbody>
+          </table>
+        </div>
+        <nav class="wallets-pager" aria-label="Table pages" data-wallets-pager hidden>
+          <button type="button" data-wallets-first>« First</button>
+          <button type="button" data-wallets-prev>‹ Previous</button>
+          <span data-wallets-page aria-live="polite"></span>
+          <button type="button" data-wallets-next>Next ›</button>
+          <button type="button" data-wallets-last>Last »</button>
+        </nav>
+        <p class="wallets-source">Data: <a href="https://api.kaspa.org/" target="_blank" rel="noopener noreferrer">api.kaspa.org ↗</a> (Kaspa REST API; the top-addresses endpoint is experimental), with api.kaspa.stream as a mirror. Snapshot: <time data-wallets-time>—</time>. Not financial advice.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="footer-brand"><span>GEEK<span class="brand-mark">//</span>PROTOCOL</span><p>All hope, no hype. Nobody builds alone.</p></div><div class="footer-links"><a href="/">Home</a><a href="/study/">Learn</a><a href="/play/">Play</a><a href="/thanks/">Hall of Thanks</a><a href="/security/">Security</a><a href="/top-wallets/">Top wallets</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div><p class="footer-copy">© <span data-year></span> Geek Protocol · Independent project · No investment advice.</p><details class="welcome-panel" id="project-links"><summary><span><b>About Geek Protocol</b><small>Project information, community and optional wallet features.</small></span></summary><div class="welcome-panel-content"><div class="welcome-project-links"><a href="/thanks/">Hall of Thanks</a><a href="/litepaper/">Project roadmap</a><a href="/security/">Security</a><a href="/contribute/">Contribute a question</a><a href="/collection/">Collection</a><a href="/lobby/">Practice rooms</a><a href="/vault/">Daily vault</a><a href="/rewards/">Wallet & rewards</a><a href="/economy/">Power-ups & economy</a><a href="/mint/">Mint GEEK</a></div></div></details></footer>
+  </body>
+</html>

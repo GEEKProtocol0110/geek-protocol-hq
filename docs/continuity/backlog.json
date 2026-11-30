@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-17",
+  "updatedAt": "2026-11-30",
   "priorityOrder": [
     "P0",
     "P1",
@@ -336,7 +336,7 @@
         "October 26 founder phone Quest evidence: the supplied profile screenshot shows chapter 3 and chapter 4 as latest visit complete with their badges marked saved. After instructions to replay First Signal, refresh partway through, and verify the same step resumes with prior badges retained and later chapters unlocked, the founder confirms success. This records the shown chapter completion/badge persistence and founder-reported replay/resume behavior on the existing phone account. Exact replay step, timing, full chapter-by-chapter review coverage and additional devices were not independently captured. Two-person Royale and broader pilot acceptance remain pending; no Beta label or monetary gates are changed. Screenshots and individual player identifiers remain outside the public record.",
         "October 26 automated Royale verification: 24 focused native-Redis/server-handler/shipped-client/discovery tests passed with zero failures/skips. A real Chromium 153 HTTPS run with two independent cookie contexts, actual shipped pages/API handlers, and disposable native Redis passed 13 flow checks at normal unaccelerated deadlines. Coverage: private four-seat room starting with two ready players, shared question/options, first-answer lock and withheld correctness, same-seat/answer recovery on reload without another write, shared reveal, elimination and winner medal, waiting-seat removal, cancellation, zero unexpected browser exceptions/server errors, and 412/1280-pixel containment. No profile rewards or payout jobs were created. Fixtures were removed. Local harness working-directory and private empty-collection assertions were corrected before the final clean run; no application fix was needed. A read-only deployed-browser visit rendered Royale and guest-ready state; no live match was executed. These are automated internal checks, not independent human/physical-device or production-capacity acceptance.",
         "October 26 explicit approval authorized one invite-only live four-seat room with two temporary guests and no payouts. The browser showed separate seats through host-only sessions on the two canonical domains; both ready flags, partial-room start, shared countdown and matching question/options were observed. During the attempted answer clicks, the browser transport failed; reads subsequently showed both seats eliminated for timeout, the shared answer reveal, and the saved-player service-unavailable message on both pages. Reconnect did not establish a final saved result. Do not mark live answer submission, locked-answer reload, winner rendering or full pilot acceptance passed. Source inspection maps the displayed message to REDIS_* errors; timeout versus network/provider/status failure remains unknown because this branch emits no sanitized failure diagnostic. Vercel production error-level logs for the recent window returned no entries; grouped errors returned a deprecation warning rather than the storage cause. No extra room, payment, credential/configuration change, reset or restore was performed. Screenshot/invitation/session identifiers remain private. Temporary browser tabs are no longer present; event storage retains its fixed expiry. The earlier 24 focused tests and 13 isolated browser checks remain passing internal evidence, not proof of live reliability.",
-        "October 26 continuation candidate in PR #170 adds a single fixed-schema server diagnostic per failed Redis request: fixed failure class/stage/operation, validated numeric HTTP status and duration bounded to 0\u20138000 ms. No raw errors, provider messages, endpoints, tokens, commands, keys, payloads or player data enter this log. Existing eight-second deadline and no-write-retry behavior remain. Invalid batch envelopes fail closed and provider batch errors become generic storage failures, avoiding raw provider errors in the API fallback logger. Local verification and release results are recorded in WORKLOG.md. This is diagnostic implementation, not a proven production root-cause fix or completed live pilot.",
+        "October 26 continuation candidate in PR #170 adds a single fixed-schema server diagnostic per failed Redis request: fixed failure class/stage/operation, validated numeric HTTP status and duration bounded to 0–8000 ms. No raw errors, provider messages, endpoints, tokens, commands, keys, payloads or player data enter this log. Existing eight-second deadline and no-write-retry behavior remain. Invalid batch envelopes fail closed and provider batch errors become generic storage failures, avoiding raw provider errors in the API fallback logger. Local verification and release results are recorded in WORKLOG.md. This is diagnostic implementation, not a proven production root-cause fix or completed live pilot.",
         "October 26 founder explicitly approved merge/deploy of the checked diagnostic. PR #170 merged as a235e3dc3899f493394a486c280ae31c2c46cb6b with tree ab1a8bbcf1346d225b62113de6bfe9240a683e81, identical to the locally checked candidate; exact-head GitHub Security verification 40424925815 succeeded. Production dpl_3naYTQPH2BZxL6kSVjw5HPMAwwVp is READY on that merge with both canonical domains assigned; Vercel statuses succeeded. A single canonical GET /api/health/ returned 200, storage connected and no-store. Deployment-scoped error/fatal samples showed DEP0169 deprecation warnings, not Redis failure diagnostics; the grouped sample likewise did not identify the storage cause. The check did not recreate the earlier fault or exercise authenticated saved-player/match recovery. No new room, payment, profile reset, restore, credential/configuration or billing mutation was performed. The original test room retains its fixed expiry; its final state was not re-read in this check. Release evidence is not full live acceptance.",
         "October 26 continued original-room recovery reproduced the service-unavailable page with the existing temporary host session; a correlated deployed Redis diagnostic classified an HTTP 400 command rejection at response-body stage, not a timeout. No new room or answer/payment was created. Source shows finalization aliases one Lua table as pendingResult and result. Three regressions with a strict repeated-reference encoder model failed the old finalization for no-survivors, last-mind and shared-victory; consuming the pending reference before encoding made all three pass. Model behavior is source-informed and does not prove which encoder the provider uses. The candidate preserves result/reveal, participants, snapshots, event identity and fixed expiry, including repeat final reads. Full validation and release limits are recorded in WORKLOG.md. Private room/session/request identifiers and screenshot remain excluded from GitHub.",
         "October 26 founder explicitly approved PR #171 merge/deploy and one original-room recovery. Merged as c0a32cbb6fa66edb3ffda54c3c18fbd6b8d94b17, exact checked tree e08a130646d78e7d74f3b9f340c0774cfa2e4504; exact-head Security verification 40436016517 passed. HQ production dpl_CFy6c1R1TjzU5ohJ47h18vwMj5sU is READY on that merge with both canonical domains assigned; Vercel statuses succeeded. The original invitation opened with the existing temporary host session and rendered connected, finished, server-saved event result with both synthetic seats eliminated by timeout on question one, zero standing and no winner. The service-unavailable error was absent. A targeted deployment-scoped 15-minute Redis diagnostic query returned no entries; this is a bounded sample, not an error-free service claim. No extra room/join/answer/payment, reset/restore, credential/configuration or billing change was performed; normal page session initialization occurred and the tab was closed after screenshot capture. Original-room finalization/recovery is accepted. Fresh answer-lock/reload, winner interaction, independent human, device matrix and capacity acceptance remain separate. Screenshot and private identifiers are excluded from GitHub.",
@@ -437,7 +437,7 @@
       "status": "planned",
       "title": "Reconcile the 500-concept, five-tier artwork plan with the legacy runtime",
       "owner": "Art lead and ownership reviewer unassigned",
-      "nextAction": "DR-012 recovers the founder\u2019s 500 concepts \u00d7 five artwork tiers = 2,500-image direction from paused #120. Resolve repeated names, stable IDs and GIGA/A.C.E. anchors; specify versioned migration while retaining the older 500-slot runtime. Copies per artwork, mint supply and allocations remain unselected; art production stays paused.",
+      "nextAction": "DR-012 recovers the founder’s 500 concepts × five artwork tiers = 2,500-image direction from paused #120. Resolve repeated names, stable IDs and GIGA/A.C.E. anchors; specify versioned migration while retaining the older 500-slot runtime. Copies per artwork, mint supply and allocations remain unselected; art production stays paused.",
       "acceptance": [
         "500 character concepts and five artwork tiers are distinct from collectible copies/mint supply.",
         "Duplicate names, anchors and versioned character-plus-tier mapping preserve existing IDs/saves.",
@@ -841,7 +841,7 @@
       "status": "done",
       "title": "Reconcile roadmap, stale drafts and current acceptance evidence",
       "owner": "Maintainer",
-      "nextAction": "Roadmap checkpoint prepared in PR #139; #119 is closed as superseded with branch/head retained and all unshipped work tracked. #120 remains open/paused with the same head. Preserve the current record and resume OPS-001; final head/check/merge is in #139\u2019s review record.",
+      "nextAction": "Roadmap checkpoint prepared in PR #139; #119 is closed as superseded with branch/head retained and all unshipped work tracked. #120 remains open/paused with the same head. Preserve the current record and resume OPS-001; final head/check/merge is in #139’s review record.",
       "acceptance": [
         "Every old PR changed-file blob is inventoried at an exact head and retained work has stable backlog IDs.",
         "Current roadmap, beta source/dependency evidence and limited founder phone observations agree.",
@@ -937,7 +937,7 @@
       "nextAction": "Keep #120 and its exact twenty original PNGs/tracker intact. Await founder resumption; review against current continuity before any merge.",
       "acceptance": [
         "Original filenames/bytes/provenance remain intact at the pinned paused head.",
-        "500 concepts \u00d7 five artworks remain distinct from finished-image and collectible-supply counts.",
+        "500 concepts × five artworks remain distinct from finished-image and collectible-supply counts.",
         "A separate founder resumption precedes additional generation/production; runtime migration remains COLL-001."
       ],
       "dependsOn": [],
@@ -1239,7 +1239,7 @@
         "A saved-run event during a pending read triggers a fresh read without overlapping requests; enrolled and confirmed views can discover later jobs.",
         "Lost access or enrollment clears the prior status; player changes, backgrounding and page-cache return invalidate late responses and request-specific deadlines.",
         "Focused client tests, full required checks and exact release evidence are recorded; synthetic DOM tests do not establish real-device or automatic payment acceptance.",
-        "Rewards shows the current account\u2019s latest test payment, exact units, original immutable destination and observed stage; guests and sign-out cannot retain private details, and stale reads cannot claim current confirmation."
+        "Rewards shows the current account’s latest test payment, exact units, original immutable destination and observed stage; guests and sign-out cannot retain private details, and stale reads cannot claim current confirmation."
       ],
       "dependsOn": [],
       "evidence": [
@@ -1459,7 +1459,7 @@
       "status": "done",
       "title": "Build a public Kaspa directory and acknowledge Kas.fyi and Kaspa Stream",
       "owner": "Maintainer prepares source; founder reviews release and supplies additional Hall links",
-      "nextAction": "Maintain the deployed directory and Hall credits; checked KRC-20 expansion continues under ECO-003. Additional named Hall acknowledgments require their own source and scope.",
+      "nextAction": "Maintain the deployed directory and Hall credits; checked KRC-20 expansion continues under ECO-003. Additional named Hall acknowledgments require their own source and scope. Review the Kaspa Live, Kaspet, Kaspa Daily Charts, Kaspa Links, Kaspa Explained and kascov directory additions. Kaskad merged in PR #318 and was verified live. Review KaspaCom Covenant Explorer and Kasway in PR #320. The Truth is live from #322. Founder requested its card describe an independent developer analyzing currencies through thermodynamics and physics; verify the wording follow-up before release. Independent site-content and browser review remain separate.",
       "acceptance": [
         "Keep the Kaspa beginner guide and existing Hall credits intact; Kas.fyi is the final ecosystem card labeled Special thank you, and Kaspa Stream has its own thank-you card.",
         "Provide native HTML resource links, useful categories, accessible search/reset and a no-JavaScript browsing path.",
@@ -1632,7 +1632,7 @@
       ],
       "completedAt": "2026-11-06",
       "completionEvidence": [
-        "Founder-approved #241 squash-merged as 0a8a53fa9acc62262b5493c4eb9aa95811b88f67 after exact-head CI 42262924168 and both Vercel checks passed. Production dpl_J6BvCnjY33YSkbkbwDGxBi5rzHoU READY. Canonical /news/ HTTP 200 has the GEEK market desk and News CSP; /api/widget?service=markets returns 100 rows, ranks 1\u2013100; Profile retains its baseline CSP. Desktop preview rendered all 100 rows and working search. Production HTTP verification does not establish physical-phone or independent acceptance."
+        "Founder-approved #241 squash-merged as 0a8a53fa9acc62262b5493c4eb9aa95811b88f67 after exact-head CI 42262924168 and both Vercel checks passed. Production dpl_J6BvCnjY33YSkbkbwDGxBi5rzHoU READY. Canonical /news/ HTTP 200 has the GEEK market desk and News CSP; /api/widget?service=markets returns 100 rows, ranks 1–100; Profile retains its baseline CSP. Desktop preview rendered all 100 rows and working search. Production HTTP verification does not establish physical-phone or independent acceptance."
       ]
     },
     {
@@ -1918,7 +1918,7 @@
       "status": "in-progress",
       "title": "Education directory with explicit learning utility-token projects",
       "owner": "Maintainer; founder release review",
-      "nextAction": "Review PR #256: GEEK/BMT token-network and utility-state cards plus six learning resources; founder approval required for merge.",
+      "nextAction": "Review the DAGKnight Explained learning-resource addition to the Education directory, which landed in #317 (education-resources).",
       "acceptance": [
         "Education & Learning appears in directory navigation, category filter and crawlable cards.",
         "Geek Protocol listed alongside independently sourced Kaspa learning projects.",
@@ -1945,7 +1945,7 @@
         "Five two-player games work through existing authoritative lobby/request/reconnect flow.",
         "Battle Geek opposing fleets stay server-only online; local mode uses an explicit handoff curtain.",
         "Rules, client and real-Redis integration tests pass; no account/XP/token reward changes.",
-        "Standard 10\u00d710 five-ship fleet; selectable Dots sizes; terminal result, reduced-motion-safe celebration, replay, exit and board review."
+        "Standard 10×10 five-ship fleet; selectable Dots sizes; terminal result, reduced-motion-safe celebration, replay, exit and board review."
       ],
       "dependsOn": [
         "GAME-002",
@@ -2062,7 +2062,7 @@
       "nextAction": "Gee previews the draft catalog and compact greeting before saving any Appearance mode. The saved default remains Off. A visual refresh of the existing twelve holidays is separate.",
       "acceptance": [
         "One catalog drives windows, priority, motifs and greetings. Automatic overlaps resolve by priority, then shortest window, then id. America/Detroit and the public { id } payload stay unchanged.",
-        "Verified Kaspa and crypto windows are selectable. Satoshi's April 5 date is manual-only. Halloween's automatic window ends October 30. Geek Protocol's Birthday is June 21\u201323 at priority 90, and its hash matches server/geek-deployment.js.",
+        "Verified Kaspa and crypto windows are selectable. Satoshi's April 5 date is manual-only. Halloween's automatic window ends October 30. Geek Protocol's Birthday is June 21–23 at priority 90, and its hash matches server/geek-deployment.js.",
         "The portrait badge and orphan greeting selector are gone. One compact greeting clears on Off, an unknown id or a failed read. Holiday decorations stay static, honor prefers-reduced-motion, and do not cover an active quiz or individual game route.",
         "Appearance default remains Off. Saves stay allowlisted and audited. No payout, ranked-bank or production setting change."
       ],
@@ -2464,7 +2464,7 @@
         "Save one unfinished legal action journal per title; replay through real engines before restoration. Resuming a pending computer turn cannot give the human control of that side.",
         "Undo trims the journal and returns to the player; rematches retain difficulty and create separate match identities. Record first finishes once in bounded recent history; milestones survive history rotation.",
         "Storage denial, quota and malformed journals fail safely without blocking play or claiming a successful save. Explain browser scope, replacement, multiple tabs, clearing and lack of sync.",
-        "Keep #300\u2019s original phone art, concept redirect, mint contrast and lounge spacing fixes. Verify focused tests, security, continuity, metadata, exact-head CI and hosted preview before review."
+        "Keep #300’s original phone art, concept redirect, mint contrast and lounge spacing fixes. Verify focused tests, security, continuity, metadata, exact-head CI and hosted preview before review."
       ],
       "evidence": [
         "docs/ARCADE-300.md",
@@ -2477,12 +2477,329 @@
       ]
     },
     {
+      "id": "UX-036",
+      "priority": "P2",
+      "status": "in-progress",
+      "title": "Add the founder-supplied GEEK Credits Song to Hall of Thanks",
+      "owner": "Maintainer; founder reviews preview and phone sound",
+      "nextAction": "Verify the web rendition and explicit-play controls; publish draft with hosted preview before release.",
+      "dependsOn": [],
+      "acceptance": [
+        "Named GEEK Credits Song player uses the supplied full track and accessible Play/Pause, seek and volume controls.",
+        "No page load, unrelated interaction or stored preference starts playback; preload none and native no-JavaScript controls remain.",
+        "Local web audio is metadata-stripped and decodes fully; page fits narrow screens. Record preview and remaining actual-phone acceptance separately."
+      ],
+      "evidence": [
+        "docs/HALL-OF-THANKS.md",
+        "public/thanks/index.html",
+        "public/thanks/assets/music.js",
+        "tests/thanks-music.test.js"
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Restrict wallet proofs and Royale writes to exact trusted origins",
+      "owner": "Maintainer; founder reviews release and real-wallet acceptance; independent reviewer unassigned",
+      "nextAction": "Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.",
+      "acceptance": [
+        "Matching attacker Origin and spoofed forwarded Host, arbitrary Vercel tenants, non-HTTPS and multi-value/array headers are rejected.",
+        "Explicit exact preview entries work, and a proof issued on one allowed origin fails verification on another while valid same-origin proof remains usable.",
+        "Restoring wildcard trust makes a targeted negative-control test fail; the weakened code is never committed.",
+        "Existing passkey/WebAuthn, wallet, Royale and full repository checks pass on the assembled head; live wallet/device acceptance and release status remain separate.",
+        "Preserve all economic gates and document Claude handoff concerns, branch integration and outstanding rate-counter atomicity without claiming those separate tasks are complete."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/EXACT-ORIGIN-REVIEW.md",
+        "server/request-origin.js",
+        "tests/exact-origins.test.js",
+        "docs/IDENTITY-PROTOCOL.md"
+      ],
+      "validationEvidence": [
+        "Five of eight new origin tests fail on b7521c6; all pass with the candidate. Restoring the Vercel wildcard makes the arbitrary-tenant test fail (201 instead of 400). Initial focused wallet/Royale/passkey run: 63 passed, zero failures/skips.",
+        "Final full npm run verify: 973 application plus nine testnet and six mainnet signer checks, 988 total, zero failures/skips, real Redis; 328 security assertions and all generated/content/continuity checks pass. No runtime config, secret, live wallet or economic change.",
+        "November 23 refresh on main 352d811: 981 application and 18 offline signer checks pass, zero failures/skips; 336 security assertions and all remaining verify components pass. Focused exact-origin/passkey/deletion/Royale suite: 63 pass. Preview metadata confirms PASSKEY_ORIGIN only, with no IDENTITY_ALLOWED_ORIGINS or IDENTITY_ORIGIN; no setting changed."
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Make shared rate counters atomic and fail closed on invalid state",
+      "owner": "Maintainer; founder reviews merge; independent reviewer unassigned",
+      "nextAction": "Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.",
+      "acceptance": [
+        "New and missing-expiry counters use one expiring write and cannot be stranded by a rejected separate expiry command.",
+        "Existing expiring counters retain their exact deadline, exhausted legacy budgets stay exhausted during repair, and no automatic retry follows a lost acknowledgment.",
+        "Real-Redis concurrency, ACL write/expiry failures, malformed results/state, invalid policy and expiry recovery tests pass; baseline negative controls demonstrate the failures.",
+        "The application suite, isolated signer checks and all remaining verify components pass; preserve domain failure injection and update continuity/source evidence honestly.",
+        "Keep owner/MFA, origin and economic holds intact; integration, exact-head CI, founder merge and production acceptance remain separately evidenced."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/ATOMIC-RATE-LIMIT.md",
+        "server/redis.js",
+        "tests/rate-limit.test.js"
+      ],
+      "validationEvidence": [
+        "Eleven real-Redis limiter regressions pass; six fail against original b7521c6. Focused limiter/transport: 28 passed. Complete application suite: 976 passed, zero failures/skips, real Redis, concurrency two. Earlier interrupted default-concurrency run has no completion summary and is not counted. Supporting verification and publication follow.",
+        "All verification components pass: 976 application tests at concurrency two plus nine testnet and six mainnet signer checks (991 total), zero failures/skips; 329 security assertions and all generated/content/continuity/economy/whitepaper checks pass. No production fault injection or independent acceptance.",
+        "Disposable runtime overlay with the local equivalents of #306 b7eaff0 and #307 99603f3 passed 104 focused real-Redis tests, zero failures/skips. This is runtime integration evidence, not combined continuity resolution, a merged branch or deployed acceptance.",
+        "November 23 integration: 984 application + 18 offline signer checks pass, zero failures/skips; 337 security assertions and all remaining verify checks pass. Eleven limiter fault/concurrency regressions pass. Disposable runtime combination with #307 607d579 and #309 e31230d passes all 1002 application tests after restoring a missing test-worker dependency; no combined continuity or deployment claim."
+      ]
+    },
+    {
+      "id": "AUTH-006",
+      "priority": "P0",
+      "status": "in-progress",
+      "title": "Require fresh account proof for a first recovery-wallet link",
+      "owner": "Maintainer implements; independent reviewer unassigned; founder reviews release and devices",
+      "nextAction": "Included in combined release candidate SEC-004. Preserve this task and its earlier evidence; review the assembled head before release. The original component PR remains separate and unmerged.",
+      "dependsOn": [
+        "AUTH-005"
+      ],
+      "acceptance": [
+        "An existing passkey-only bearer session cannot add its first recovery wallet without fresh user-verified account proof.",
+        "First linking commits wallet identity and existing credential wallet-version continuity atomically against exact account and requesting-session snapshots. Existing passkeys, stable player ID and progress remain usable.",
+        "Missing, expired, replayed, wrong-session or raced proofs fail closed; an earlier guest challenge cannot adopt later passkey credentials. Revoked sessions cannot be recreated by an in-flight wallet link.",
+        "Browser-provider and manual message flows submit a fresh one-use account grant explicitly; no background wallet proof, unbounded request or automatic write retry.",
+        "Record baseline negative controls, real-Redis cryptographic regressions, full repository checks and exact PR/CI status separately from deployment and physical-device acceptance."
+      ],
+      "evidence": [
+        "docs/WALLET-LINK-REAUTH.md",
+        "tests/passkeys.test.js",
+        "tests/wallet-quick-login.test.js",
+        "tests/sign-in-copy.test.js",
+        "docs/SECURITY-QUEUE-2026-11-21.md"
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "priority": "P0",
+      "status": "in-progress",
+      "title": "Assemble and verify the combined origin, limiter and wallet-link release",
+      "owner": "Maintainer prepares candidate; founder reviews release; independent reviewer unassigned",
+      "nextAction": "GitHub reports #324 merged as c8029d162788c934b768973581f1e4b8d7e62446 on November 25. Auth runtime, API and tests match reviewed source 0f35636; the merge includes the separate ai dependency update. Database resources are confirmed distinct from provider metadata. Physical-device and Production authentication acceptance remain separate. AUTH-007 closes the retained deletion-marker LOW in draft #326.",
+      "dependsOn": [
+        "SEC-002",
+        "SEC-003",
+        "AUTH-006"
+      ],
+      "acceptance": [
+        "Preserve pinned #307/#308/#309 implementations and all maintained tasks/history; resolve identity imports retaining both origin and passkey protections.",
+        "Full application, signer, security, content, economy, continuity, site and whitepaper verification passes on the assembled source; prior compatibility-only results stay historical.",
+        "Use only exact branch-scoped Preview origins for wallet/Royale and WebAuthn; preserve Production and the existing fixed Preview alias.",
+        "Record actual independent review, Preview data isolation, hosted check and physical-device acceptance separately. Do not describe missing results as accepted.",
+        "Preserve owner/MFA #306, private bank, migration, payout, CCE and collection holds; do not close original PRs before accepted replacement release."
+      ],
+      "evidence": [
+        "docs/SECURITY-RELEASE-CANDIDATE.md",
+        "docs/EXACT-ORIGIN-REVIEW.md",
+        "docs/ATOMIC-RATE-LIMIT.md",
+        "docs/WALLET-LINK-REAUTH.md"
+      ],
+      "validationEvidence": [
+        "Assembled source: 1002 application tests with required real Redis 7.2.5, concurrency two, plus 18 offline signer checks (1020 total), zero failures/skips. All other verify components pass, including 340 security assertions and shared continuity/site/content/economy/whitepaper checks. Exact hosted/Preview results follow in the PR.",
+        "Review Preview dpl_Cnyf2SGtoLEDrRC9JN1ro3WZzqwn READY on initial combined source bf1f61e; sign-in HTTP 200 matches checked HTML. IDENTITY_ALLOWED_ORIGINS and PASSKEY_ORIGIN match the exact server-returned branch alias and are scoped only to Preview/gitBranch codex/security-release-candidate. Existing fixed Preview alias deployment is unchanged. This is HTTP/configuration evidence, not independent, isolation or device acceptance.",
+        "GitHub reports #324 merged as c8029d1 and #326 retargeted to main; observed main f95a0dc includes #325 ai patch and #321 directory corrections. Parent identity/origin/limiter runtime and tests match 0f35636. This observation is not physical-device or Production authentication acceptance."
+      ]
+    },
+    {
+      "id": "AUTH-007",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Reject wallet binding after concurrent account deletion",
+      "owner": "Maintainer implements; independent delta reviewer unassigned; founder reviews release and devices",
+      "nextAction": "Draft #326 integrates current main f95a0dc after observed #324 merge c8029d1. Fresh local verification passes 1006 application and 18 signer checks, with all supporting checks. Publish the exact refreshed head and inspect hosted checks; request independent review of that head through Geek Bot. Preview database isolation and authenticated origin/session boundaries are confirmed. Actual-device acceptance and founder release approval remain pending.",
+      "dependsOn": [
+        "SEC-004"
+      ],
+      "acceptance": [
+        "One binding Lua transition checks the existing target-player and requester-player tombstones before any wallet, identity, credential, session or successful-audit write.",
+        "Deletion winning the first-link or recovery race returns the existing conflict without recreating deleted state, changing a live owner, or locking a released wallet.",
+        "Linking winning first leaves the existing deletion snapshot comparison intact; freshly authorized deletion and fresh-player linking/recovery remain usable.",
+        "Shipped handlers with signed synthetic proofs and isolated real Redis reproduce three failures on unchanged parent and pass them with the guard; reverse-order, original access and no-partial-write behavior are checked.",
+        "Record focused/full local verification, exact published head and hosted results separately from independent review, database isolation, device acceptance and founder release."
+      ],
+      "evidence": [
+        "docs/WALLET-LINK-DELETION-GUARD.md",
+        "docs/ACCOUNT-DELETION.md",
+        "server/identity.js",
+        "tests/account-deletion.test.js",
+        "tests/api.test.js"
+      ],
+      "validationEvidence": [
+        "Three refusal regressions fail against unchanged parent 0f35636 with HTTP 200; reverse ordering and six prior deletion tests pass. All ten deletion tests pass with the guard.",
+        "Full local application verification: 1006 tests, required isolated Redis 7.2.5, concurrency two, zero failures/skips. Both offline signer suites pass nine tests each (1024 application/signer total). All other verify components pass, including 340 security assertions, content/economy/continuity/site/whitepaper checks. Hosted and independent delta review remain separate.",
+        "November 25 read-only provider metadata confirms each environment URL/token pair maps to its own available database resource, with distinct provider IDs and no higher-priority REST overrides. Exact #326 Preview-only origin settings were read back; redeployed d287696 is READY. Authenticated checks: home/health 200, storage connected and settlement disabled; passkey GET and exact-origin empty POST 401 SESSION_REQUIRED; foreign-origin POST 400 PASSKEY_ORIGIN_INVALID. No account or wallet action was created. Independent delta review requested in #225 issuecomment-7154922350, no result posted.",
+        "Refreshed integration on main f95a0dc: clean isolated npm ci from current lock, 1006 application tests with required isolated Redis 7.2.5/concurrency two, 18 offline signer checks (1024 total), zero failures/skips. All supporting verify components plus directory check pass, including 340 security assertions. Authentication runtime/API/client/tests exactly match prior d287696; current ai patch and directory corrections retained. Hosted and independent exact-head checks follow in #326."
+      ]
+    },
+    {
+      "id": "ECO-009",
+      "priority": "P2",
+      "status": "in-progress",
+      "title": "Connect the official YouTube channel from HQ and GitHub",
+      "owner": "Maintainer implements and checks; founder directs publishing; YouTube Bot reports through Geek Bot",
+      "nextAction": "Publish the scoped link changes through pull requests, inspect exact-head checks and verify the deployed links. The YouTube channel and its content stay under YouTube Bot via Geek Bot.",
+      "acceptance": [
+        "Use the verified official channel https://www.youtube.com/@GeekProtocol-0110 without the share tracking parameter.",
+        "Expose a labelled YouTube link from the HQ homepage footer, About official sources, Media official links and HQ README; add it to home/About Organization sameAs metadata.",
+        "Add the same channel to the GitHub profile README; preserve current branding, existing links and release boundaries.",
+        "Run required repository verification and record exact PR/deployment status separately from source checks."
+      ],
+      "dependsOn": [
+        "ECO-005"
+      ],
+      "evidence": [
+        "docs/YOUTUBE-OFFICIAL-LINKS.md",
+        "public/index.html",
+        "public/about/index.html",
+        "public/media/index.html",
+        "README.md"
+      ],
+      "validationEvidence": [
+        "Local verification: 1006 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1024 total), zero failures/skips. All remaining verify components pass, including 340 security assertions, continuity/site/repository/content/economy/whitepaper checks; npm audit reports zero vulnerabilities. Source HTML inspection confirms three labelled channel links, safe new-tab rel values and home/About Organization sameAs parity. No new test files added for this link-only change."
+      ]
+    },
+    {
+      "id": "UX-037",
+      "priority": "P1",
+      "status": "done",
+      "title": "Repair HQ analytics coverage and offer direct homepage game paths",
+      "owner": "Maintainer implements and verifies the authorized fix; physical-device acceptance unassigned",
+      "nextAction": "Keep the 49-route coverage regression green; compare future page/choice/quiz activity over matching intervals. Physical-phone acceptance and traffic growth remain separate.",
+      "acceptance": [
+        "Every opted-in public route both loads analytics and passes its explicit route allowlist; sign-in, operations, support forms and unlisted routes remain excluded.",
+        "Homepage offers visible Chess, Memory Grid and All games shortcuts alongside the quiz and lesson.",
+        "Only fixed homepage choices and server-confirmed quiz start/save categories are sent; queries, fragments, identities, answers and scores are removed, browser privacy preferences honored.",
+        "Failed or resumed runs do not count as new starts; repeat saves are suppressed within the page; provider failures cannot affect gameplay.",
+        "Record hosted and production evidence separately from source checks; earlier missing page traffic is not treated as abandonment or backfilled."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/HQ-ANALYTICS-GAME-PATHS.md",
+        "public/assets/analytics.js",
+        "tests/analytics.test.js",
+        "tests/ranked-client.test.js",
+        "tests/home-onboarding.test.js"
+      ],
+      "validationEvidence": [
+        "PR #328 merged 712697fea21dfc6f358541c726f5fbc2b71e29a0 after Security verification 46164705706 and both Vercel builds passed. Local 1011 application + 18 signer checks pass, zero failures/skips; all supporting checks and three zero-vulnerability audits pass.",
+        "Production dpl_N2os6g9e6WUgDVV6ZUJLQdZPSt6J READY with both canonical domains. All 49 opted-in page bodies, analytics client, home CSS, Play client and privacy page match exact source; provider SDK HTTP 200. Preview Chess opened a playable board. Live browser verified homepage shortcuts and the Chess route.",
+        "Vercel aggregate_events returned one Home path selected event from the release check. This confirms ingestion of the test interaction, not organic growth, unique-player conversion or completed quiz reporting."
+      ],
+      "completionEvidence": [
+        "PR #328, merge 712697fea21dfc6f358541c726f5fbc2b71e29a0; exact-head hosted CI and production/page/event checks in docs/HQ-ANALYTICS-GAME-PATHS.md."
+      ],
+      "completedAt": "2026-11-28"
+    },
+    {
+      "id": "UX-038",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Replace the homepage constellation with the official Geek Protocol logo",
+      "owner": "Maintainer implements the authorized visual correction; founder confirms actual-phone appearance",
+      "nextAction": "Retain the existing official GIGA logo and homepage shortcuts. Exact hosted/release evidence is recorded in the associated PR; physical-phone appearance remains separate.",
+      "acceptance": [
+        "Homepage no longer references the constellation artwork the founder identified as resembling a pentagram.",
+        "Use the existing official logo with a crisp image and restrained cyan edge against the starry background.",
+        "Preserve primary learning/game links, responsive layout and decorative accessibility semantics.",
+        "Pass home behavior, site, continuity and whitespace checks; record preview and live release results in the PR."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "public/index.html",
+        "public/assets/home.css",
+        "docs/HOME-BRAND-LOGO.md"
+      ],
+      "validationEvidence": [
+        "Source implementation uses the unchanged official geek-protocol-logo-v2.png; no image generation or file conversion. Hosted/browser/release evidence follows in the PR."
+      ]
+    },
+    {
+      "id": "UX-039",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Use the founder-selected GIGA map and Kaspa emblem on the homepage",
+      "owner": "Maintainer implements the authorized artwork placement; founder confirms physical-device appearance",
+      "nextAction": "Preserve the new GIGA/map artwork and earlier learning/game paths. Exact source, hosted checks and final deployment evidence are recorded in the associated PR; physical-device appearance remains separate.",
+      "acceptance": [
+        "Hero uses a transparent derivative of the founder-supplied GIGA holding the map with the Kaspa emblem, without promotional lettering or side constellations.",
+        "Preserve the supplied character design, map and Kaspa emblem; distinguish edited derivative from the original poster.",
+        "Remove the previous circular black backing and show compact artwork below the primary links on narrow screens.",
+        "Keep original shared logos, navigation, gameplay and analytics behavior; verify asset alpha, page links and continuity, plus hosted preview/release."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/HOME-GIGA-MAP.md",
+        "public/assets/giga-kaspa-map-hero-v1.webp",
+        "public/index.html",
+        "public/assets/home.css"
+      ]
+    },
+    {
+      "id": "UX-040",
+      "priority": "P1",
+      "status": "needs-evidence",
+      "title": "Polish phone entry and connect replay, next-game and safe sharing paths",
+      "owner": "Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned",
+      "nextAction": "Inspect the exact-head hosted checks and Preview before release. Record deployment in the associated PR. Confirm appearance on a real phone separately; compare later analytics under the corrected coverage.",
+      "acceptance": [
+        "GIGA is a named keyboard-accessible link to Geek Games with a visible caption, focus indicator and the existing fixed games-choice analytics category.",
+        "At phone widths the hero uses compact spacing, flexible game buttons and at least 44px account/help links while keeping quiz and learning choices first.",
+        "A finished Daily offers Speed setup for another quiz without automatically creating a run or replaying the daily allowance.",
+        "Quiz results and Memory Grid expose another-game navigation; Memory completion can explicitly shuffle a new board. Existing board-game replay and review behavior remains.",
+        "Share buttons send only fixed public game URLs after a user click; native cancellation never copies, repeated pending clicks are suppressed, and unsupported/failed sharing provides a manual public link.",
+        "Phone finish dialogs can scroll to every action. Hosted behavior/security/site/continuity checks must pass; source, rendered Preview, deployment and physical-phone acceptance are recorded separately."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/MOBILE-GAME-JOURNEY.md",
+        "public/index.html",
+        "public/assets/home.css",
+        "public/assets/share-game.js",
+        "tests/share-game-client.test.js",
+        "tests/home-onboarding.test.js",
+        "tests/ranked-client.test.js"
+      ]
+    },
+    {
+      "id": "AUTH-008",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Preserve unused wallet proofs when request-origin validation fails",
+      "owner": "Maintainer implements and verifies; founder reviews release; independent reviewer unassigned",
+      "nextAction": "Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.",
+      "dependsOn": [
+        "SEC-004"
+      ],
+      "acceptance": [
+        "Invalid-origin wallet challenge requests cannot consume a fresh passkey grant or store a challenge.",
+        "Invalid-origin wallet verification requests cannot consume an issued wallet challenge. A subsequent valid request succeeds once.",
+        "Existing allowed-origin mismatch, invalid-signature, wrong-session, expiry, replay and deletion refusals remain enforced.",
+        "Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance."
+      ],
+      "evidence": [
+        "docs/WALLET-PROOF-ORIGIN-ORDER.md",
+        "server/identity.js",
+        "tests/passkeys.test.js",
+        "tests/exact-origins.test.js"
+      ],
+      "validationEvidence": [
+        "Two regressions fail on unchanged main 4a8a016 because the unused grant/challenge becomes null, then pass after early request-origin validation. Focused passkey, exact-origin, deletion-guard, account-deletion and wallet suites pass 81/81 with isolated Redis 7.2.5.",
+        "Full local verification passes: 1032 application tests with required isolated Redis 7.2.5/concurrency two, plus nine Testnet and nine Mainnet offline signer tests (1050 total), zero failures/skips. All remaining verify components and directory checks pass, including 341 security assertions. Initial security-check failure was a stale source-string assertion after moving origin validation; it now checks early validation and exact origin comparison. Hosted exact-head, independent review and physical-device acceptance remain separate."
+      ]
+    },
+    {
       "id": "SEC-001",
       "priority": "P0",
       "status": "in-progress",
       "title": "Triage the 22-item security review and harden privileged access",
       "owner": "Maintainer; founder reviews release; independent reviewer unassigned",
-      "nextAction": "Review dedicated owner/MFA enforcement and provisioning requirements; verify exact-head CI before merge. Then address origin and upstream-resource gaps and complete separate adversarial reviews of races, answer leakage and recovery. No settlement activation.",
+      "nextAction": "Inspect refreshed #306 exact-head CI and obtain independent review. Before merge, privately provision distinct Production and Preview owner/MFA credentials, verify recovery and confirm external role-header callers are migrated.",
       "acceptance": [
         "Each of the 22 findings has source evidence, disposition and required acceptance without promoting unverified claims.",
         "Owner fallback removed, production owner credentials separated from role keys, and missing MFA cannot restore legacy privileged access.",
@@ -2500,7 +2817,8 @@
         "Four new regression tests fail against b7521c6 and pass with the source candidate. Full npm run verify passes: 969 application tests plus 9 testnet and 6 mainnet signer checks (984 total), zero failures/skips, real isolated Redis; 325 security assertions and all generated/content checks pass.",
         "Public GitHub API confirms active main ruleset 26214524, required PR/checks and non-fast-forward/deletion blocks; required approval count is zero, bypass actors not exposed. No settings changed.",
         "npm audit signatures succeeds for both isolated worker graphs (11 registry signatures and one attestation each). Root graph verification exits EMISSINGSIGNATUREKEY for @peculiar/x509@2.2.0: missing corresponding public key(s) for attestations; root provenance verification remains unresolved, not passed.",
-        "November 17 Claude follow-up: 13 MFA regressions pass, including signed-in owner 429/backoff without session revocation and Preview with NODE_ENV=production requiring MFA. Full verify passes 986 checks (971 application, nine testnet and six mainnet signer), zero failures/skips, real Redis; 325 security assertions. Production provisioning, external callers and global rate-counter atomicity remain open."
+        "November 17 Claude follow-up: 13 MFA regressions pass, including signed-in owner 429/backoff without session revocation and Preview with NODE_ENV=production requiring MFA. Full verify passes 986 checks (971 application, nine testnet and six mainnet signer), zero failures/skips, real Redis; 325 security assertions. Production provisioning, external callers and global rate-counter atomicity remain open.",
+        "November 30 integration on main 8012b86 preserves all later features and the atomic shared limiter. Owner-enforcement runtime files match prior #306 bdb91e2. Full local verification: 1099 application tests with required isolated Redis 7.2.5/concurrency two plus 18 offline signer checks (1117 total), zero failures/skips; 341 security assertions and all supporting verify/directory checks pass. Focused suite 82/82 after worker installation completed; an initial install-time module-resolution failure is retained in the report. No credential provisioning or deployment acceptance."
       ]
     }
   ]

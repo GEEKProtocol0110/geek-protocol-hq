@@ -8,7 +8,7 @@ self.addEventListener('push',event=>{
   let current=false;
   try{
    const response=await fetch(`/api/lobbies?service=classic&code=${encodeURIComponent(code)}`,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(6000)});
-   if(response.status===401||response.status===403)return;
+   if(response.status===401||response.status===403||response.status===410)return;
    if(response.ok){const result=await response.json(),game=result.myGames?.find(g=>g.code===code);if(!game||!game.yourTurn||game.turnToken!==data.ply)return;current=true;}
   }catch{ /* Offline fallback contains no opponent, board or account information. */ }
   await self.registration.showNotification(current?'Geek · Your turn':'Geek · Saved games',{body:current?'A Geek game is waiting for your next move.':'Open Geek to check your saved games.',icon:'/assets/app/geek-logo-192.png',tag:code,renotify:false,data:{code:current?code:null}});

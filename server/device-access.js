@@ -6,6 +6,7 @@ import { passkeyAccountKey, consumePasskeyGrant } from './passkey-grants.js';
 import { identityPlayerKey } from './identity-keys.js';
 import { decodeIdentityRecord, decodeSessionRecord } from './identity-records.js';
 import { cleanName, createSessionId, sessionTtl, setSessionCookie } from './http.js';
+import { assertPlayersNotDeleted, deletedPlayerKey, tombstoneGuardLua } from './deletion-guard.js';
 
 const pid = s => s.playerId || s.id;
 const hex = (x, n) => typeof x === 'string' && new RegExp(`^[a-f0-9]{${n}}$`).test(x);
@@ -80,6 +81,8 @@ redis.call('ZADD', KEYS[#KEYS], ARGV[#ARGV], ARGV[#ARGV-2])`;
 
 export const deviceAccessAction = async (res, session, body, origin) => {
   const action = body.action;
+  // Device sign-in paths refuse a deleted requester before reading any request.
+  if (['device-start', 'device-approve', 'device-status', 'device-finish'].includes(action)) await assertPlayersNotDeleted(pid(session));
   if (action === 'device-start') {
     if (session.passkeyEpoch || session.identityVersion || pid(session) !== session.id || body.acknowledge !== true) fail('DEVICE_GUEST_REQUIRED');
     const previous = await snapshot(session), code = randomBytes(12).toString('hex'), key = requestKey(code), now = Date.now();
@@ -117,10 +120,11 @@ redis.call('DEL',KEYS[1],KEYS[2]); return 1`,2,key,slotKey(session),raw);
     await consumePasskeyGrant(session,body.token,p.walletVersion);
     const next = { ...record,state:'approved',playerId:pid(session),sourceId:session.id,approvalId:createSessionId(),accountRaw:p.accountRaw,walletRaw:p.walletRaw };
     const saved = await redis('EVAL', `-- geek-device-approve-v1
+${tombstoneGuardLua([6], 'CHANGED')}
 if redis.call('GET',KEYS[1]) ~= ARGV[1] or redis.call('GET',KEYS[2]) ~= KEYS[1]
  or redis.call('GET',KEYS[3]) ~= ARGV[2] or redis.call('GET',KEYS[4]) ~= ARGV[3]
  or (redis.call('GET',KEYS[5]) or '') ~= ARGV[4] then return 'CHANGED' end
-redis.call('SET',KEYS[1],ARGV[5],'KEEPTTL'); return 'OK'`,5,key,`geek:device:pending:v1:${record.targetId}`,sessionKey(session),passkeyAccountKey(pid(session)),identityPlayerKey(pid(session)),
+redis.call('SET',KEYS[1],ARGV[5],'KEEPTTL'); return 'OK'`,6,key,`geek:device:pending:v1:${record.targetId}`,sessionKey(session),passkeyAccountKey(pid(session)),identityPlayerKey(pid(session)),deletedPlayerKey(pid(session)),
       raw,sourceRaw,p.accountRaw,p.walletRaw||'',JSON.stringify(next));
     if (saved !== 'OK') fail();
     return { approved:true };
@@ -128,6 +132,7 @@ redis.call('SET',KEYS[1],ARGV[5],'KEEPTTL'); return 'OK'`,5,key,`geek:device:pen
   if (action === 'device-status' || action === 'device-finish') {
     const { key,raw,record:r } = await readRequest(session,body,origin,true);
     if (r.state !== 'approved') return { approved:false };
+    await assertPlayersNotDeleted(r.playerId);
     const account = decodePasskeyAccount(r.accountRaw,r.playerId);
     const wallet = decodeIdentityRecord(r.walletRaw,r.playerId);
     if (!account?.credentials.length || account.walletVersion !== (wallet?.sessionVersion||0)) fail();
@@ -142,18 +147,19 @@ redis.call('SET',KEYS[1],ARGV[5],'KEEPTTL'); return 'OK'`,5,key,`geek:device:pen
     const device = { id:createSessionId(),sessionId:id,label:r.label,createdAt:Date.now() };
     const event = await audit({...fresh},'linked');
     const saved = await redis('EVAL', `-- geek-device-finish-v1
+${tombstoneGuardLua([9, 10], 'CHANGED')}
 if redis.call('GET',KEYS[1]) ~= ARGV[1] or redis.call('GET',KEYS[2]) ~= KEYS[1]
  or redis.call('GET',KEYS[3]) ~= ARGV[2] or redis.call('GET',KEYS[4]) ~= ARGV[3]
  or (redis.call('GET',KEYS[5]) or '') ~= ARGV[4]
  or (redis.call('GET',KEYS[6]) or '') ~= ARGV[5]
  or redis.call('EXISTS',KEYS[7]) == 1 or redis.call('EXISTS',KEYS[8]) == 0
- or redis.call('EXISTS',KEYS[9]) == 1 then return 'CHANGED' end
+ or redis.call('EXISTS',KEYS[11]) == 1 then return 'CHANGED' end
 ${checkAudit}
 redis.call('SET',KEYS[7],ARGV[6],'EX',ARGV[7])
 redis.call('SET',KEYS[6],ARGV[8])
 redis.call('DEL',KEYS[1],KEYS[2],KEYS[3])
 ${writeAudit}
-return 'OK'`,10,key,slotKey(session),sessionKey(session),passkeyAccountKey(r.playerId),identityPlayerKey(r.playerId),devicesKey(r.playerId),sessionKey(fresh),`geek:session:${r.sourceId}`,event[0][1],event[1][1],
+return 'OK'`,12,key,slotKey(session),sessionKey(session),passkeyAccountKey(r.playerId),identityPlayerKey(r.playerId),devicesKey(r.playerId),sessionKey(fresh),`geek:session:${r.sourceId}`,deletedPlayerKey(r.playerId),deletedPlayerKey(pid(session)),event[0][1],event[1][1],
       raw,previous,r.accountRaw,r.walletRaw||'',listRaw||'',JSON.stringify(fresh),sessionTtl,JSON.stringify([...devices,device]),event[0][1].split(':').at(-1),event[0][2],event[1][2]);
     if (saved !== 'OK') fail();
     setSessionCookie(res,id);

@@ -5,15 +5,16 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../public/assets/analytics.js', import.meta.url), 'utf8');
 const boot = (url = 'https://www.geekprotocol.xyz/study/?wallet=private#answer', privacy = {}, existing = false) => {
-  const scripts = [], location = new URL(url), navigator = { ...privacy }, window = {};
+  const scripts = [], listeners = new Map(), location = new URL(url), navigator = { ...privacy }, window = {};
   const context = vm.createContext({ URL, location, navigator, window, document: {
+    addEventListener: (name, handler) => listeners.set(name, handler),
     getElementById: () => existing,
     createElement: () => ({}),
     head: { append: script => scripts.push(script) }
   } });
   vm.runInContext(source, context);
   const filter = window.vaq?.find(args => args[0] === 'beforeSend')?.[1];
-  return { window, navigator, scripts, filter, repeat: () => vm.runInContext(source, context) };
+  return { window, navigator, scripts, filter, listeners, repeat: () => vm.runInContext(source, context) };
 };
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -85,4 +86,36 @@ test('invalid calls and a failing provider cannot interrupt learning', () => {
   app.navigator.doNotTrack = '1';
   app.window.va = () => assert.fail('Privacy preference must suppress events');
   assert.doesNotThrow(() => app.window.GeekAnalytics.track('Lesson walkthrough completed', { topic: 'origins' }));
+});
+
+test('every opted-in public page loads analytics and passes the production route boundary', () => {
+  const config = JSON.parse(readFileSync(new URL('../docs/site-pages.json', import.meta.url), 'utf8'));
+  const excluded = new Set(['/sign-in/', '/support/', '/top-wallets/', '/privacy/', '/terms/', '/tools/kaspa-widget/privacy/']);
+  for (const page of config.pages) {
+    const app = boot('https://www.geekprotocol.xyz' + page.path + '?invite=private#private');
+    if (page.private || excluded.has(page.path)) {
+      assert.equal(app.scripts.length, 0, page.path);
+      continue;
+    }
+    const html = readFileSync(new URL('../' + page.file, import.meta.url), 'utf8');
+    assert.match(html, /<script\b[^>]*\bdefer\b[^>]*src="(?:\.\.\/|\/)assets\/analytics\.js"/, page.path);
+    assert.equal(app.scripts.length, 1, page.path);
+    assert.deepEqual(plain(app.filter({ type: 'pageview', url: 'https://www.geekprotocol.xyz' + page.path + '?invite=private#private', playerId: 'private' })), { type: 'pageview', url: 'https://www.geekprotocol.xyz' + page.path });
+  }
+});
+
+test('home clicks and quiz events accept only fixed categories with no private metadata', () => {
+  const app = boot('https://www.geekprotocol.xyz/');
+  const click = (choice, changes = {}) => app.listeners.get('click')({ button: 0, target: { closest: () => ({ dataset: { homePath: choice } }) }, ...changes });
+  click('chess'); click('private'); click('quiz', { ctrlKey: true }); click('games', { defaultPrevented: true });
+  assert.deepEqual(plain([...app.window.vaq[1]]), ['event', { name: 'Home path selected', data: { choice: 'chess' } }]);
+  assert.equal(app.window.vaq.length, 2);
+  app.navigator.globalPrivacyControl = true; click('memory'); assert.equal(app.window.vaq.length, 2);
+  for (const name of ['Quiz started', 'Quiz saved']) {
+    const quiz = boot('https://www.geekprotocol.xyz/play/');
+    const url = 'https://www.geekprotocol.xyz/play/?run=private#secret';
+    assert.deepEqual(plain(quiz.filter({ type: 'event', url, payload: { name, data: { mode: 'daily', category: 'kaspa', runId: 'private', score: 100, answers: ['private'] } } })), { type: 'event', url: 'https://www.geekprotocol.xyz/play/', payload: { name, data: { mode: 'daily', category: 'kaspa' } } });
+    for (const data of [{ mode: 'daily', category: 'private' }, { mode: 'private', category: 'kaspa' }]) assert.equal(quiz.filter({ type: 'event', url, payload: { name, data } }), null);
+    assert.equal(app.filter({ type: 'event', url: 'https://www.geekprotocol.xyz/', payload: { name, data: { mode: 'daily', category: 'kaspa' } } }), null);
+  }
 });

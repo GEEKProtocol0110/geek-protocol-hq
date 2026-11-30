@@ -44,6 +44,15 @@
   let communityReady = false;
   let profile = { balance: 0, xp: 0, bestRound: 0, bestScore: 0, totalRuns: 0, totalCorrect: 0, progression: { level: 1, prestige: 0 } };
   let run = null;
+  const reportedQuizEvents = new Set();
+  const reportQuiz = name => {
+    if (!run?.id) return;
+    const key = `${name}:${run.id}`;
+    if (reportedQuizEvents.has(key)) return;
+    reportedQuizEvents.add(key);
+    try { window.GeekAnalytics?.track(name, { mode: run.mode, category: run.category }); }
+    catch { /* Optional analytics must never change game or recovery behavior. */ }
+  };
   let currentQuestion = null;
   let timerId = null, transitionTimer = null;
   let deadline = 0;
@@ -122,9 +131,11 @@
     if (name === 'complete') elements.completeTitle.focus({ preventScroll: true });
   };
 
+  // Display only: a stored player name such as "You" reads as the viewer's own row, so it is shown in quotes. Stored data is unchanged.
+  const isConfusingBoardName = (name) => /^(you|me|myself|yourself)$/i.test(String(name ?? '').trim());
   const renderLeaderboard = (entries = []) => {
     elements.leaderboard.innerHTML = entries.length
-      ? entries.map((entry) => `<li><b>${pad(entry.rank)}</b><span>${escapeHtml(entry.name)}</span><small>${activeMode === 'gauntlet' ? `R${pad(entry.round)}` : activeMode === 'daily' ? 'DAILY' : 'SPEED'}</small><strong>${format.format(entry.score)}</strong></li>`).join('')
+      ? entries.map((entry) => `<li><b>${pad(entry.rank)}</b>${isConfusingBoardName(entry.name) ? `<span class="board-name-quoted" title="A player chose this display name">“${escapeHtml(String(entry.name).trim())}”</span>` : `<span>${escapeHtml(entry.name)}</span>`}<small>${activeMode === 'gauntlet' ? `R${pad(entry.round)}` : activeMode === 'daily' ? 'DAILY' : 'SPEED'}</small><strong>${format.format(entry.score)}</strong></li>`).join('')
       : '<li class="board-empty">No verified scores yet. Set the first signal.</li>';
   };
 
@@ -198,6 +209,7 @@
       applyServerState(payload, true);
       showScreen('quiz');
       showQuestion(payload.question);
+      reportQuiz('Quiz started');
     } catch (error) {
       elements.localNote.innerHTML = `<b>Could not start:</b> ${escapeHtml(error.message)}`;
       showRecovery(`${error.message} Reconnect to check whether your run started before trying again.`);
@@ -382,6 +394,7 @@
       const payload = await postRanked('finish', { runId: run.id });
       applyServerState(payload);
       window.dispatchEvent(new Event('geek:run-saved'));
+      if (run.completedRound > 0) reportQuiz('Quiz saved');
       elements.boardState.textContent = payload.leaderboard?.improved ? 'NEW VERIFIED BEST' : 'SERVER VERIFIED';
       if (payload.leaderboard) renderLeaderboard(payload.leaderboard.entries);
       rememberRun(null); $('[data-ranked-recovery]').hidden = true;
@@ -492,9 +505,15 @@
   elements.categoryButtons.forEach((button) => button.addEventListener('click', () => selectCategory(button.dataset.categoryKey)));
   $('[data-new-run]').addEventListener('click', () => {
     if (requestBusy) return;
+    const nextMode = run?.mode === 'daily' ? 'speed' : activeMode;
     run = null; recoveryNeeded = false; rememberRun(null); $('[data-ranked-recovery]').hidden = true;
+    selectMode(nextMode);
     selectCategory(activeCategory);
     showScreen('start');
+    const setup = $('#timed-games');
+    setup.open = true;
+    setup.querySelector('summary')?.focus({ preventScroll: true });
+    setup.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   $('[data-continue]').addEventListener('click', continueRun);
   $('[data-cashout]').addEventListener('click', () => finishRun(false));

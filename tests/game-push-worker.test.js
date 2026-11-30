@@ -6,6 +6,6 @@ test('push worker shows a generic your-turn alert only for the current authentic
  let p;f.events.notificationclick({notification:{close(){},data:{code}},waitUntil(v){p=v;}});await p;assert.deepEqual(f.opened,[`https://www.geekprotocol.xyz/games/online/?room=${code}`]);
 });
 test('account switching, stale turns and invalid push payloads cannot reveal a game alert',async()=>{
- for(const response of [new Response('',{status:401}),Response.json({myGames:[]}),Response.json({myGames:[{code:'PLAY-0123456789AB',yourTurn:false,turnToken:2}]})]){const f=worker(response);await f.push({code:'PLAY-0123456789AB',ply:1});assert.equal(f.notices.length,0);}
+ for(const response of [new Response('',{status:401}),Response.json({ok:false,code:'ACCOUNT_DELETED'},{status:410}),Response.json({myGames:[]}),Response.json({myGames:[{code:'PLAY-0123456789AB',yourTurn:false,turnToken:2}]})]){const f=worker(response);await f.push({code:'PLAY-0123456789AB',ply:1});assert.equal(f.notices.length,0);}
  const f=worker(Response.json({}));await f.push({code:'https://evil.invalid',ply:1});assert.equal(f.notices.length,0);
 });

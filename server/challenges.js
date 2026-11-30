@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { clientFingerprint, cleanName, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
 import { redis, pipeline } from './redis.js';
@@ -95,7 +96,7 @@ const setQuestionDisplay = (run, pack) => { run.prompt = pack.questions[run.inde
 const saveTransition = async (period, session, raw, run) => {
   const k = keys(period, playerIdFor(session));
   const meta = { name: run.playerName, correct: run.correct, answered: run.answers.length, submittedAt: run.submittedAt || 0 };
-  const result = Number(await redis('EVAL', transitionScript, 3, k.attempt, k.board, k.meta, raw, JSON.stringify(run), challengeTtl(period), Date.now(), period.closesAt, run.status === 'complete' ? '1' : '0', run.score, playerIdFor(session), JSON.stringify(meta)));
+  const result = Number(await guardedEval(transitionScript, [k.attempt, k.board, k.meta], [raw, JSON.stringify(run), challengeTtl(period), Date.now(), period.closesAt, run.status === 'complete' ? '1' : '0', run.score, playerIdFor(session), JSON.stringify(meta)], playerIdFor(session)));
   if (result === -1) throw new Error('CHALLENGE_CLOSED');
   return result === 1;
 };
@@ -133,7 +134,7 @@ export default async function challengesHandler(req, res) {
       const run = { id: randomBytes(20).toString('hex'), period, packHash: packHash(pack), playerName: cleanName(session.name), startedAt: Date.now(), overallDeadline: Math.min(Date.now() + period.budgetMs, period.closesAt), index: 0, answers: [], correct: 0, score: 0, result: null, nextFromToken: null };
       issue(run, pack); setQuestionDisplay(run, pack);
       const k = keys(period, playerIdFor(session));
-      const started = Number(await redis('EVAL', startScript, 2, k.attempt, k.starts, JSON.stringify(run), challengeTtl(period), CHALLENGE_CAP, Date.now(), period.closesAt));
+      const started = Number(await guardedEval(startScript, [k.attempt, k.starts], [JSON.stringify(run), challengeTtl(period), CHALLENGE_CAP, Date.now(), period.closesAt], playerIdFor(session)));
       if (started === -2) throw new Error('CHALLENGE_PERIOD_CHANGED');
       if (started === -1) throw new Error('CHALLENGE_FULL');
       const state = await publicState(started ? run : (await loadAttempt(period, session)).run);

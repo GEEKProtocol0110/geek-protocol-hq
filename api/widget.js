@@ -1,10 +1,18 @@
 import { createCryptoMarkets, marketHandler } from '../server/crypto-markets.js';
 import { createWidgetDownloads, releasesUrl } from '../server/widget-download.js';
+import { createTopWallets, topWalletsHandler, widgetServiceRoute } from '../server/top-wallets.js';
 
 const downloads = createWidgetDownloads();
 const cryptoMarkets = marketHandler(createCryptoMarkets());
+const topWallets = topWalletsHandler(createTopWallets());
 export default async function handler(req, res) {
-  if (req.query?.service === 'markets') return cryptoMarkets(req, res);
+  const route = widgetServiceRoute(req);
+  if (route === 'duplicate') {
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(400).json({ ok: false, error: 'Use a single service parameter.' });
+  }
+  if (route === 'markets') return cryptoMarkets(req, res);
+  if (route === 'top-wallets') return topWallets(req, res);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET'); return res.status(405).end();

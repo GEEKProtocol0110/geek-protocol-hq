@@ -1,3 +1,4 @@
+import { guardedCommand, guardedEval } from '../server/deletion-guard.js';
 import classicOnlineHandler from '../server/classic-online-api.js';
 import duelHandler from '../server/duel-api.js';
 import royaleHandler from '../server/royale-api.js';
@@ -5,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { categories, clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
 import { createMatch, loadMatch, matchView, submitMatchAnswer } from '../server/lobby-game.js';
 import { parseStoredJson, pipeline, rateLimit, redis } from '../server/redis.js';
-import { requireSession } from '../server/session.js';
+import { playerIdFor, requireSession } from '../server/session.js';
 
 const LOBBY_TTL = 60 * 60 * 24;
 const PRESENCE_WINDOW = 45_000;
@@ -88,8 +89,7 @@ const getRoom = async (code) => {
 
 const touchMember = async (code, room, session, host = false) => {
   const now = Date.now();
-  const result = await redis('EVAL', JOIN_ROOM_LUA, 4, roomKey(code), presenceKey(code), membersKey(code), INDEX_KEY,
-    session.id, now, session.name, now - PRESENCE_WINDOW, LOBBY_TTL, code, room.seats, host ? '1' : '0');
+  const result = await guardedEval(JOIN_ROOM_LUA, [roomKey(code), presenceKey(code), membersKey(code), INDEX_KEY], [session.id, now, session.name, now - PRESENCE_WINDOW, LOBBY_TTL, code, room.seats, host ? '1' : '0'], playerIdFor(session));
   if (result !== 'OK') throw new Error(result || 'ROOM_NOT_FOUND');
   return { ...(await getRoom(code)), isHost: room.hostId === session.id };
 };
@@ -109,7 +109,7 @@ const createRoom = async (session, body) => {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const code = generateCode();
     const room = { ...input, code, hostName: session.name, hostId: session.id, createdAt: now };
-    const stored = await redis('SET', roomKey(code), JSON.stringify(room), 'EX', LOBBY_TTL, 'NX');
+    const stored = await guardedCommand(['SET', roomKey(code), JSON.stringify(room), 'EX', LOBBY_TTL, 'NX'], playerIdFor(session));
     if (stored === 'OK') return touchMember(code, room, session, true);
   }
   throw new Error('ROOM_CODE_UNAVAILABLE');
@@ -153,12 +153,12 @@ export default async function handler(req, res) {
         if (!Array.isArray(ids) || ids.length < 2 || !ids.includes(session.id)) throw new Error('MATCH_PLAYERS_REQUIRED');
         const names = await pipeline(ids.slice(0, room.seats).map((id) => ['HGET', membersKey(code), id]));
         const roster = ids.slice(0, room.seats).map((id, index) => ({ id, name: parseStoredJson(names[index])?.name || 'Guest Geek' }));
-        const match = await createMatch({ code, category: room.category, focus: room.focus, roster });
+        const match = await createMatch({ code, category: room.category, focus: room.focus, roster, playerId: playerIdFor(session) });
         return sendJson(res, 201, { ok: true, match: matchView(match, session.id) });
       }
       const match = await loadMatch(code);
       if (!match) throw new Error('MATCH_NOT_FOUND');
-      const result = await submitMatchAnswer({ code, match, sessionId: session.id, questionNumber: Number(body.questionNumber), selectedIndex: Number(body.selectedIndex) });
+      const result = await submitMatchAnswer({ code, match, sessionId: session.id, playerId: playerIdFor(session), questionNumber: Number(body.questionNumber), selectedIndex: Number(body.selectedIndex) });
       return sendJson(res, 200, { ok: true, result, match: matchView(await loadMatch(code), session.id) });
     }
     if (action === 'join') {
@@ -170,7 +170,7 @@ export default async function handler(req, res) {
       const room = parseStoredJson(await redis('GET', roomKey(code)));
       if (!room) throw new Error('ROOM_NOT_FOUND');
       const now = Date.now();
-      const result = await redis('EVAL', HEARTBEAT_ROOM_LUA, 3, roomKey(code), presenceKey(code), membersKey(code), session.id, now, LOBBY_TTL, now - PRESENCE_WINDOW);
+      const result = await guardedEval(HEARTBEAT_ROOM_LUA, [roomKey(code), presenceKey(code), membersKey(code)], [session.id, now, LOBBY_TTL, now - PRESENCE_WINDOW], playerIdFor(session));
       if (result !== 'OK') throw new Error(result || 'ROOM_NOT_FOUND');
       return sendJson(res, 200, { ok: true, room: { ...(await getRoom(code)), isHost: room.hostId === session.id } });
     }

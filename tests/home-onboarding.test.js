@@ -31,6 +31,15 @@ test('extra games and ecosystem links remain reachable inside closed native deta
  for(const href of ['/tools/kaspa-widget/','https://geek-mini.vercel.app/','https://geekjr.xyz/','/thanks/','/study/?topic=wallets&amp;level=foundations','https://wallet.geekprotocol.xyz/'])assert.ok(home.includes(`href="${href}"`),href);
  assert.ok(home.indexOf('class="hero-actions"')<home.indexOf('id="community-and-tools"'));
 });
+test('visible quick-game shortcuts offer immediate alternatives to the daily quiz',()=>{
+ const nav=hero.match(/<nav class="home-quick-play"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(nav);assert.match(nav,/aria-label="Jump into a game"/);
+ for(const [path,choice] of [['/games/chess/','chess'],['/memory/','memory'],['/games/','games']]){
+  assert.ok(nav.includes(`href="${path}" data-home-path="${choice}"`));
+  assert.ok(existsSync(new URL(`../public${path}index.html`,import.meta.url)));
+ }
+ assert.ok(hero.indexOf('home-quick-play')<hero.indexOf('hero-return'));
+});
 
 function deepLink(id,search=''){
  const ui=clientFixture(()=>{throw new Error('Navigation must not start a game or send requests');},{location:{origin:'https://www.geekprotocol.xyz',pathname:'/play/',search,hash:`#${id}`},requestAnimationFrame:fn=>fn()});
@@ -47,4 +56,11 @@ test('the shipped deep-link handler opens nested content and focuses the target 
 test('the quiz link opens and focuses its existing timed setup while preserving explicit game start',()=>{
  const play=new URL(decode(actions[0][2]),'https://www.geekprotocol.xyz');
  const ui=deepLink('timed-games',play.search);assert.equal(ui.parent.open,true);assert.equal(ui.target.scrolled.block,'start');assert.equal(ui.document.activeElement,ui.target);
+});
+
+test('GIGA is a named keyboard-accessible link to the game hub',()=>{
+ const link=hero.match(/<a class="hero-visual home-giga-link"[^>]*>[\s\S]*?<\/a>/)?.[0];
+ assert.ok(link);assert.match(link,/href="\/games\/"/);assert.match(link,/aria-label="Explore Geek Games with GIGA"/);
+ assert.ok(!link.includes('aria-hidden="true"><img'),'Interactive artwork must remain accessible');
+ assert.match(link,/giga-kaspa-map-hero-v1\.webp/);assert.match(link,/Explore Geek Games/);
 });

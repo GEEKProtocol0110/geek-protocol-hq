@@ -2,13 +2,18 @@
   'use strict';
   // Vercel's HTML integration: production pages and a small learning-event allowlist.
   const hosts = new Set(['www.geekprotocol.xyz', 'geekprotocol.xyz']);
-  const pages = new Set(['/', '/kaspa/', '/study/', '/profile/', '/practice/', '/play/', '/memory/', '/lobby/', '/challenges/', '/vault/', '/collection/', '/contribute/', '/economy/', '/litepaper/', '/security/', '/mint/', '/rewards/']);
+  const pages = new Set(["/challenges/", "/collection/", "/contribute/", "/duel/", "/economy/", "/", "/kaspa/", "/litepaper/", "/lobby/", "/memory/", "/mint/", "/play/", "/play/sources/", "/practice/", "/profile/", "/quest/", "/rewards/", "/royale/", "/security/", "/start/", "/store/", "/study/", "/thanks/", "/tools/", "/tools/kaspa-widget/", "/trade/", "/vault/", "/whitepaper/", "/about/", "/kaspa/directory/", "/leaderboard/", "/media/", "/news/", "/games/", "/games/brain/", "/games/checkers/", "/games/solitaire/", "/games/chess/", "/games/online/", "/games/tic-tac-toe/", "/games/dots/", "/games/battle-geek/", "/games/connect-four/", "/games/reversi/", "/games/codebreaker/", "/games/hanoi/", "/games/sudoku/", "/games/peg-quest/", "/games/ace/"]);
   const canonicalPath = pathname => pathname === '/' ? '/' : pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '') + '/';
   const topics = new Set(['origins', 'blockdag', 'mining', 'emission', 'wallets', 'tokens', 'ecosystem', 'fundamentals', 'web-status', 'browser-privacy', 'exact-values']);
   const levels = new Set(['foundations', 'connections', 'mixed']);
+  const homeChoices = new Set(['quiz', 'learn', 'games', 'chess', 'memory']);
+  const quizModes = new Set(['daily', 'speed', 'gauntlet']);
+  const quizCategories = new Set(['kaspa', 'video-games', 'science-fiction', 'technology', 'movies', 'history', 'comics', 'pop-culture']);
   // Rebuild each payload from fixed categories. Never forward arbitrary properties.
   const learningData = (name, data, path) => {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    if (name === 'Home path selected' && path === '/' && homeChoices.has(data.choice)) return { choice: data.choice };
+    if ((name === 'Quiz started' || name === 'Quiz saved') && path === '/play/' && quizModes.has(data.mode) && quizCategories.has(data.category)) return { mode: data.mode, category: data.category };
     if (name === 'Lesson walkthrough completed' && path === '/study/' && topics.has(data.topic)) return { topic: data.topic };
     if (name === 'Practice started' || name === 'Practice completed') {
       if (path === '/practice/' && data.mode === 'assisted') return { mode: 'assisted' };
@@ -41,6 +46,11 @@
       if (clean) window.va('event', { name, data: clean });
     } catch { /* Analytics must never interrupt a lesson or practice request. */ }
   } });
+  if (canonicalPath(location.pathname) === '/') document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const choice = event.target.closest?.('a[data-home-path]')?.dataset.homePath;
+    if (homeChoices.has(choice)) window.GeekAnalytics.track('Home path selected', { choice });
+  });
   const script = document.createElement('script');
   script.id = 'geek-vercel-analytics';
   script.defer = true;

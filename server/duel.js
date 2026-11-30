@@ -1,3 +1,4 @@
+import { guardedCommand, guardedEval } from './deletion-guard.js';
 import { randomBytes, randomInt } from 'node:crypto';
 import { collectibleProfile } from './collectibles.js';
 import { loadProfile } from './profile.js';
@@ -169,7 +170,7 @@ export const createDuel = async (session, category, opponent = 'player', difficu
     if (opponent === 'ace') duel.players[aceId] = { name: 'A.C.E.', simulated: true, slot: 2,
       avatar: { id: 'ace-opponent', name: 'A.C.E. simulated opponent', asset: '/assets/omniscient-grid.png' },
       score: 0, correct: 0, answers: {}, ready: true, rematch: false, left: false, lastSeen: now };
-    if (await redis('SET', duelKey(code), JSON.stringify(duel), 'EX', DUEL_TTL, 'NX') === 'OK') return duel;
+    if (await guardedCommand(['SET', duelKey(code), JSON.stringify(duel), 'EX', DUEL_TTL, 'NX'], playerIdFor(session)) === 'OK') return duel;
   }
   throw new Error('ROOM_CODE_UNAVAILABLE');
 };
@@ -190,8 +191,7 @@ export const transitionDuel = async (session, code, action, body = {}) => {
     candidate = { id: randomBytes(16).toString('hex'), questions: await questionsFor(previous.category) };
     if (previous.opponent === 'ace') candidate.acePlans = acePlans(candidate.questions, previous.difficulty);
   }
-  const result = await redis('EVAL', DUEL_LUA, 1, duelKey(code), playerIdFor(session), action, body.matchId || '',
-    Number(body.questionNumber || 0) - 1, Number(body.selectedIndex || 0), JSON.stringify(visual), DUEL_GRACE_MS, DUEL_TTL, JSON.stringify(candidate));
+  const result = await guardedEval(DUEL_LUA, [duelKey(code)], [playerIdFor(session), action, body.matchId || '', Number(body.questionNumber || 0) - 1, Number(body.selectedIndex || 0), JSON.stringify(visual), DUEL_GRACE_MS, DUEL_TTL, JSON.stringify(candidate)], playerIdFor(session));
   if (typeof result !== 'string' || !result.startsWith('{')) throw new Error(result || 'DUEL_STATE_INVALID');
   return JSON.parse(result);
 };

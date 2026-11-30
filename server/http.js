@@ -198,10 +198,12 @@ export const handleApiError = (res, error) => {
   if (code === 'IDENTITY_SIGNATURE_INVALID') return sendJson(res, 401, { ok: false, code, error: 'The wallet signature was not valid for this one-time challenge.' });
   if (code === 'IDENTITY_CHALLENGE_INVALID') return sendJson(res, 409, { ok: false, code, error: 'That wallet challenge expired or was already used. Request a new one.' });
   if (code === 'IDENTITY_WALLET_BOUND') return sendJson(res, 409, { ok: false, code, error: 'That wallet is already bound to another player identity.' });
+  if (code === 'WALLET_LINK_REAUTH_REQUIRED') return sendJson(res, 401, { ok: false, code, error: 'Before linking this wallet, open Manage saved access on the Sign in page and choose Verify with a passkey. Then request a new wallet message.' });
   if (code === 'IDENTITY_REAUTH_REQUIRED') return sendJson(res, 401, { ok: false, code, error: 'Reconnect the verified identity wallet and sign a fresh challenge.' });
   if (code === 'IDENTITY_ROTATION_UNAVAILABLE') return sendJson(res, 409, { ok: false, code, error: 'This player is already protected by another wallet. Reconnect the linked identity wallet; wallet rotation is not enabled in Alpha.' });
   if (code === 'IDENTITY_CHALLENGE_FAILED') return sendJson(res, 503, { ok: false, code, error: 'A one-time wallet challenge could not be created.' });
   if (code === 'IDENTITY_AUTHORIZATION_FAILED') return sendJson(res, 503, { ok: false, code, error: 'A protected wallet authorization could not be created.' });
+  if (code === 'ACCOUNT_DELETED') return sendJson(res, 410, { ok: false, code, error: 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.' });
   if (code === 'IDENTITY_STATE_CONFLICT') return sendJson(res, 409, { ok: false, code, error: 'The player identity changed during verification. Request a new wallet challenge.' });
   if (code === 'IDENTITY_STATE_INVALID') return sendJson(res, 503, { ok: false, code, error: 'Your saved wallet identity could not be verified. Wallet-protected actions are unavailable. Your saved data has not been reset.' });
   if (code === 'PASSKEY_STATE_INVALID') return sendJson(res, 503, { ok: false, code, error: 'Your saved passkey account could not be verified. Your saved progress has not been reset.' });

@@ -403,3 +403,23 @@ Scope the founder’s renewed A.C.E. direction to local computer opponents and b
 Basis: Founder November 16 requests playing only their own side against A.C.E., approves #299, then asks to make #300 special. Saved games and a personal practice desk are the maintainer’s scoped implementation choice. DR-040 is reserved by the separate held existing-bank review candidate.
 
 Evidence: [docs/ACE-GAME-OPPONENTS.md](../../docs/ACE-GAME-OPPONENTS.md), [docs/ARCADE-300.md](../../docs/ARCADE-300.md). Supersedes DR-034.
+
+## DR-042: Use the official logo in the homepage hero
+
+**founder-direction** · 2026-11-28.
+
+Replace the homepage constellation, which the founder identified as resembling a pentagram, with the existing official Geek Protocol logo. Preserve the starry background and the established learning/game paths. This is a scoped homepage brand placement; other character-art production remains separate.
+
+Basis: Founder November 28: Put a GP logo over the star pattern. This supersedes the no-large-home-portrait portion of DR-014 for the official logo placement only.
+
+Evidence: [docs/HOME-BRAND-LOGO.md](../../docs/HOME-BRAND-LOGO.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css). Supersedes DR-014.
+
+## DR-043: Use the supplied GIGA map artwork for the homepage
+
+**founder-direction** · 2026-11-28.
+
+Replace the standalone logo hero with the founder-selected neon GIGA holding a map and Kaspa emblem. Prepare a transparent text-free derivative, preserve the original poster, remove the side constellation graphics and circular backing, and retain the existing learning/game paths. Shared navigation/app logos remain the established logo.
+
+Basis: Founder November 28 supplied 1000004720.jpg and requested this GIGA with the map and Kaspa logo. This supersedes the hero asset choice in DR-042 only; no broad character-art production is resumed.
+
+Evidence: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css). Supersedes DR-042.

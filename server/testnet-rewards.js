@@ -1,7 +1,8 @@
+import { guardedEval } from './deletion-guard.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson } from './http.js';
 import { operationsSession, operationsTrustedOrigin, operationsJsonRequest } from './operations-access.js';
-import { requireSession } from './session.js';
+import { playerIdFor, requireSession } from './session.js';
 import { isValidKaspaTestnetAddress, normalizeKaspaAddress } from './kaspa-address.js';
 import { loadQuestionBank } from './questions.js';
 import { redis, rateLimit } from './redis.js';
@@ -149,7 +150,7 @@ export async function testnetRewardsHandler(req, res) {
       const record = { schema: 1, id, version: randomBytes(12).toString('hex'), state: 'queued', network: config.network, configFingerprint: config.fingerprint,
         ticker: config.ticker, deploymentHash: config.deploymentHash, sender: config.sender, recipient: normalizeKaspaAddress(body.recipient), amount: config.amount, decimals: config.decimals, proof, createdAt };
       await recordAuditEvent({ type: 'testnet.reward.queue.requested', actorType: 'owner-session', actorId: clientFingerprint(req), objectType: 'testnet-reward', objectId: id, outcome: 'success', reason: 'owner-pilot', details: { mainnet: false } });
-      const saved = await redis('EVAL', QUEUE_LUA, 4, `geek:run:${body.runId}`, `geek:testnet-reward:run:${body.runId}`, testnetRewardKey(id), testnetRewardIndex, raw, id, JSON.stringify(record), createdAt);
+      const saved = await guardedEval(QUEUE_LUA, [`geek:run:${body.runId}`, `geek:testnet-reward:run:${body.runId}`, testnetRewardKey(id), testnetRewardIndex], [raw, id, JSON.stringify(record), createdAt], playerIdFor(session));
       if (saved === 'CHANGED' || saved === 'FULL') throw new Error('TESTNET_STATE_CHANGED');
       if (saved !== id) throw new Error('TESTNET_RECORD_INVALID');
       const committed = decode(await redis('GET', testnetRewardKey(id)), id);

@@ -1,3 +1,4 @@
+import { guardedEval, isPlayerDeleted } from './deletion-guard.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { redis } from './redis.js';
 import { isValidKaspaTestnetAddress } from './kaspa-address.js';
@@ -71,14 +72,19 @@ export async function approvedFreshTest({ jobs, retirements, config, lease, leas
   if (!original || original.freshTestOf || original.network !== 'testnet-10' || original.ticker !== 'GEEKT' ||
       original.amount !== '100000000' || original.decimals !== '8' || original.configFingerprint !== config.fingerprint ||
       config.amount !== '100000000' || config.decimals !== '8' || config.ticker !== 'GEEKT') throw new Error('TESTNET_AUTO_FRESH_TEST_CONFIG_INVALID');
+  // A deleted player is never paid: no fresh test is created for them, and a created child that has not
+  // started is not handed out. A child already signed or broadcast keeps its normal flow (it may be on chain).
+  const deleted = await isPlayerDeleted(original.playerId);
   const existing = retirements.get(original.id);
   if (existing) {
     const child = jobs.find(job => job.id === existing.freshId);
+    // A deleted player's unstarted child was already moved out of the claim set.
+    if (deleted && (!child || (child.state === 'queued' && !child.journal))) return null;
     if (!child || child.freshTestOf !== original.id || child.recipient !== original.recipient ||
         existing.journalHash !== hash(original.journal)) throw new Error('TESTNET_AUTO_RECORD_INVALID');
     return child.state === 'indexed-confirmed' ? null : child;
   }
-  if (original.state === 'indexed-confirmed') return null;
+  if (original.state === 'indexed-confirmed' || deleted) return null;
   const now = Date.now();
   if (!original.journal || !['prepared', 'awaiting-indexer'].includes(original.state) ||
       consent.approvedAt > now + 60000 || now - consent.approvedAt > 86400000) throw new Error('TESTNET_AUTO_FRESH_TEST_CONFIG_INVALID');
@@ -88,9 +94,12 @@ export async function approvedFreshTest({ jobs, retirements, config, lease, leas
   const marker = { schema: 1, originalId: original.id, freshId: id, originalRevealHash: original.transactionHash,
     journalHash: hash(journal), authorizationHash: hash(consent), recipient: original.recipient, amount: original.amount,
     decimals: original.decimals, ticker: original.ticker, network: original.network, riskAccepted: true, approvedAt: consent.approvedAt, createdAt: now };
-  const outcome = await redis('EVAL', CREATE, 7, leaseKey, jobKey(original.id), retiredJobKey(original.id), jobKey(id), index,
-    `geek:testnet-auto:day:${date}`, `geek:testnet-auto:recipient-day:${hash([date, original.recipient])}`,
-    lease, JSON.stringify(original), JSON.stringify(marker), JSON.stringify(child), id, now, config.dailyLimit);
+  let outcome;
+  try {
+    outcome = await guardedEval(CREATE, [leaseKey, jobKey(original.id), retiredJobKey(original.id), jobKey(id), index,
+      `geek:testnet-auto:day:${date}`, `geek:testnet-auto:recipient-day:${hash([date, original.recipient])}`],
+    [lease, JSON.stringify(original), JSON.stringify(marker), JSON.stringify(child), id, now, config.dailyLimit], original.playerId);
+  } catch (error) { if (error.message === 'ACCOUNT_DELETED') return null; throw error; }
   if (outcome !== 1) throw new Error(outcome === -2 ? 'TESTNET_AUTO_FRESH_TEST_LIMIT' : 'TESTNET_AUTO_STATE_CHANGED');
   console.info(JSON.stringify({ event: 'tn10-fresh-test-created', originalRetriesStopped: true }));
   return child;

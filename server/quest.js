@@ -1,3 +1,4 @@
+import { guardedEval } from './deletion-guard.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { firstSignal, questChapters, getChapter, checksFor } from '../public/quest/assets/chapter.js';
 import { shuffleOptions } from './questions.js';
@@ -175,7 +176,7 @@ export const mutateQuest = async (session, body, chapterId = firstSignal.id) => 
     state.lastCompleted.completedAt = serverTimeMarker;
     if (state.badge === null) state.badge = { id: chapter.badge.id, awardedAt: serverTimeMarker, attemptId: state.run.id };
   }
-  const result = await redis('EVAL', QUEST_LUA, 1, key, raw, JSON.stringify(state), questChecks.length);
+  const result = await guardedEval(QUEST_LUA, [key], [raw, JSON.stringify(state), questChecks.length], playerIdFor(session));
   if (Number(result[0]) === 1) return decodeQuest(result[1], chapter);
   if (Number(result[0]) === 0) {
     const latest = decodeQuest(result[1], chapter);

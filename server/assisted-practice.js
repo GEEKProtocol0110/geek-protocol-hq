@@ -1,3 +1,4 @@
+import { guardedCommand, guardedEval } from './deletion-guard.js';
 import { randomBytes } from 'node:crypto';
 import { handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from './http.js';
 import { loadQuestionBank, shuffleOptions } from './questions.js';
@@ -72,7 +73,7 @@ export default async function assistedPracticeHandler(req, res) {
       const ids = shuffleOptions(loadQuestionBank('kaspa').questions.filter(q => q.difficulty === 'easy').map(q => q.id)).slice(0,10);
       const state = { version: 1, id: randomBytes(20).toString('hex'), playerId, ids, index: 0, used: { 'fifty-fifty': false, 'extra-time': false }, history: [], current: null };
       issue(state, Date.now());
-      const result = await redis('SET', key(state.id), JSON.stringify(state), 'EX', 7200, 'NX');
+      const result = await guardedCommand(['SET', key(state.id), JSON.stringify(state), 'EX', 7200, 'NX'], playerId);
       if (result !== 'OK') failure('BUSY');
       return sendJson(res, 200, { ok: true, practice: practiceView(state) });
     }
@@ -84,7 +85,7 @@ export default async function assistedPracticeHandler(req, res) {
       if (state.playerId !== playerId) failure('NOT_FOUND');
       if (body.action === 'view') return sendJson(res, 200, { ok: true, practice: practiceView(state) });
       const next = transitionPractice(state, body);
-      if (JSON.stringify(next) === raw || await redis('EVAL', practiceCasScript, 1, key(body.runId), raw, JSON.stringify(next), 7200) === 1) return sendJson(res, 200, { ok: true, practice: practiceView(next) });
+      if (JSON.stringify(next) === raw || await guardedEval(practiceCasScript, [key(body.runId)], [raw, JSON.stringify(next), 7200], playerId) === 1) return sendJson(res, 200, { ok: true, practice: practiceView(next) });
     }
     failure('BUSY');
   } catch (error) {

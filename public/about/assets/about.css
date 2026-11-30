@@ -23,7 +23,7 @@
 .about-facts dd{margin:0;color:#c4d3cd;line-height:1.65;overflow-wrap:anywhere}
 .about-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .about-status-grid article{padding:1.5rem;background:#131e22;border:1px solid #35464d;border-radius:14px}
-.about-label{font-size:.7rem;letter-spacing:.08em;color:#70e6dc;font-weight:750}
+.about-label{font-size:.75rem;letter-spacing:.08em;color:#70e6dc;font-weight:750}
 .about-faq article{padding:1.25rem 0;border-bottom:1px solid #35464d;scroll-margin-top:1rem}
 .about-faq article:last-child{border:0;padding-bottom:0}
 .about-faq article>a{font-size:.9rem;margin-right:1.25rem}

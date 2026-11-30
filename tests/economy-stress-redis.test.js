@@ -16,7 +16,7 @@ globalThis.fetch = async (url, options) => {
   assert.ok(String(url).startsWith('https://redis.economy-stress.test'), 'No production or wallet request in stress fixtures');
   const values = JSON.parse(options.body);
   const result = String(url).endsWith('/multi-exec') ? (await fixture.commands([['MULTI'], ...values, ['EXEC']])).at(-1).map(result => ({ result })) : String(url).endsWith('/pipeline') ? (await fixture.commands(values)).map(result => ({ result })) : { result: await fixture.command(...values) };
-  if (lost && values[0] === 'EVAL' && values[1] === ledgerCasScript && result.result === 1) { lost = false; throw new Error('Synthetic lost journal commit reply'); }
+  if (lost && values[0] === 'EVAL' && String(values[1]).endsWith(ledgerCasScript) && result.result === 1) { lost = false; throw new Error('Synthetic lost journal commit reply'); }
   return Response.json(result);
 };
 beforeEach(async () => { await fixture.command('FLUSHDB'); lost = false; });
