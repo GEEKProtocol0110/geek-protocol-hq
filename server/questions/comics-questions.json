@@ -2,20 +2,20 @@
   "metadata": {
     "title": "GEEK Protocol — Comics Question Bank",
     "version": "2.0.0-distinct",
-    "maintainedAt": "2026-11-01",
-    "questionCount": 412,
-    "conceptCount": 412,
+    "maintainedAt": "2026-11-30",
+    "questionCount": 410,
+    "conceptCount": 410,
     "category": "Comics",
     "difficultyDistribution": {
-      "easy": 202,
-      "medium": 170,
+      "easy": 201,
+      "medium": 169,
       "hard": 40
     },
     "correctIndexDistribution": {
       "0": 106,
       "1": 95,
-      "2": 106,
-      "3": 105
+      "2": 105,
+      "3": 104
     },
     "schema": "correctIndex is zero-based; options contains four distinct strings",
     "reviewNotice": "Distinct active pool; retired questions are lookup-only. Source-checked items cite primary evidence and carry individual review dates. Licensed imports retain draft-needs-human-review status; automatic duplicate/schema checks do not establish factual correctness or calibrated difficulty.",
@@ -648,30 +648,6 @@
       "license": "CC BY-SA 4.0",
       "reviewStatus": "draft-needs-human-review",
       "conceptId": "COM-0077",
-      "maintenanceCheckedAt": "2026-10-07"
-    },
-    {
-      "id": "COM-0079",
-      "category": "Comics",
-      "prompt": "Who played Clark Kent and Superman in the first Superman movie?",
-      "options": [
-        "Brandon Routh",
-        "George Reeves",
-        "Christopher Reeve",
-        "Tom Welling"
-      ],
-      "correctIndex": 2,
-      "difficulty": "easy",
-      "funFact": null,
-      "tags": [
-        "comics"
-      ],
-      "volatile": false,
-      "source": "https://github.com/uberspot/OpenTriviaQA",
-      "sourceFile": "source-movies.txt",
-      "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
-      "conceptId": "COM-0079",
       "maintenanceCheckedAt": "2026-10-07"
     },
     {
@@ -8795,33 +8771,6 @@
       "source": "https://github.com/uberspot/OpenTriviaQA/blob/dcc1cdf36c2985ed5c849d1f2265c5041ffcdfb9/categories/rated",
       "attribution": "OpenTriviaQA contributors; normalized for GEEK Protocol.",
       "difficulty": "hard"
-    },
-    {
-      "prompt": "What character did Marlon Brando portray in the 1978 movie Superman?",
-      "options": [
-        "Otis",
-        "Lex Luthor",
-        "Clark Kent",
-        "Jor-El"
-      ],
-      "correctIndex": 3,
-      "sourceFile": "celebrities",
-      "sourceOrdinal": 520,
-      "id": "COM-N-28ebb209fadf",
-      "conceptId": "COM-N-28ebb209fadf",
-      "category": "Comics",
-      "subcategory": "Celebrities",
-      "funFact": null,
-      "tags": [
-        "comics"
-      ],
-      "volatile": false,
-      "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
-      "maintenanceCheckedAt": "2026-10-07",
-      "source": "https://github.com/uberspot/OpenTriviaQA/blob/dcc1cdf36c2985ed5c849d1f2265c5041ffcdfb9/categories/celebrities",
-      "attribution": "OpenTriviaQA contributors; normalized for GEEK Protocol.",
-      "difficulty": "medium"
     },
     {
       "prompt": "In Dragon Ball Z, who was the first character to go Super Saiyan 2?",

@@ -3453,9 +3453,50 @@
       "reason": "invalid-options",
       "note": "Pulsar and magnetar properties can overlap, so the supplied radio-pulse description does not establish mutually exclusive options. Retire pending a more precise objective.",
       "answerKeyHash": "710f8d14472bc671d4f025591ba5429d5608589b9c40aa2fb63c5fa45b6e7e42"
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0027",
+      "reason": "off-category",
+      "note": "This asks about Mario Puzo and a historical novel, with no video-game subject or adaptation context. Retire from Video Games; no claim that the original answer is false.",
+      "source": "https://www.penguinrandomhouse.com/books/749034/los-borgia-la-familia-es-lo-primero--the-family-by-mario-puzo/",
+      "answerKeyHash": "7bb136a67494478ee3f550d9d9eedfd1abd80da97fc2dff5b7649cb284550db6"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-0059",
+      "reason": "off-category",
+      "note": "An unscoped clinical treatment-choice question has no technology, device or computing learning objective. Retire from Technology without certifying its medical answer or advising treatment.",
+      "answerKeyHash": "a081c37846308c69e1555bf3e1cce6c8298e0593cfbea4720815b0cce2621d71"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-0151",
+      "reason": "off-category",
+      "note": "This asks only about pregnancy symptoms/anatomy, not a technology or device. Retire from Technology without asserting that the clinical description is medically validated.",
+      "answerKeyHash": "a02bbf4168d2915af3c054a3fa1edd6ff77154ea45c8be174632fcb77a65d657"
+    },
+    {
+      "category": "comics",
+      "id": "COM-0079",
+      "reason": "missing-context",
+      "note": "The stem says first Superman movie but keys Christopher Reeve. Earlier theatrical serials and the 1951 feature make that scope unreliable; the Reeve answer needs an explicit 1978 title. Retire without rewriting saved grading.",
+      "source": "https://catalog.afi.com/Catalog/moviedetails/50320",
+      "supportingSources": [
+        "https://www.dc.com/movies/superman-1978"
+      ],
+      "answerKeyHash": "3607ff6b7b229f6d20cc515b55e5c98883f5e801dc515a1cd24f4e84fd2714dd"
+    },
+    {
+      "category": "comics",
+      "id": "COM-N-28ebb209fadf",
+      "reason": "semantic-duplicate",
+      "canonicalId": "COM-0328",
+      "note": "Inverts the same Marlon Brando/Jor-El/1978 Superman relationship already tested by COM-0328. Keep one existing draft concept rather than count both as distinct knowledge.",
+      "answerKeyHash": "96df3471b5c6b8c9b568907d5b3997dc7682719b7870b99b1710d3ef2664359f"
     }
   ],
-  "retirementCount": 452,
+  "retirementCount": 457,
   "newLicensedImportsRetired": 258,
   "activeNewLicensedImportsPending": 3598,
   "activeDraftQuestions": 7516,

@@ -5,10 +5,10 @@
   "independentReview": false,
   "scope": "All active static rows in the category registry, including source-checked rows; excludes retired lookup-only and held CCE rows.",
   "limit": "Heuristic screening and internal pair triage are not exhaustive semantic, factual, category, licensing or difficulty review. Unflagged drafts still need item-by-item primary-source review.",
-  "corpusHash": "cbe733c2e388780acc5e9c2de1095427a8d02099cf72101858bb73216f36e588",
-  "active": 8432,
-  "recordedSourceChecks": 884,
-  "needsFactualReview": 7548,
+  "corpusHash": "2246eea4088c6e889fe593170e8b87bee91991b87c0a4d13c2ab967e9828fa93",
+  "active": 8427,
+  "recordedSourceChecks": 885,
+  "needsFactualReview": 7542,
   "categories": [
     {
       "category": "kaspa",
@@ -19,10 +19,10 @@
     },
     {
       "category": "video-games",
-      "active": 601,
+      "active": 600,
       "recordedSourceChecks": 0,
-      "needsFactualReview": 601,
-      "missingExplanation": 601
+      "needsFactualReview": 600,
+      "missingExplanation": 600
     },
     {
       "category": "science-fiction",
@@ -33,10 +33,10 @@
     },
     {
       "category": "technology",
-      "active": 1479,
+      "active": 1477,
       "recordedSourceChecks": 28,
-      "needsFactualReview": 1451,
-      "missingExplanation": 1441
+      "needsFactualReview": 1449,
+      "missingExplanation": 1439
     },
     {
       "category": "movies",
@@ -48,16 +48,16 @@
     {
       "category": "history",
       "active": 1502,
-      "recordedSourceChecks": 9,
-      "needsFactualReview": 1493,
-      "missingExplanation": 1479
+      "recordedSourceChecks": 10,
+      "needsFactualReview": 1492,
+      "missingExplanation": 1478
     },
     {
       "category": "comics",
-      "active": 412,
+      "active": 410,
       "recordedSourceChecks": 39,
-      "needsFactualReview": 373,
-      "missingExplanation": 359
+      "needsFactualReview": 371,
+      "missingExplanation": 357
     },
     {
       "category": "pop-culture",
