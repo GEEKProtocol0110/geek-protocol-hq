@@ -167,13 +167,14 @@ test('the public handler is GET-only, CDN-cached for an hour, and never fabricat
 // ---- Client ----
 const clientSource = readFileSync('public/top-wallets/assets/top-wallets.js', 'utf8');
 const served = async () => { const { data } = await provider(healthy(TOP_WALLET_SOURCES[0]), { now: NOW }).service.latest(); return JSON.parse(JSON.stringify({ ok: true, stale: false, ...data })); };
-const mount = fetchImpl => {
-  const f = clientFixture(fetchImpl);
+const mount = (fetchImpl, extra) => {
+  const f = clientFixture(fetchImpl, extra);
   f.run(clientSource);
   const root = f.make('main'); root.dataset.topWallets = '';
   const part = (name, tag = 'div') => { const el = f.make(tag); el.dataset['wallets' + name[0].toUpperCase() + name.slice(1)] = ''; root.append(el); return el; };
   const els = { body: part('body', 'tbody'), status: part('status', 'p'), search: part('search', 'input'), pager: part('pager', 'nav'), page: part('page', 'span'), time: part('time', 'time'),
-    first: part('first', 'button'), prev: part('prev', 'button'), next: part('next', 'button'), last: part('last', 'button') };
+    first: part('first', 'button'), prev: part('prev', 'button'), next: part('next', 'button'), last: part('last', 'button'),
+    announce: part('announce', 'p'), scroll: part('scroll', 'div'), clear: part('clear', 'button') };
   return { f, root, els, api: f.window.GeekTopWallets };
 };
 
@@ -184,13 +185,13 @@ test('the client fetches only the same-origin endpoint and renders 100 text-only
   const copied = [];
   const view = await api.init({ root, fetchImpl: async (url, options) => { seen.push([url, options.credentials]); return json(data); }, clipboard: { writeText: async t => copied.push(t) } });
   assert.equal(view.ok, true);
-  assert.deepEqual(seen, [['/api/widget?service=top-wallets', 'same-origin']]);
+  assert.deepEqual(seen, [['/api/widget/?service=top-wallets', 'same-origin']]);
   assert.equal(els.body.children.length, 100);
   const [rank, cell, balance, share, label] = els.body.children[0].children;
   assert.equal(rank.textContent, '1'); assert.equal(balance.textContent, '2,000,000,000'); assert.equal(share.textContent, '7.1850%');
   assert.equal(label.textContent, 'Example Exchange Cold Wallet');
-  const [link, copy] = cell.children;
-  assert.equal(link.textContent, ADDRS[0]); assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[0]); assert.equal(link.rel, 'noopener noreferrer');
+  const [link, copy] = cell.children[0].children;
+  assert.deepEqual(link.children.map(c => c.textContent), [ADDRS[0].slice(0, 10) + '…' + ADDRS[0].slice(-5), ADDRS[0].slice(0, 20) + '…' + ADDRS[0].slice(-10), ADDRS[0]]); assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[0]); assert.equal(link.rel, 'noopener noreferrer');
   await copy.emit('click'); assert.deepEqual(copied, [ADDRS[0]]); assert.equal(copy.textContent, 'Copied');
   assert.equal(els.body.children[1].children[4].textContent, '<img src=x onerror=alert(1)>', 'labels are text, never markup');
   assert.equal(els.body.children[1].children[4].innerHTML, '');
@@ -292,7 +293,7 @@ test('LOW-1: only the exact canonical query is served; anything else is a 400 wi
   const good = capture(); await handler(req('/api/widget?service=top-wallets', { service: 'top-wallets' }), good);
   assert.equal(good.code, 200); assert.equal(calls, 1);
   // The browser requests exactly the canonical URL.
-  assert.match(clientSource, /const ENDPOINT = '\/api\/widget\?service=top-wallets';/);
+  assert.match(clientSource, /const ENDPOINT = '\/api\/widget\/\?service=top-wallets';/);
 });
 
 test('LOW-2: invisible, format, private-use and filler characters are stripped; blank-looking labels are dropped', () => {
@@ -363,4 +364,83 @@ test('LOW-3r: combining marks are capped at two per base character (Zalgo)', () 
   assert.equal(cleanLabel('Zé\u0301\u0302\u0303n').normalize('NFD'), 'Ze\u0301\u0301n', 'precomposed accents count toward the cap');
   assert.equal(cleanLabel('Tiếng Việt'), 'Tiếng Việt', 'two-mark letters are untouched');
   assert.ok(![...cleanLabel('a' + '\u0300'.repeat(50)).normalize('NFD').matchAll(/\p{M}{3,}/gu)].length);
+});
+
+// ---- UX fixes (Nov 30 acceptance run) ----
+const css = readFileSync('public/top-wallets/assets/top-wallets.css', 'utf8');
+
+test('UX: the trailing-slash endpoint (no 308 hop) passes the exact-query check; extras are still refused', async () => {
+  const handler = topWalletsHandler({ async latest() { return { data: await served(), stale: false }; } });
+  const req = (url, query) => ({ method: 'GET', url, query });
+  assert.equal(exactTopWalletsQuery(req('/api/widget/?service=top-wallets', { service: 'top-wallets' })), true);
+  assert.equal(exactTopWalletsQuery(req('/api/widget?service=top-wallets', { service: 'top-wallets' })), true);
+  for (const bad of [req('/api/widget/?service=top-wallets&x=1', { service: 'top-wallets', x: '1' }), req('/api/widget/?x=1&service=top-wallets', { service: 'top-wallets', x: '1' }),
+    req('/api/widget/?service=top-wallets&', { service: 'top-wallets' }), req('/api/widget/', { service: 'top-wallets' }), req('/api/widget/?service=TOP-WALLETS', { service: 'TOP-WALLETS' })]) {
+    assert.equal(exactTopWalletsQuery(bad), false, bad.url);
+    const res = capture(); await handler(bad, res); assert.equal(res.code, 400, bad.url);
+  }
+  const good = capture(); await handler(req('/api/widget/?service=top-wallets', { service: 'top-wallets' }), good); assert.equal(good.code, 200);
+});
+
+test('UX: addresses are shortened for display only; link, title, aria-label and Copy keep the full address', async () => {
+  const data = await served(), copied = [];
+  const { root, els, api, f } = mount(async () => json(data));
+  await api.init({ root, fetchImpl: async () => json(data), clipboard: { writeText: async t => copied.push(t) } });
+  assert.equal(api.shortAddress(ADDRS[7]), ADDRS[7].slice(0, 10) + '…' + ADDRS[7].slice(-5));
+  const wrap = els.body.children[7].children[1].children[0];
+  assert.equal(wrap.className, 'wallets-address-cell');
+  const [link, copy] = wrap.children;
+  assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[7]); assert.equal(link.title, ADDRS[7]);
+  assert.equal(link.getAttribute('aria-label'), ADDRS[7] + ' in the Kaspa explorer (opens in a new tab)');
+  assert.deepEqual(link.children.map(c => c.className), ['wallets-address-short', 'wallets-address-medium', 'wallets-address-full']);
+  // Copy announces through the live region and resets after about two seconds.
+  await copy.emit('click');
+  assert.deepEqual(copied, [ADDRS[7]]); assert.equal(copy.textContent, 'Copied'); assert.equal(els.announce.textContent, 'Copied the address ranked 8.');
+  assert.equal(api.COPY_RESET_MS, 2000); f.expire(2000);
+  assert.equal(copy.textContent, 'Copy'); assert.equal(els.announce.textContent, '');
+  const failing = mount(async () => json(data));
+  await failing.api.init({ root: failing.root, fetchImpl: async () => json(data), clipboard: { writeText: async () => { throw new Error('denied'); } } });
+  const failCopy = failing.els.body.children[0].children[1].children[0].children[1];
+  await failCopy.emit('click'); assert.equal(failCopy.textContent, 'Copy failed'); assert.equal(failing.els.announce.textContent, 'Could not copy the address ranked 1.');
+});
+
+test('UX: paging returns to the top of the table, instantly under reduced motion; search clear and time zone', async () => {
+  const data = await served();
+  for (const reduce of [false, true]) {
+    const { root, els, api } = mount(async () => json(data), { matchMedia: q => ({ matches: reduce && q === '(prefers-reduced-motion: reduce)' }) });
+    await api.init({ root, fetchImpl: async () => json(data) });
+    els.scroll.scrollTop = 4000;
+    await els.next.emit('click');
+    assert.equal(els.body.children[0].children[0].textContent, '101');
+    assert.equal(els.scroll.scrollTop, 0);
+    assert.deepEqual({ ...els.status.scrolled }, { block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  const { root, els, api } = mount(async () => json(data));
+  await api.init({ root, fetchImpl: async () => json(data) });
+  assert.equal(els.status.scrolled, undefined, 'the first render does not move the page');
+  els.search.value = ADDRS[12].slice(-8); await els.search.emit('input');
+  assert.equal(els.clear.hidden, false); assert.equal(els.body.children.length, 1);
+  assert.equal(els.status.scrolled, undefined, 'typing does not scroll');
+  await els.clear.emit('click');
+  assert.equal(els.search.value, ''); assert.equal(els.clear.hidden, true); assert.equal(els.body.children.length, 100);
+  assert.match(els.time.textContent, /\b(?:[A-Z]{2,5}|GMT[+-]\d{1,2}(?::\d\d)?|UTC)$/, 'snapshot time carries a zone label');
+  assert.match(api.formatSnapshot(new Date(Date.UTC(2026, 10, 30, 4, 37))), /\d{4}.*\d:\d\d/);
+});
+
+test('UX: page markup and styles fix alignment, sticky headers, skip link, contrast and stable widths', () => {
+  assert.match(html, /<a class="skip-link" href="#wallets-table">Skip to the top wallets table<\/a>/);
+  assert.match(html, /<div class="wallets-scroll" id="wallets-table" tabindex="0" role="region"/);
+  assert.match(html, /<th scope="col" class="wallets-number">Balance \(KAS\)<\/th><th scope="col" class="wallets-number">% of circulating<\/th>/);
+  assert.match(html, /<colgroup>(?:<col class="wallets-col-[a-z]+" \/>){5}<\/colgroup>/);
+  assert.match(html, /role="status" aria-live="polite" data-wallets-announce/);
+  assert.match(html, /<button type="button" class="wallets-clear" aria-label="Clear search" data-wallets-clear hidden>×<\/button>/);
+  // MED-2: the numeric rule must outrank the generic left alignment (0,2,0 > 0,1,1).
+  assert.match(css, /\.wallets-table \.wallets-number\{text-align:right/);
+  assert.match(css, /\.wallets-table\{[^}]*table-layout:fixed[^}]*font-variant-numeric:tabular-nums/);
+  // Sticky headers need the scroll box to scroll vertically too.
+  assert.match(css, /\.wallets-scroll\{max-height:[^;]+;overflow:auto/); assert.match(css, /\.wallets-table th\{position:sticky;top:0/);
+  assert.match(css, /::-webkit-search-cancel-button\{[^}]*display:none/);
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const dash = css.match(/\.wallets-unlabeled\{color:(#[0-9a-f]{6})\}/)[1];
+  assert.ok((lum(dash) + 0.05) / (lum('#080b0b') + 0.05) >= 4.5, `unlabeled dash ${dash} meets 4.5:1`);
 });

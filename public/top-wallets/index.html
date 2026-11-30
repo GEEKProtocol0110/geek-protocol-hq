@@ -39,7 +39,7 @@
     <script defer src="/top-wallets/assets/top-wallets.js"></script>
   <link rel="stylesheet" href="/assets/site-finish.css"></head>
   <body class="welcome-page">
-    <a class="skip-link" href="#main">Skip to the top wallets table</a>
+    <a class="skip-link" href="#wallets-table">Skip to the top wallets table</a>
     <header class="site-header scrolled" data-header>
       <a class="brand" href="/" aria-label="Geek Protocol home"><img src="/assets/geek-protocol-logo-v2.png" alt="" width="48" height="48" /><span>GEEK<span class="brand-mark">//</span>WALLETS</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle><span></span><span></span><span></span><span class="sr-only">Open menu</span></button>
@@ -60,13 +60,15 @@
         </aside>
         <div class="wallets-tools">
           <label for="wallets-search">Search by address</label>
-          <input id="wallets-search" type="search" inputmode="text" autocomplete="off" spellcheck="false" placeholder="kaspa:q…" data-wallets-search disabled />
+          <div class="wallets-search-box"><input id="wallets-search" type="search" inputmode="text" autocomplete="off" spellcheck="false" placeholder="kaspa:q…" data-wallets-search disabled /><button type="button" class="wallets-clear" aria-label="Clear search" data-wallets-clear hidden>×</button></div>
         </div>
         <p class="wallets-status" role="status" aria-live="polite" data-wallets-status>Loading the latest snapshot…</p>
-        <div class="wallets-scroll" tabindex="0" role="region" aria-label="Top Kaspa addresses table, scroll sideways for more columns">
+        <p class="sr-only" role="status" aria-live="polite" data-wallets-announce></p>
+        <div class="wallets-scroll" id="wallets-table" tabindex="0" role="region" aria-label="Top Kaspa addresses table, scroll sideways for more columns" data-wallets-scroll>
           <table class="wallets-table">
             <caption class="sr-only">Top Kaspa addresses by balance</caption>
-            <thead><tr><th scope="col">Rank</th><th scope="col">Address</th><th scope="col">Balance (KAS)</th><th scope="col">% of circulating</th><th scope="col">Label</th></tr></thead>
+            <colgroup><col class="wallets-col-rank" /><col class="wallets-col-address" /><col class="wallets-col-balance" /><col class="wallets-col-share" /><col class="wallets-col-label" /></colgroup>
+            <thead><tr><th scope="col" class="wallets-number">Rank</th><th scope="col">Address</th><th scope="col" class="wallets-number">Balance (KAS)</th><th scope="col" class="wallets-number">% of circulating</th><th scope="col">Label</th></tr></thead>
             <tbody data-wallets-body></tbody>
           </table>
         </div>
