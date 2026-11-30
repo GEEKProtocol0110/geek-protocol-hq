@@ -949,3 +949,29 @@ test('releasing a deleted player\'s queued job returns only its own share of the
   assert.equal(await fixture.command('GET', payoutEarnKey(live.queued.id)), live.queued.id, 'the live earning lock is untouched');
   assert.equal(JSON.parse(await fixture.command('GET', payoutJobKey(mine.id))).state, 'queued', 'the record is kept unpaid');
 });
+
+test('L-4: releasing a deleted player\'s job is idempotent across prepare retries and later claims', async () => {
+  const gone = await queueDailyPayout();
+  const live = await player(); await saveAddress(live);
+  let result = await play(live, 'start', { mode: 'daily', category: 'kaspa' });
+  result = await answerRound(live, result.body);
+  assert.equal((await play(live, 'finish', { runId: result.run.id })).statusCode, 200);
+  const day = payoutDay(gone.queued.createdAt), amount = BigInt(gone.queued.amount);
+  const caps = async () => Promise.all([payoutDayKey(day), payoutPlayerDayKey(day, playerId(live)), payoutAddressDayKey(day, recipient)].map(async key => BigInt(await fixture.command('GET', key) || '0')));
+  const [globalBefore, liveBefore, addressBefore] = await caps();
+  const claim = await payoutWorker({ action: 'claim' }); assert.equal(claim.body.job.id, gone.queued.id);
+  await fixture.command('SET', deletedPlayerKey(playerId(gone.cookie)), 'synthetic-deletion-marker');
+  indexerPayload = deployedAsset;
+  const retry = lease => payoutWorker({ action: 'prepare', lease, id: gone.queued.id, version: gone.queued.version, journal: testJournal });
+  for (let i = 0; i < 3; i++) { const res = await retry(claim.body.lease); assert.equal(res.statusCode, 410); assert.equal(res.body.code, 'ACCOUNT_DELETED'); }
+  await payoutWorker({ action: 'release', lease: claim.body.lease });
+  const fresh = await payoutWorker({ action: 'claim' });
+  assert.equal(fresh.body.job.id, (await jobs()).find(job => job.playerId === playerId(live)).id);
+  assert.equal((await retry(fresh.body.lease)).statusCode, 410, 'a retry under a fresh lease is refused too');
+  const [globalAfter, liveAfter, addressAfter] = await caps();
+  assert.equal(globalAfter, globalBefore - amount, 'the global cap drops exactly once');
+  assert.equal(addressAfter, addressBefore - amount, 'the shared address cap drops exactly once');
+  assert.equal(liveAfter, liveBefore, "the live player's cap is untouched");
+  assert.equal(await fixture.command('GET', payoutEarnKey(gone.queued.id)), null);
+  assert.deepEqual(await fixture.command('ZRANGE', payoutQuarantineKey, 0, -1), [gone.queued.id]);
+});

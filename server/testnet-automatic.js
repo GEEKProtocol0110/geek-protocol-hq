@@ -26,6 +26,7 @@ for _, i in ipairs({2, 3}) do
   local kind = redis.call('TYPE', KEYS[i]).ok
   if kind ~= 'none' and kind ~= 'zset' then return -2 end
 end
+if not redis.call('ZSCORE', KEYS[2], ARGV[2]) or redis.call('ZSCORE', KEYS[3], ARGV[2]) then return 0 end
 redis.call('ZREM', KEYS[2], ARGV[2]); redis.call('ZADD', KEYS[3], ARGV[4], ARGV[2]); return 1`;
 const notStarted = job => job.state === 'queued' && !job.journal && !job.transactionHash && !job.feeRepair;
 const removeDeletedJob = async (job, raw, lease) => {

@@ -600,3 +600,17 @@ test('a deletion landing during testnet prepare is rechecked inside the job writ
   assert.equal(prepared.statusCode, 410, JSON.stringify(prepared.body));
   assert.equal(JSON.parse(await fixture.command('GET', autoJobKey(claim.job.id))).journal, undefined);
 });
+
+test('L-4: removing a deleted player\'s unstarted testnet job is a one-time move', async () => {
+  process.env.TESTNET_AUTO_APPROVED_WALLETS = recipient;
+  const p = await player(); await savedReceiving(p);
+  const runId = await complete(p); assert.equal((await play(p, 'finish', { runId })).statusCode, 200);
+  const claim = (await worker({ action: 'claim' })).body, [queued] = await jobs();
+  await fixture.command('SET', deletedPlayerKey(p.split('=')[1]), 'synthetic-deletion-marker');
+  for (let i = 0; i < 3; i++) assert.equal((await step('prepare', claim, queued, { journal })).statusCode, 410);
+  const [[, score]] = [await fixture.command('ZRANGE', autoDeletedKey, 0, -1, 'WITHSCORES')].map(r => [r[0], r[1]]);
+  await worker({ action: 'release', lease: claim.lease });
+  assert.equal((await worker({ action: 'claim' })).body.job, null);
+  assert.deepEqual(await fixture.command('ZRANGE', autoIndex, 0, -1), []);
+  assert.deepEqual(await fixture.command('ZRANGE', autoDeletedKey, 0, -1, 'WITHSCORES'), [queued.id, score], 'moved once; retries do not touch it again');
+});
