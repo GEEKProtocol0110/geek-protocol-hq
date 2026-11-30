@@ -5,7 +5,8 @@
   const note = panel.querySelector('[data-passkey-note]'), list = panel.querySelector('[data-passkey-list]');
   let busy = false, ready = false, grant = '', authenticated = false;
   const supported = Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials?.create && navigator.credentials?.get);
-  const controls = () => [...panel.querySelectorAll('button')];
+  // Start a new guest is the way out of a deleted-account state, so it is never gated on readiness.
+  const controls = () => [...panel.querySelectorAll('button')].filter(button => button.dataset.passkeyNewGuest === undefined);
   const setDisabled = () => controls().forEach(button => { button.disabled = busy || !ready
     || (!supported && (button === panel.querySelector('[data-passkey-save]') || button === panel.querySelector('[data-passkey-login]') || button === panel.querySelector('[data-passkey-verify]'))); });
   const device = panel.querySelector('[data-passkey-device]');
@@ -154,16 +155,34 @@
   } else {
     void checkDevice();
   }
-    (async () => {
+    const newGuest = panel.querySelector('[data-passkey-new-guest]');
+    const startSession = async () => {
       try {
         await fetchJson('/api/session', {});
         const data = await refresh();
+        if (newGuest) newGuest.hidden = true;
         ready = true; setDisabled();
         document.dispatchEvent(new CustomEvent('geek:device-ready', { detail: {signedIn:data.signedIn,playerName:data.playerName} }));
         if (data.signedIn || data.walletLinked) note.textContent = 'You’re signed in. Open My HQ to continue.';
         else if (supported) note.textContent = 'Choose Sign in to open your device’s passkey prompt.';
         document.querySelector('[data-passkey-wallet-help]').hidden = !data.walletLinked;
         if (data.signedIn) document.dispatchEvent(new CustomEvent('geek:passkey-signed-in'));
-      } catch (error) { note.textContent = `${error.message} Reload to check your saved player.`; document.dispatchEvent(new CustomEvent('geek:device-unavailable', {detail:{message:error.message}})); }
-    })();
+      } catch (error) {
+        if (error.code === 'ACCOUNT_DELETED') {
+          // Deleted on another device: say so rather than silently starting a guest. That 410
+          // expired the cookie, so Start a new guest (a POST /api/session) begins a fresh guest.
+          note.textContent = `${error.message} Choose Start a new guest to keep playing or to sign in to a different account.`;
+          if (newGuest) newGuest.hidden = false;
+          document.dispatchEvent(new CustomEvent('geek:signed-out'));
+          document.dispatchEvent(new CustomEvent('geek:account-deleted', { detail: { message: error.message } }));
+        } else note.textContent = `${error.message} Reload to check your saved player.`;
+        document.dispatchEvent(new CustomEvent('geek:device-unavailable', {detail:{message:error.message}}));
+      }
+    };
+    newGuest?.addEventListener('click', async () => {
+      if (newGuest.disabled) return;
+      newGuest.disabled = true; note.textContent = 'Starting a new guest…';
+      try { await startSession(); } finally { newGuest.disabled = false; }
+    });
+    void startSession();
 })();

@@ -11,8 +11,8 @@ const keyFor = (id) => `geek:session:${id}`;
 const nameKeyFor = (id) => `geek:player-name:${id}`;
 // Keep the exact validated storage snapshot private to this request object.
 const snapshots = new WeakMap();
-// Requests whose cookie belongs to a deleted player. readSession still returns null (so a new
-// guest can start); requireSession turns it into ACCOUNT_DELETED (410) for every write path.
+// Requests whose cookie belongs to a deleted player. readSession returns null; requireSession
+// and POST /api/session turn it into ACCOUNT_DELETED (410) instead of a silent new guest.
 const deletedRequests = new WeakSet();
 const SAVE_SESSION = `-- geek-session-save-v1
 ${tombstoneGuardLua([3], 'MISSING')}
@@ -66,6 +66,8 @@ export const sessionStorageSnapshot = session => {
 };
 
 export const playerIdFor = (session) => String(session?.playerId || session?.id || '');
+
+export const isDeletedAccountRequest = (req) => Boolean(req && typeof req === 'object' && deletedRequests.has(req));
 
 export const requireSession = async (req) => {
   const session = await readSession(req);

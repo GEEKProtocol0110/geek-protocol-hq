@@ -124,3 +124,30 @@ test('authentication completing during a guest read schedules one fresh authorit
   assert.equal(ui.calls.length, 2);
   assert.equal(ui.node('[data-nav-account]').textContent, 'My HQ');
 });
+
+test("a deleted account's 410 switches the header to Sign in, clears local session state and explains why", async () => {
+  const deletedReply = () => json({ ok: false, code: 'ACCOUNT_DELETED', error: 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.' }, 410);
+  const ui = await mount(deletedReply, true, true);
+  assert.equal(ui.node('[data-nav-account]').textContent, 'Sign in');
+  assert.equal(ui.node('[data-nav-account]').getAttribute('href'), '/sign-in/');
+  assert.equal(ui.node('[data-signed-in-only]').hidden, true);
+  assert.equal(ui.node('[data-signed-out-only]').hidden, false);
+  assert.equal(ui.button.hidden, true);
+  assert.ok(ui.events.some(e => e.type === 'geek:signed-out'), 'local session hints are cleared');
+  assert.ok(ui.events.some(e => e.type === 'geek:account-deleted'));
+  assert.match(ui.node('[data-sign-out-status]').textContent, /account was deleted/);
+  assert.equal(ui.calls.length, 1); assert.equal(ui.calls[0].options.method, undefined, 'no guest is created from the header');
+});
+
+test('signing out with a deleted account returns to sign-in instead of reporting a failure', async () => {
+  const ui = await mount(options => options.method === 'POST' ? json({ ok: false, code: 'ACCOUNT_DELETED', error: 'deleted' }, 410) : json({ ok: true, signedIn: true }));
+  await ui.button.emit('click');
+  assert.deepEqual(ui.redirects, ['/sign-in/?signedOut=1']);
+  assert.doesNotMatch(ui.node('[data-sign-out-status]').textContent, /Could not confirm/);
+});
+
+test('other 410s and failures are not mistaken for a deleted account', async () => {
+  const ui = await mount(() => json({ ok: false, code: 'SOMETHING_ELSE' }, 410), true, true);
+  assert.equal(ui.node('[data-nav-account]').textContent, 'Account');
+  assert.ok(!ui.events.some(e => e.type === 'geek:signed-out'));
+});

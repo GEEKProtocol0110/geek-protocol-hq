@@ -37,7 +37,7 @@ const mount = async ({ support=true, handle, prompt, walletLinked=false, platfor
   ui.document.dispatchEvent=event => { events.push(event); for(const fn of listeners.get(event.type)||[])fn(event); };
   const panel=ui.node('[data-passkeys]');
   for(const selector of ['note','list','label','wallet-help','player','device','device-help','login-area','account','player-row','new-title']) panel.append(ui.node(`[data-passkey-${selector}]`));
-  for(const selector of ['save','login','verify','logout','wallet-authorize']) panel.append(ui.node(`[data-passkey-${selector}]`,'button'));
+  for(const selector of ['save','login','verify','logout','wallet-authorize','new-guest']) panel.append(ui.node(`[data-passkey-${selector}]`,'button'));
   ui.run(source);await tick();
   return {...ui,calls,prompts,events};
 };
@@ -166,4 +166,66 @@ test('a guest sees the returning-login path and optional setup without saved-acc
   const ui=await mount();assert.equal(ui.node('[data-passkey-login-area]').hidden,false);
   assert.equal(ui.node('[data-passkey-account]').hidden,true);assert.equal(ui.node('[data-passkey-player-row]').hidden,true);
   assert.match(ui.node('[data-passkey-new-title]').textContent,/New here/);assert.equal(ui.prompts.length,0);
+});
+
+test("sign-in on a deleted account's device shows the deletion message instead of silently starting a guest", async () => {
+  const ui = await mount({ handle: path => path === '/api/session' ? json({ ok: false, code: 'ACCOUNT_DELETED', error: 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.' }, 410) : null });
+  const note = ui.node('[data-passkey-note]').textContent;
+  assert.match(note, /account was deleted/); assert.match(note, /Start a new guest/); assert.doesNotMatch(note, /Reload/);
+  assert.equal(ui.node('[data-passkey-new-guest]').hidden, false);
+  assert.ok(ui.events.some(e => e.type === 'geek:signed-out'));
+  assert.ok(ui.events.some(e => e.type === 'geek:account-deleted'));
+  assert.ok(!ui.events.some(e => e.type === 'geek:device-ready'));
+  assert.deepEqual(ui.calls.map(c => c.path), ['/api/session'], 'no status read or guest work after the deleted reply');
+});
+
+// A browser-like server: the deleted cookie gets 410 once from POST /api/session, which expires it.
+const deletedServer = ({ keepCookie = false } = {}) => {
+  const state = { cookie: 'deleted' };
+  const handle = (path, body) => {
+    if (path === '/api/session') {
+      if (state.cookie === 'deleted') { if (!keepCookie) state.cookie = null; return json({ ok: false, code: 'ACCOUNT_DELETED', error: 'This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.' }, 410); }
+      state.cookie = 'guest'; return json({ ok: true, player: { name: 'Guest Geek' } });
+    }
+    if (!body) return state.cookie === 'deleted' ? json({ ok: false, code: 'ACCOUNT_DELETED', error: 'deleted' }, 410) : state.cookie ? null : json({ ok: false, error: 'Start a player session first.' }, 401);
+    return null;
+  };
+  return { state, handle };
+};
+
+test('reloading sign-in after the deletion message does not loop: the next load is a working guest sign-in', async () => {
+  const server = deletedServer();
+  const first = await mount({ handle: server.handle });
+  assert.match(first.node('[data-passkey-note]').textContent, /account was deleted/);
+  assert.equal(server.state.cookie, null, 'the 410 expired the deleted cookie');
+  const reload = await mount({ handle: server.handle });
+  assert.equal(server.state.cookie, 'guest');
+  assert.ok(reload.events.some(e => e.type === 'geek:device-ready'));
+  assert.ok(!reload.events.some(e => e.type === 'geek:account-deleted'));
+  assert.equal(reload.node('[data-passkey-new-guest]').hidden, true);
+  assert.match(reload.node('[data-passkey-note]').textContent, /Choose Sign in/);
+});
+
+test('Start a new guest posts /api/session once and opens the normal sign-in without a reload', async () => {
+  const server = deletedServer();
+  const ui = await mount({ handle: server.handle });
+  const button = ui.node('[data-passkey-new-guest]'); assert.equal(button.hidden, false);
+  const before = ui.calls.length;
+  await button.emit('click'); await tick();
+  assert.deepEqual(ui.calls.slice(before).map(c => [c.path, c.body ? 'POST' : 'GET']), [['/api/session', 'POST'], ['/api/passkeys', 'GET']]);
+  assert.equal(server.state.cookie, 'guest'); assert.equal(button.hidden, true); assert.equal(button.disabled, false);
+  assert.ok(ui.events.some(e => e.type === 'geek:device-ready'));
+  assert.match(ui.node('[data-passkey-note]').textContent, /Choose Sign in/);
+  assert.equal(ui.node('[data-passkey-login]').disabled, false);
+});
+
+test('if the deleted cookie somehow survives, each tap is one request and the message stays (no automatic loop)', async () => {
+  const server = deletedServer({ keepCookie: true });
+  const ui = await mount({ handle: server.handle });
+  for (let i = 0; i < 2; i++) await ui.node('[data-passkey-new-guest]').emit('click');
+  await tick();
+  assert.equal(ui.calls.filter(c => c.path === '/api/session').length, 3);
+  assert.equal(ui.calls.length, 3, 'no status reads or retries beyond the taps');
+  assert.match(ui.node('[data-passkey-note]').textContent, /account was deleted/);
+  assert.equal(ui.node('[data-passkey-new-guest]').hidden, false);
 });

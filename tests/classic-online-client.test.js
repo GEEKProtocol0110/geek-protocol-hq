@@ -57,3 +57,11 @@ test('online client ends the session on 410 ACCOUNT_DELETED exactly like 401',as
  assert.equal(f.node('#game-panel').hidden,true);assert.equal(f.node('#lounge').hidden,true);assert.equal(f.node('#connect-panel').hidden,false);
  assert.equal(f.node('#notice').textContent,message);
 });
+test('entering the lounge with a deleted account explains it instead of silently connecting a new guest',async()=>{
+ const message='This Geek account was deleted and cannot be signed in to or linked again. Start a new guest profile to keep playing.';
+ override=async url=>url==='/api/session'?Response.json({ok:false,code:'ACCOUNT_DELETED',error:message},{status:410}):assert.fail('no lounge reads');
+ try{const f=client();await f.node('#connect').emit('click');await tick();
+  assert.match(f.node('#notice').textContent,/account was deleted/);assert.match(f.node('#notice').textContent,/Enter lounge again/);
+  assert.equal(f.node('#lounge').hidden,true);assert.equal(f.node('#connect-panel').hidden,false);assert.equal(f.calls.length,1);
+ }finally{override=null;}
+});

@@ -261,8 +261,12 @@ test('session refresh: deletion committing before the save does not revive the s
   const res = await call(sessionHandler, cookie, { action: 'rename', displayName: 'Revived Name' });
   assert.equal(res.statusCode, 401, JSON.stringify(res.body));
   assert.equal(await fixture.command('GET', `geek:player-name:${player}`), null, 'the deleted name is not recreated');
-  // A refresh after deletion starts an unrelated new guest instead of reusing the deleted player.
-  const next = await call(sessionHandler, cookie, {});
+  // A refresh after deletion says the account was deleted (410) and expires the cookie instead of
+  // silently starting a guest; a deliberate start without that cookie is an unrelated new guest.
+  const refused = await call(sessionHandler, cookie, {});
+  assert.equal(refused.statusCode, 410); assert.equal(refused.body.code, 'ACCOUNT_DELETED');
+  assert.match(refused.headers['Set-Cookie'], /^geek_session=; Max-Age=0;/);
+  const next = await call(sessionHandler, '', {});
   assert.equal(next.statusCode, 200);
   assert.notEqual((await sessionRecord(cookieFrom(next))).playerId, player);
   // Normal refresh and rename are unaffected.
