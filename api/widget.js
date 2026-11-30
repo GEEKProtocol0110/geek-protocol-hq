@@ -1,10 +1,13 @@
 import { createCryptoMarkets, marketHandler } from '../server/crypto-markets.js';
 import { createWidgetDownloads, releasesUrl } from '../server/widget-download.js';
+import { createTopWallets, topWalletsHandler } from '../server/top-wallets.js';
 
 const downloads = createWidgetDownloads();
 const cryptoMarkets = marketHandler(createCryptoMarkets());
+const topWallets = topWalletsHandler(createTopWallets());
 export default async function handler(req, res) {
   if (req.query?.service === 'markets') return cryptoMarkets(req, res);
+  if (req.query?.service === 'top-wallets') return topWallets(req, res);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET'); return res.status(405).end();

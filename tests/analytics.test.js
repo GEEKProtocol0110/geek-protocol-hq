@@ -90,7 +90,7 @@ test('invalid calls and a failing provider cannot interrupt learning', () => {
 
 test('every opted-in public page loads analytics and passes the production route boundary', () => {
   const config = JSON.parse(readFileSync(new URL('../docs/site-pages.json', import.meta.url), 'utf8'));
-  const excluded = new Set(['/sign-in/', '/support/', '/privacy/', '/terms/', '/tools/kaspa-widget/privacy/']);
+  const excluded = new Set(['/sign-in/', '/support/', '/top-wallets/', '/privacy/', '/terms/', '/tools/kaspa-widget/privacy/']);
   for (const page of config.pages) {
     const app = boot('https://www.geekprotocol.xyz' + page.path + '?invite=private#private');
     if (page.private || excluded.has(page.path)) {

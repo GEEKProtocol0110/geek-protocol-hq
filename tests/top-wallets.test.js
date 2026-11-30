@@ -1,0 +1,263 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { clientFixture, json } from './helpers/client-fixture.js';
+import {
+  TOP_WALLET_SOURCES, SNAPSHOT_TTL_MS, cleanLabel, createTopWallets, parseAddressNames, parseCoinSupply,
+  parseTopAddresses, topWalletsHandler, validTopWalletAddress
+} from '../server/top-wallets.js';
+import { isValidKaspaMainnetAddress } from '../server/kaspa-address.js';
+
+// Synthetic, checksum-valid mainnet addresses (cashaddr polymod as in server/kaspa-address.js).
+const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l', GEN = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n];
+const polymod = values => { let c = 1n; for (const v of values) { const top = c >> 35n; c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(v); GEN.forEach((g, i) => { if ((top >> BigInt(i)) & 1n) c ^= g; }); } return c ^ 1n; };
+const address = (n, kind = 'q', length = 61) => {
+  let x = BigInt(n) * 2654435761n + 97n, data = kind;
+  while (data.length < length - 8) { x = (x * 6364136223846793005n + 1442695040888963407n) & ((1n << 64n) - 1n); data += CHARSET[Number(x >> 59n)]; }
+  const values = [...'kaspa'].map(c => c.charCodeAt(0) & 31).concat(0, [...data].map(c => CHARSET.indexOf(c)), Array(8).fill(0));
+  const sum = polymod(values);
+  return 'kaspa:' + data + Array.from({ length: 8 }, (_, i) => CHARSET[Number((sum >> BigInt(5 * (7 - i))) & 31n)]).join('');
+};
+const ADDRS = Array.from({ length: 10000 }, (_, i) => address(i, i % 50 === 7 ? 'p' : 'q', i % 3 ? 61 : 63));
+const NOW = Date.UTC(2026, 10, 30, 1, 30);
+const topPayload = (timestamp = NOW - 30 * 60000, mutate) => {
+  const ranking = ADDRS.map((a, rank) => ({ rank, address: a, amount: rank ? 1_000_000 - rank * 90 : 2_000_000_000 }));
+  mutate?.(ranking);
+  return [{ timestamp, ranking }];
+};
+const namesPayload = () => [{ address: ADDRS[0], name: 'Example Exchange Cold Wallet' }, { address: ADDRS[3], name: '  Dev\u0000 <b>Fund</b>\u202e ' }, { address: address(20001), name: 'Not ranked' }];
+const supplyPayload = () => ({ circulatingSupply: '2783574939450536146', maxSupply: '2870403560500000000' });
+
+test('synthetic fixture addresses pass the repository checksum validator', () => {
+  for (const a of [ADDRS[0], ADDRS[1], ADDRS[7]]) assert.equal(isValidKaspaMainnetAddress(a), true, a);
+  assert.deepEqual(new Set(ADDRS.map(a => a.length)), new Set([67, 69]));
+});
+
+test('the ranking parser keeps exactly 10,000 ordered, unique, checksum-valid rows in rank order', () => {
+  const shuffled = topPayload(); shuffled[0].ranking.reverse();
+  const parsed = parseTopAddresses(shuffled, NOW);
+  assert.equal(parsed.rows.length, 10000); assert.deepEqual(parsed.rows[0], [ADDRS[0], 2_000_000_000]); assert.deepEqual(parsed.rows[9999][0], ADDRS[9999]);
+  assert.equal(parsed.snapshotAt, NOW - 30 * 60000);
+});
+
+test('the ranking parser rejects malformed snapshots instead of publishing partial data', () => {
+  const bad = {
+    count: topPayload(undefined, r => r.pop()), rankDuplicate: topPayload(undefined, r => { r[5].rank = 4; }),
+    rankRange: topPayload(undefined, r => { r[5].rank = 10000; }), checksum: topPayload(undefined, r => { r[2].address = r[2].address.slice(0, -1) + (r[2].address.endsWith('q') ? 'p' : 'q'); }),
+    markup: topPayload(undefined, r => { r[2].address = 'kaspa:<img src=x onerror=alert(1)>'; }), testnet: topPayload(undefined, r => { r[2].address = r[2].address.replace('kaspa:', 'kaspatest:'); }),
+    duplicateAddress: topPayload(undefined, r => { r[9].address = r[8].address; r[9].amount = r[8].amount; }),
+    fraction: topPayload(undefined, r => { r[9999].amount = 1.5; }), string: topPayload(undefined, r => { r[9999].amount = '5'; }),
+    negative: topPayload(undefined, r => { r[9999].amount = -1; }), overMax: topPayload(undefined, r => { r[0].amount = 30_000_000_000; }),
+    order: topPayload(undefined, r => { r[100].amount = 1_500_000; }), future: topPayload(NOW + 3600000), ancient: topPayload(0),
+    notArray: { ranking: [] }, empty: []
+  };
+  for (const [name, payload] of Object.entries(bad)) assert.throws(() => parseTopAddresses(payload, NOW), /TOP_WALLETS_INVALID/, name);
+});
+
+test('labels are sanitized text for ranked addresses only, first label wins', () => {
+  const ranked = new Set(ADDRS);
+  const labels = parseAddressNames([...namesPayload(), { address: ADDRS[0], name: 'Second label' }, { address: ADDRS[4], name: '' }, { address: ADDRS[5], name: 'x'.repeat(81) }, { address: ADDRS[6], name: 42 }, null], ranked);
+  assert.deepEqual(labels, { [ADDRS[0]]: 'Example Exchange Cold Wallet', [ADDRS[3]]: 'Dev bFund/b' });
+  assert.equal(cleanLabel('\u200bA\u2066B'), 'AB');
+  assert.throws(() => parseAddressNames({}, ranked), /TOP_WALLETS_INVALID/);
+});
+
+test('circulating supply converts sompi strings to whole KAS and rejects anything else', () => {
+  assert.equal(parseCoinSupply(supplyPayload()), 27835749394);
+  for (const bad of [{ circulatingSupply: 2783574939450536146 }, { circulatingSupply: '-1' }, { circulatingSupply: '1e18' }, { circulatingSupply: '9'.repeat(25) }, {}, null]) assert.throws(() => parseCoinSupply(bad), /TOP_WALLETS_INVALID/);
+  assert.equal(validTopWalletAddress(ADDRS[1]), true); assert.equal(validTopWalletAddress(' ' + ADDRS[1]), false); assert.equal(validTopWalletAddress(ADDRS[1].toUpperCase()), false);
+});
+
+const provider = (routes, clock) => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push(url); assert.equal(options.redirect, 'error'); assert.ok(options.signal);
+    const route = routes[url]; if (!route) throw new Error('unexpected ' + url);
+    return typeof route === 'function' ? route() : json(route);
+  };
+  return { calls, service: createTopWallets(fetchImpl, () => clock.now) };
+};
+const urls = origin => ({ top: origin + '/addresses/top?limit=1', names: origin + '/addresses/names', supply: origin + '/info/coinsupply' });
+const [primary, mirror] = TOP_WALLET_SOURCES.map(urls);
+const healthy = origin => { const u = urls(origin); return { [u.top]: topPayload(), [u.names]: namesPayload(), [u.supply]: supplyPayload() }; };
+
+test('only the two fixed sources are used; the primary wins and concurrent requests share one refresh', async () => {
+  assert.deepEqual(TOP_WALLET_SOURCES, ['https://api.kaspa.org', 'https://api.kaspa.stream']);
+  const clock = { now: NOW }, { calls, service } = provider(healthy(TOP_WALLET_SOURCES[0]), clock);
+  const [a, b] = await Promise.all([service.latest(), service.latest()]);
+  assert.equal(a.data, b.data); assert.equal(calls.length, 3);
+  assert.equal(a.data.origin, 'api.kaspa.org'); assert.equal(a.data.source, 'api.kaspa.org'); assert.equal(a.stale, false);
+  assert.equal(a.data.rows.length, 10000); assert.equal(a.data.circulatingSupplyKas, 27835749394);
+  assert.equal(a.data.labelsAvailable, true); assert.equal(Object.keys(a.data.labels).length, 2);
+  assert.equal(a.data.snapshotAt, new Date(NOW - 30 * 60000).toISOString());
+  clock.now += SNAPSHOT_TTL_MS - 1; await service.latest(); assert.equal(calls.length, 3, 'cached for an hour');
+  clock.now += 2; await service.latest(); assert.equal(calls.length, 6, 'refreshes after an hour');
+});
+
+test('each resource falls back to the mirror when the primary fails or returns invalid data', async () => {
+  const clock = { now: NOW };
+  const routes = { ...healthy(TOP_WALLET_SOURCES[1]), [primary.top]: () => new Response('busy', { status: 503 }),
+    [primary.names]: () => { throw new Error('network'); }, [primary.supply]: { circulatingSupply: 'garbage' } };
+  const { calls, service } = provider(routes, clock);
+  const { data } = await service.latest();
+  assert.equal(data.origin, 'api.kaspa.stream'); assert.equal(data.circulatingSupplyKas, 27835749394); assert.equal(Object.keys(data.labels).length, 2);
+  assert.deepEqual(calls.slice(0, 2), [primary.top, mirror.top]);
+});
+
+test('an oversize or truncated upstream body is rejected and the mirror is used', async () => {
+  const clock = { now: NOW }, huge = 'x'.repeat(3_000_001);
+  const { service } = provider({ ...healthy(TOP_WALLET_SOURCES[1]), [primary.top]: () => new Response(huge), [primary.names]: () => new Response('[{'), [primary.supply]: supplyPayload() }, clock);
+  assert.equal((await service.latest()).data.origin, 'api.kaspa.stream');
+});
+
+test('optional labels and supply degrade without inventing data', async () => {
+  const clock = { now: NOW }, fail = () => new Response('', { status: 500 });
+  const { service } = provider({ [primary.top]: topPayload(), [primary.names]: fail, [mirror.names]: fail, [primary.supply]: fail, [mirror.supply]: fail }, clock);
+  const { data } = await service.latest();
+  assert.equal(data.labelsAvailable, false); assert.deepEqual(data.labels, {}); assert.equal(data.circulatingSupplyKas, null);
+});
+
+test('a failed refresh keeps serving the last good snapshot, marked stale, and backs off', async () => {
+  const clock = { now: NOW }, routes = healthy(TOP_WALLET_SOURCES[0]);
+  const { calls, service } = provider(routes, clock);
+  const first = await service.latest();
+  for (const key of Object.keys(routes)) routes[key] = () => new Response('', { status: 502 });
+  Object.assign(routes, { [mirror.top]: routes[primary.top], [mirror.names]: routes[primary.top], [mirror.supply]: routes[primary.top] });
+  clock.now += SNAPSHOT_TTL_MS + 1;
+  const stale = await service.latest();
+  assert.equal(stale.data, first.data); assert.equal(stale.stale, true);
+  const attempts = calls.length; await service.latest(); assert.equal(calls.length, attempts, 'no retry storm during back-off');
+  clock.now += 60_001; await service.latest(); assert.ok(calls.length > attempts);
+});
+
+test('a lagging mirror never replaces a newer snapshot, and no data at all is an error', async () => {
+  const clock = { now: NOW }, routes = healthy(TOP_WALLET_SOURCES[0]);
+  const { service } = provider(routes, clock);
+  const first = await service.latest();
+  routes[primary.top] = () => new Response('', { status: 500 }); routes[mirror.top] = topPayload(NOW - 5 * 3600000);
+  Object.assign(routes, { [mirror.names]: namesPayload(), [mirror.supply]: supplyPayload() });
+  clock.now += SNAPSHOT_TTL_MS + 1;
+  assert.equal((await service.latest()).data.snapshotAt, first.data.snapshotAt);
+  const down = provider({}, { now: NOW });
+  await assert.rejects(down.service.latest(), /TOP_WALLETS_UNAVAILABLE/);
+});
+
+const capture = () => { const res = { headers: {}, code: 0, body: undefined, setHeader(k, v) { this.headers[k] = v; }, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; }, end() { return this; } }; return res; };
+
+test('the public handler is GET-only, CDN-cached for an hour, and never fabricates a ranking', async () => {
+  let contacted = false;
+  const post = capture(); await topWalletsHandler({ latest() { contacted = true; } })({ method: 'POST' }, post);
+  assert.equal(post.code, 405); assert.equal(contacted, false);
+  const data = { source: 'api.kaspa.org', rows: [] };
+  const ok = capture(); await topWalletsHandler({ latest: async () => ({ data, stale: false }) })({ method: 'GET' }, ok);
+  assert.equal(ok.code, 200); assert.equal(ok.body.ok, true); assert.equal(ok.body.stale, false);
+  assert.equal(ok.headers['Cache-Control'], 'public, max-age=0, s-maxage=3600, stale-while-revalidate=3600');
+  const stale = capture(); await topWalletsHandler({ latest: async () => ({ data, stale: true }) })({ method: 'GET' }, stale);
+  assert.match(stale.headers['Cache-Control'], /s-maxage=300/);
+  const down = capture(); await topWalletsHandler({ latest: async () => { throw new Error('down'); } })({ method: 'GET' }, down);
+  assert.equal(down.code, 503); assert.deepEqual(down.body, { ok: false, available: false }); assert.equal(down.headers['Cache-Control'], 'no-store');
+  const route = readFileSync('api/widget.js', 'utf8');
+  assert.match(route, /service === 'top-wallets'\) return topWallets\(req, res\)/);
+  assert.doesNotMatch(readFileSync('server/top-wallets.js', 'utf8'), /redis/i, 'no storage use');
+});
+
+// ---- Client ----
+const clientSource = readFileSync('public/top-wallets/assets/top-wallets.js', 'utf8');
+const served = async () => { const { data } = await provider(healthy(TOP_WALLET_SOURCES[0]), { now: NOW }).service.latest(); return JSON.parse(JSON.stringify({ ok: true, stale: false, ...data })); };
+const mount = fetchImpl => {
+  const f = clientFixture(fetchImpl);
+  f.run(clientSource);
+  const root = f.make('main'); root.dataset.topWallets = '';
+  const part = (name, tag = 'div') => { const el = f.make(tag); el.dataset['wallets' + name[0].toUpperCase() + name.slice(1)] = ''; root.append(el); return el; };
+  const els = { body: part('body', 'tbody'), status: part('status', 'p'), search: part('search', 'input'), pager: part('pager', 'nav'), page: part('page', 'span'), time: part('time', 'time'),
+    first: part('first', 'button'), prev: part('prev', 'button'), next: part('next', 'button'), last: part('last', 'button') };
+  return { f, root, els, api: f.window.GeekTopWallets };
+};
+
+test('the client fetches only the same-origin endpoint and renders 100 text-only rows per page', async () => {
+  const data = await served(); data.labels[ADDRS[1]] = '<img src=x onerror=alert(1)>';
+  const seen = [];
+  const { root, els, api } = mount(async (url, options) => { seen.push([url, options.credentials]); return json(data); });
+  const copied = [];
+  const view = await api.init({ root, fetchImpl: async (url, options) => { seen.push([url, options.credentials]); return json(data); }, clipboard: { writeText: async t => copied.push(t) } });
+  assert.equal(view.ok, true);
+  assert.deepEqual(seen, [['/api/widget?service=top-wallets', 'same-origin']]);
+  assert.equal(els.body.children.length, 100);
+  const [rank, cell, balance, share, label] = els.body.children[0].children;
+  assert.equal(rank.textContent, '1'); assert.equal(balance.textContent, '2,000,000,000'); assert.equal(share.textContent, '7.1850%');
+  assert.equal(label.textContent, 'Example Exchange Cold Wallet');
+  const [link, copy] = cell.children;
+  assert.equal(link.textContent, ADDRS[0]); assert.equal(link.href, 'https://explorer.kaspa.org/addresses/' + ADDRS[0]); assert.equal(link.rel, 'noopener noreferrer');
+  await copy.emit('click'); assert.deepEqual(copied, [ADDRS[0]]); assert.equal(copy.textContent, 'Copied');
+  assert.equal(els.body.children[1].children[4].textContent, '<img src=x onerror=alert(1)>', 'labels are text, never markup');
+  assert.equal(els.body.children[1].children[4].innerHTML, '');
+  assert.equal(els.body.children[2].children[4].textContent, '—');
+  assert.equal(els.pager.hidden, false); assert.equal(els.page.textContent, 'Page 1 of 100'); assert.equal(els.prev.disabled, true);
+  await els.last.emit('click');
+  assert.equal(els.page.textContent, 'Page 100 of 100'); assert.equal(els.body.children.at(-1).children[0].textContent, '10000');
+  assert.match(els.status.textContent, /Showing ranks 9,901–10,000 of 10,000/);
+  assert.equal(els.time.getAttribute('datetime'), data.snapshotAt);
+});
+
+test('address search keeps global ranks, ignores case and spaces, and reports no match', async () => {
+  const data = await served();
+  const { root, els, api } = mount(async () => json(data));
+  await api.init({ root, fetchImpl: async () => json(data) });
+  els.search.value = '  ' + ADDRS[4321].slice(10, 30).toUpperCase() + ' ';
+  await els.search.emit('input');
+  assert.equal(els.body.children.length, 1); assert.equal(els.body.children[0].children[0].textContent, '4322');
+  assert.equal(els.pager.hidden, true); assert.match(els.status.textContent, /1 matching address/);
+  els.search.value = 'kaspa:zzzzzzzz'; await els.search.emit('input');
+  assert.equal(els.body.children.length, 0); assert.match(els.status.textContent, /No address in the top 10,000/);
+});
+
+test('the client refuses invalid or unavailable data and shows a plain message', async () => {
+  const good = await served();
+  const variants = [
+    () => new Response('', { status: 503 }),
+    () => json({ ...good, rows: good.rows.slice(1) }),
+    () => json({ ...good, rows: good.rows.map((r, i) => i === 3 ? ['javascript:alert(1)', r[1]] : r) }),
+    () => json({ ...good, rows: good.rows.map((r, i) => i === 3 ? [r[0], 1.5] : r) }),
+    () => json({ ...good, circulatingSupplyKas: 'lots' }),
+    () => json({ ...good, labels: [] }),
+    () => { throw new Error('offline'); }
+  ];
+  for (const [i, respond] of variants.entries()) {
+    const { root, els, api } = mount(respond);
+    const view = await api.init({ root, fetchImpl: async () => respond() });
+    assert.equal(view.ok, false, String(i)); assert.equal(els.body.children.length, 0);
+    assert.match(els.status.textContent, /temporarily unavailable/);
+  }
+  const { api } = mount(async () => json(good));
+  assert.equal(api.formatShare(5, null), '—'); assert.equal(api.formatShare(1, 27835749394), '<0.0001%');
+  assert.equal(api.formatKas(290070), '290,070');
+  const noSupply = mount(async () => json({ ...good, circulatingSupplyKas: null }));
+  assert.equal((await noSupply.api.init({ root: noSupply.root, fetchImpl: async () => json({ ...good, circulatingSupplyKas: null }) })).ok, true);
+  assert.equal(noSupply.els.body.children[0].children[3].textContent, '—');
+});
+
+// ---- Page and links ----
+const html = readFileSync('public/top-wallets/index.html', 'utf8');
+const htmlFiles = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? htmlFiles(`${dir}/${e.name}`) : e.name.endsWith('.html') ? [`${dir}/${e.name}`] : []);
+
+test('the page carries the disclaimer, credits the source and uses only same-origin scripts', () => {
+  for (const phrase of ['per <em>address</em>, not per person or organization', 'A missing label says nothing about who owns an address', 'community-reviewed api.kaspa.org address names', 'whole KAS (rounded down)', 'may lag the network by about an hour', 'https://api.kaspa.org/', 'experimental']) assert.ok(html.includes(phrase), phrase);
+  assert.doesNotMatch(html, /USD|\$[0-9]/, 'no fiat values in v1');
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length > 0);
+  for (const [, attrs, inline] of scripts) { assert.match(attrs, /src="\/(?:assets|top-wallets\/assets)\//); assert.equal(inline.trim(), ''); }
+  assert.doesNotMatch(html, /kaspa:q[a-z0-9]{20,}/, 'no addresses are hard-coded in the page');
+});
+
+test('top wallets is linked from shared footers only, never from a navigation menu', () => {
+  let footers = 0;
+  for (const file of htmlFiles('public')) {
+    const page = readFileSync(file, 'utf8');
+    for (const nav of page.matchAll(/<nav\b[^>]*class="main-nav"[\s\S]*?<\/nav>/g)) assert.doesNotMatch(nav[0], /top-wallets/, file);
+    const header = page.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+    assert.doesNotMatch(header, /top-wallets/, file);
+    const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
+    if (/href="\/support\/"/.test(footer) && /class="site-footer"/.test(footer)) { assert.match(footer, /<a href="\/top-wallets\/">Top wallets<\/a><a href="\/support\/">/, file); footers++; }
+  }
+  assert.equal(footers, 19);
+});
