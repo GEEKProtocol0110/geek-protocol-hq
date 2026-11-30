@@ -2,20 +2,20 @@
   "metadata": {
     "title": "GEEK Protocol — Technology Question Bank",
     "version": "2.0.0-distinct",
-    "maintainedAt": "2026-11-08",
-    "questionCount": 1464,
-    "conceptCount": 1464,
+    "maintainedAt": "2026-11-30",
+    "questionCount": 1462,
+    "conceptCount": 1462,
     "category": "Technology",
     "difficultyDistribution": {
-      "easy": 564,
+      "easy": 562,
       "medium": 602,
       "hard": 298
     },
     "correctIndexDistribution": {
       "0": 370,
       "1": 339,
-      "2": 364,
-      "3": 391
+      "2": 363,
+      "3": 390
     },
     "schema": "correctIndex is zero-based; options contains four distinct strings",
     "reviewNotice": "Distinct active pool; retired questions are lookup-only. Source-checked items cite primary evidence and carry individual review dates. Licensed imports retain draft-needs-human-review status; automatic duplicate/schema checks do not establish factual correctness or calibrated difficulty.",
@@ -888,30 +888,6 @@
       "license": "CC BY-SA 4.0",
       "reviewStatus": "draft-needs-human-review",
       "conceptId": "TECH-0058",
-      "maintenanceCheckedAt": "2026-10-07"
-    },
-    {
-      "id": "TECH-0059",
-      "category": "Technology",
-      "prompt": "All of the following are treatments for rheumatoid arthritis EXCEPT which one?",
-      "options": [
-        "Hydroxychloroquine",
-        "Gold",
-        "Carbamazepine",
-        "Prednisone"
-      ],
-      "correctIndex": 2,
-      "difficulty": "easy",
-      "funFact": null,
-      "tags": [
-        "technology"
-      ],
-      "volatile": false,
-      "source": "https://github.com/uberspot/OpenTriviaQA",
-      "sourceFile": "source-science-technology.txt",
-      "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
-      "conceptId": "TECH-0059",
       "maintenanceCheckedAt": "2026-10-07"
     },
     {
@@ -2490,30 +2466,6 @@
       "license": "CC BY-SA 4.0",
       "reviewStatus": "draft-needs-human-review",
       "conceptId": "TECH-0150",
-      "maintenanceCheckedAt": "2026-10-07"
-    },
-    {
-      "id": "TECH-0151",
-      "category": "Technology",
-      "prompt": "During pregnancy the following symptoms happen to what part of the body: grow larger, tender, swollen, and darkened areolas.",
-      "options": [
-        "Hands",
-        "Stomach",
-        "Breast",
-        "Face"
-      ],
-      "correctIndex": 2,
-      "difficulty": "easy",
-      "funFact": null,
-      "tags": [
-        "technology"
-      ],
-      "volatile": false,
-      "source": "https://github.com/uberspot/OpenTriviaQA",
-      "sourceFile": "source-science-technology.txt",
-      "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
-      "conceptId": "TECH-0151",
       "maintenanceCheckedAt": "2026-10-07"
     },
     {

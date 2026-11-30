@@ -2,19 +2,19 @@
   "metadata": {
     "title": "GEEK Protocol — Video Games Question Bank",
     "version": "2.0.0-distinct",
-    "maintainedAt": "2026-10-28",
-    "questionCount": 601,
-    "conceptCount": 601,
+    "maintainedAt": "2026-11-30",
+    "questionCount": 600,
+    "conceptCount": 600,
     "category": "Video Games",
     "difficultyDistribution": {
-      "easy": 279,
+      "easy": 278,
       "medium": 265,
       "hard": 57
     },
     "correctIndexDistribution": {
       "0": 149,
       "1": 158,
-      "2": 150,
+      "2": 149,
       "3": 144
     },
     "schema": "correctIndex is zero-based; options contains four distinct strings",
@@ -312,30 +312,6 @@
       "license": "CC BY-SA 4.0",
       "reviewStatus": "draft-needs-human-review",
       "conceptId": "VG-0022",
-      "maintenanceCheckedAt": "2026-10-07"
-    },
-    {
-      "id": "VG-0027",
-      "category": "Video Games",
-      "prompt": "While best known as the author of The Godfather, Mario Puzo also wrote a novelization about which of the following?",
-      "options": [
-        "The Sacco-Vanzetti Case",
-        "Amerigo Vespucci",
-        "The Borgia family",
-        "The Machiavelli family"
-      ],
-      "correctIndex": 2,
-      "difficulty": "easy",
-      "funFact": null,
-      "tags": [
-        "video-games"
-      ],
-      "volatile": false,
-      "source": "https://github.com/uberspot/OpenTriviaQA",
-      "sourceFile": "source-people.txt",
-      "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
-      "conceptId": "VG-0027",
       "maintenanceCheckedAt": "2026-10-07"
     },
     {

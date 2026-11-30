@@ -2,7 +2,7 @@
   "metadata": {
     "title": "GEEK Protocol — History Question Bank",
     "version": "2.0.0-distinct",
-    "maintainedAt": "2026-10-30",
+    "maintainedAt": "2026-11-30",
     "questionCount": 1502,
     "conceptCount": 1502,
     "category": "History",
@@ -34715,17 +34715,19 @@
       "conceptId": "HIS-N-026cb667e4bc",
       "category": "History",
       "subcategory": "History",
-      "funFact": null,
+      "funFact": "Columbia launched on STS-1 on April 12, 1981, the first orbital mission of NASA’s Space Shuttle program. The question refers to the first shuttle sent into space, rather than an atmospheric test vehicle.",
       "tags": [
         "history"
       ],
       "volatile": false,
       "license": "CC BY-SA 4.0",
-      "reviewStatus": "draft-needs-human-review",
+      "reviewStatus": "source-checked",
       "maintenanceCheckedAt": "2026-10-07",
-      "source": "https://github.com/uberspot/OpenTriviaQA/blob/dcc1cdf36c2985ed5c849d1f2265c5041ffcdfb9/categories/history",
+      "source": "https://www.nasa.gov/mission/sts-1/",
       "attribution": "OpenTriviaQA contributors; normalized for GEEK Protocol.",
-      "difficulty": "easy"
+      "difficulty": "easy",
+      "originalSource": "https://github.com/uberspot/OpenTriviaQA/blob/dcc1cdf36c2985ed5c849d1f2265c5041ffcdfb9/categories/history",
+      "reviewedAt": "2026-11-30"
     },
     {
       "prompt": "What was the original height of the Great Pyramid?",

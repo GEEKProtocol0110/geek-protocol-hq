@@ -2,7 +2,7 @@
 
 Generated from the maintained JSON by `npm run continuity:write`. Update the source record, then regenerate. [Start Here](../../START-HERE.md).
 
-Record date: 2026-11-29. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
+Record date: 2026-11-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
 
 ## Last verified product release
 
@@ -10,24 +10,24 @@ Record date: 2026-11-29. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 ## Current checkout counts
 
-8,218 active ranked-eligible questions, plus 214 practice-only unranked draft questions (not ranked-eligible, not source-checked); 809 recorded internal source reviews; 7,191 further reviews needed across eight targets. 537 Study concepts and 4 Quest chapters. These are local code counts, not independent educational certification.
+8,213 active ranked-eligible questions, plus 214 practice-only unranked draft questions (not ranked-eligible, not source-checked); 810 recorded internal source reviews; 7,190 further reviews needed across eight targets. 537 Study concepts and 4 Quest chapters. These are local code counts, not independent educational certification.
 
 | Category | Active | Recorded reviews | Still needed |
 | --- | --- | --- | --- |
 | Kaspa | 866 | 766 | 234 |
-| Video games | 601 | 0 | 1000 |
+| Video games | 600 | 0 | 1000 |
 | Science fiction | 514 | 0 | 1000 |
-| Technology | 1479 | 28 | 972 |
+| Technology | 1477 | 28 | 972 |
 | Movies | 1490 | 5 | 995 |
-| History | 1502 | 9 | 991 |
-| Comics | 412 | 1 | 999 |
+| History | 1502 | 10 | 990 |
+| Comics | 410 | 1 | 999 |
 | Pop culture | 1568 | 0 | 1000 |
 
 ## Current work and pickup
 
-**AUTH-008: source-candidate.** Validate wallet request origins before consuming fresh passkey grants or issued wallet challenges.
+**BANK-009: source-candidate.** Advance existing-bank review on current main without importing the held private-ranked runtime; verify a seven-item editorial batch and review queue.
 
-Next task: **AUTH-008**. Publish the checked candidate and inspect exact-head CI. Keep broader profile/game/economy deletion guards and physical-device acceptance separate.
+Next task: **BANK-009**. Review the main-based existing-bank triage tools and November 30 seven-item batch; continue bounded source/semantic/category checks across all categories. Keep #286/#200 private-ranked integration and cutover separate.
 
 ## Holds
 

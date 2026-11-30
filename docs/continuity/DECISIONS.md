@@ -423,3 +423,13 @@ Replace the standalone logo hero with the founder-selected neon GIGA holding a m
 Basis: Founder November 28 supplied 1000004720.jpg and requested this GIGA with the map and Kaspa logo. This supersedes the hero asset choice in DR-042 only; no broad character-art production is resumed.
 
 Evidence: [docs/HOME-GIGA-MAP.md](../../docs/HOME-GIGA-MAP.md), [public/index.html](../../public/index.html), [public/assets/home.css](../../public/assets/home.css). Supersedes DR-042.
+
+## DR-040: Reuse and audit the published bank for Alpha; keep token competition on a private path
+
+**founder-direction** · 2026-11-13.
+
+Retain and audit the existing question corpus for learning and openly known-question Alpha rankings. Build fresh confidential content incrementally for future token-bearing competition; published content is not made secret retroactively. Keep CCE review targets and payout/cutover approval separate.
+
+Basis: Founder questioned unnecessary replacement authoring and explicitly instructed Do it after the reuse/public-Alpha and future-private-competition proposal.
+
+Evidence: [docs/EXISTING-BANK-REUSE-AND-REVIEW.md](../../docs/EXISTING-BANK-REUSE-AND-REVIEW.md), [server/question-audit/review-queue.json](../../server/question-audit/review-queue.json), [server/mainnet-payout.js](../../server/mainnet-payout.js).

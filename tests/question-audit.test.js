@@ -188,3 +188,30 @@ test('risk-triaged Technology rows stay lookup-only and the duplicate excludes i
   assert.ok((await selectRoundQuestionIds('technology',1,excluded)).includes(survivor.id));
   await assert.rejects(selectRoundQuestionIds('technology',1,[...excluded,old.id]),/QUESTION_POOL_EXHAUSTED/);
 });
+
+test('November 30 review preserves grading and excludes inverse actor duplicates after an old run', async () => {
+  const ledger = JSON.parse(readFileSync('server/question-audit/existing-bank-2026-11-30.json', 'utf8'));
+  assert.equal(ledger.retirements.length, 5);
+  for (const item of ledger.retirements) {
+    const bank = loadQuestionBank(item.category), old = bank.byId.get(item.id);
+    assert.equal(gradingHash(old), item.gradingHash);
+    assert.equal(old.retiredReason, 'editorial-' + item.reason);
+    assert.ok(!bank.questions.some(q => q.id === old.id));
+  }
+  const confirmed = ledger.retained[0], history = loadQuestionBank(confirmed.category).byId.get(confirmed.id);
+  assert.equal(gradingHash(history), confirmed.gradingHash);
+  assert.equal(history.source, confirmed.source);
+  assert.equal(history.reviewStatus, 'source-checked');
+  assert.equal(history.reviewedAt, ledger.reviewedAt);
+  assert.ok(history.originalSource.includes('OpenTriviaQA'));
+  const comics = loadQuestionBank('comics'), old = comics.byId.get('COM-N-28ebb209fadf');
+  const survivor = comics.byId.get('COM-0328');
+  assert.equal(old.conceptId, survivor.conceptId);
+  assert.equal(survivor.reviewStatus, 'draft-needs-human-review');
+  assert.equal(gradingHash(survivor), ledger.retainedDrafts[0].gradingHash);
+  const controls = comics.questions.filter(q => !q.practiceOnly && q.difficulty === survivor.difficulty && q.id !== survivor.id).slice(0, 9);
+  const allowed = new Set([survivor.id, ...controls.map(q => q.id)]);
+  const excluded = comics.questions.filter(q => q.difficulty === survivor.difficulty && !allowed.has(q.id)).map(q => q.id);
+  assert.ok((await selectRoundQuestionIds('comics', 1, excluded)).includes(survivor.id));
+  await assert.rejects(selectRoundQuestionIds('comics', 1, [...excluded, old.id]), /QUESTION_POOL_EXHAUSTED/);
+});

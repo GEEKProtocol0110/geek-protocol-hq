@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "priorityOrder": [
     "P0",
     "P1",
@@ -86,7 +86,7 @@
       "status": "active",
       "title": "Audit every question category before treating counts as quality",
       "owner": "Content maintainer; independent editor unassigned",
-      "nextAction": "Review the November 8 risk-triage candidate and exact-head CI, then continue unflagged rows across categories.",
+      "nextAction": "Review the main-based existing-bank triage tools and November 30 seven-item batch; continue bounded source/semantic/category checks across all categories. Keep #286/#200 private-ranked integration and cutover separate.",
       "acceptance": [
         "All active identities have a recorded audit disposition; screening and factual review coverage are distinguished.",
         "Semantic duplicates, inverse/paraphrased facts, key/distractor ambiguity, missing media/context, encoding, taxonomy, dates/editions and licensing are reviewed, including unflagged imports.",
@@ -114,7 +114,12 @@
         "server/question-audit/technology-2026-11-06.json",
         "docs/TECHNOLOGY-QUESTION-REVIEW-2026-11-07.md",
         "docs/TECHNOLOGY-QUESTION-REVIEW-2026-11-08.md",
-        "docs/TECHNOLOGY-RISK-REVIEW-2026-11-08.md"
+        "docs/TECHNOLOGY-RISK-REVIEW-2026-11-08.md",
+        "docs/EXISTING-BANK-REUSE-AND-REVIEW.md",
+        "scripts/question-review-queue.mjs",
+        "server/question-audit/review-queue.json",
+        "server/question-audit/existing-bank-2026-11-30.json",
+        "docs/EXISTING-BANK-REVIEW-2026-11-30.md"
       ],
       "validationEvidence": [
         "Initial full-bank screen: 8,371 baseline active / 864 recorded checks / 7,507 drafts; 33 candidate pairs, 26 within and seven cross-category. Internal triage: 15 duplicate retirements, ten retained distinct objectives, four scope and four category decisions outstanding. Candidate: 8,356 active / 7,492 drafts; 76 encoding and four time-wording signals. No factual certification added.",
@@ -130,7 +135,8 @@
         "November 1 #209 correction: retired the older overlapping Joker debut objective and linked its historical concept to the clearer practice-only replacement. All 12,859 grading tuples and all 4,421 prior retired objects from current main are unchanged. The deterministic alias regression passes, including future-eligibility simulation. Combined corpus after #212/#208: 8,438 active rows, 210 practice-only, 8,228 ranked-eligible; 800 meet readiness review criteria. Seventy-five active authorship holds plus one retired unresolved-authorship row remain; this is not authorship clearance or full-bank factual certification.",
         "Final combined local npm run verify passed with native Redis 7.4.2: 718 HQ tests and nine offline signer tests, zero failures/skips; 311 security assertions and all question/generated-data, collection/archive, repository, economy, continuity and site checks. Focused audit regression suite passed 11/11. Post-evidence continuity generation/check and whitespace checks passed. Fresh published-head CI is required before merge.",
         "November 6 candidate reviews six Technology identities: three exact-grading confirmations and three corrected practice-only drafts. Static active count stays 8,438; ranked-eligible 8,225; practice-only 213; recorded eligible reviews 803; target deficit 7,197. Primary evidence comes from Microsoft, USB-IF, IBM and Corsair; no independent certification or new-draft eligibility. Final checks recorded in the scoped PR.",
-        "Full local npm run verify passed on Node 24.22.1 with native Redis 7.0.15: 755 HQ tests plus nine offline signer checks (764 total), zero failures/skips; 311 security assertions and bank/schema/similarity/catalog/readiness/audit, collection/archive, repository, economy, continuity, site and whitepaper checks. Focused audit tests passed 13/13. Separate baseline comparison preserves all 12,888 historical grading tuples and all 4,450 previously retired objects unchanged; exactly three new identities and three retirement records are added. Fresh published-head CI remains required."
+        "Full local npm run verify passed on Node 24.22.1 with native Redis 7.0.15: 755 HQ tests plus nine offline signer checks (764 total), zero failures/skips; 311 security assertions and bank/schema/similarity/catalog/readiness/audit, collection/archive, repository, economy, continuity, site and whitepaper checks. Focused audit tests passed 13/13. Separate baseline comparison preserves all 12,888 historical grading tuples and all 4,450 previously retired objects unchanged; exactly three new identities and three retirement records are added. Fresh published-head CI remains required.",
+        "November 30 main-based candidate: 1097 application tests with required isolated Redis 7.2.5/concurrency two and 18 offline signer checks pass (1115 total), zero failures/skips. All supporting verify components and directory checks pass, including 341 security assertions. Seventeen focused audit/queue checks pass; a deliberately stale queue is rejected. A separate baseline comparison preserves all 12892 historical grading tuples, 4460 prior retired objects and 8426 untouched active objects, with no new identities. Five originals become lookup-only and one retained question receives source-check metadata/explanation. Hosted exact-head and independent review remain separate."
       ],
       "releaseEvidence": [
         "PR #176 merged as ff422a5960f3c73c76987e34789c86ad2c83140d with checked tree 557e22fdc6e3d7c24e25281726bb43f8eca4ed5e and head a6b7837d425ffa3d6ddaed9e35cd7041b43cbf37. Exact-head Security verification 40622819782 and Vercel statuses passed; no submitted reviews/threads. Production dpl_5jFJuwqqeVCWH59AXqkiUpwRaEDA is READY on that merge with both canonical domains assigned. Five canonical reads passed: held/no-store readiness at 8,356 active / 864 recorded checks / 7,492 drafts; matching eight-category counts; unchanged 11-topic/537-concept Study; server-only audit path 404; and server-only bank path 404 without internal content. Full 708 HQ plus nine offline signer tests (717), zero failures/skips, and 311 security assertions passed. Fifteen duplicate drafts retired with historical grading/aliases retained. Screening is not independent or complete factual approval.",

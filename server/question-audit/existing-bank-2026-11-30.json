@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-11-30",
+  "dateBasis": "America/Detroit",
+  "task": "BANK-009",
+  "reviewKind": "internal-existing-bank-risk-triage",
+  "independentReview": false,
+  "baselineCommit": "8012b86b91a35d06a883c8ddf66a7289989e2b39",
+  "scope": "Seven existing identities: five lookup-only retirements, one exact-grading primary-source confirmation and one unchanged draft survivor. No new questions or replacement padding.",
+  "retirements": [
+    {
+      "category": "video-games",
+      "id": "VG-0027",
+      "reason": "off-category",
+      "note": "This asks about Mario Puzo and a historical novel, with no video-game subject or adaptation context. Retire from Video Games; no claim that the original answer is false.",
+      "source": "https://www.penguinrandomhouse.com/books/749034/los-borgia-la-familia-es-lo-primero--the-family-by-mario-puzo/",
+      "gradingHash": "7bb136a67494478ee3f550d9d9eedfd1abd80da97fc2dff5b7649cb284550db6",
+      "canonicalId": "VG-0027",
+      "disposition": "retired-lookup-only"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-0059",
+      "reason": "off-category",
+      "note": "An unscoped clinical treatment-choice question has no technology, device or computing learning objective. Retire from Technology without certifying its medical answer or advising treatment.",
+      "gradingHash": "a081c37846308c69e1555bf3e1cce6c8298e0593cfbea4720815b0cce2621d71",
+      "canonicalId": "TECH-0059",
+      "disposition": "retired-lookup-only"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-0151",
+      "reason": "off-category",
+      "note": "This asks only about pregnancy symptoms/anatomy, not a technology or device. Retire from Technology without asserting that the clinical description is medically validated.",
+      "gradingHash": "a02bbf4168d2915af3c054a3fa1edd6ff77154ea45c8be174632fcb77a65d657",
+      "canonicalId": "TECH-0151",
+      "disposition": "retired-lookup-only"
+    },
+    {
+      "category": "comics",
+      "id": "COM-0079",
+      "reason": "missing-context",
+      "note": "The stem says first Superman movie but keys Christopher Reeve. Earlier theatrical serials and the 1951 feature make that scope unreliable; the Reeve answer needs an explicit 1978 title. Retire without rewriting saved grading.",
+      "source": "https://catalog.afi.com/Catalog/moviedetails/50320",
+      "supportingSources": [
+        "https://www.dc.com/movies/superman-1978"
+      ],
+      "gradingHash": "3607ff6b7b229f6d20cc515b55e5c98883f5e801dc515a1cd24f4e84fd2714dd",
+      "canonicalId": "COM-0079",
+      "disposition": "retired-lookup-only"
+    },
+    {
+      "category": "comics",
+      "id": "COM-N-28ebb209fadf",
+      "reason": "semantic-duplicate",
+      "canonicalId": "COM-0328",
+      "note": "Inverts the same Marlon Brando/Jor-El/1978 Superman relationship already tested by COM-0328. Keep one existing draft concept rather than count both as distinct knowledge.",
+      "gradingHash": "96df3471b5c6b8c9b568907d5b3997dc7682719b7870b99b1710d3ef2664359f",
+      "disposition": "retired-lookup-only"
+    }
+  ],
+  "retained": [
+    {
+      "category": "history",
+      "id": "HIS-N-026cb667e4bc",
+      "gradingHash": "b8819eae1ffcb1539649daf17ee9e145ce41cd8b3203df8465e7a764b8812716",
+      "source": "https://www.nasa.gov/mission/sts-1/",
+      "sourceClaim": "NASA identifies Columbia and the April 12, 1981 launch as its first Space Shuttle mission.",
+      "distractorReview": [
+        "Columbia is the orbiter named by NASA for STS-1.",
+        "Enterprise is not the orbiter named for the first orbital mission.",
+        "Atlantis is not the orbiter named for STS-1.",
+        "Challenger is not the orbiter named for STS-1."
+      ],
+      "contextDecision": "Exact prompt, options, answer, provenance/license and provisional imported difficulty preserved; original source retained. Internal source review only."
+    }
+  ],
+  "retainedDrafts": [
+    {
+      "category": "comics",
+      "id": "COM-0328",
+      "gradingHash": "427be351db163890c12d933f7f3e8d564381c8f590dcd3a5568f76a8d4dea468",
+      "disposition": "draft-needs-human-review",
+      "note": "Retained unchanged as the single actor/character objective. No source-check promotion is implied by consolidating an inverse duplicate."
+    }
+  ],
+  "limits": "Category decisions are editorial judgments, not medical factual certification. Signals do not automatically approve or retire content. Difficulty remains provisional and independent editing is unassigned."
+}
