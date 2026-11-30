@@ -24,7 +24,9 @@ import { questKey } from './quest.js';
 import { questChapters } from '../public/quest/assets/chapter.js';
 import { challengeConfigs, challengePeriod } from './challenge-periods.js';
 
-export const deletedPlayerKey = playerId => `geek:player-deleted:v1:${playerId}`;
+import { deletedPlayerKey } from './deletion-guard.js';
+
+export { deletedPlayerKey };
 export const DELETION_CONFIRMATION = 'DELETE';
 // Longer than the session cookie, so no surviving cookie can outlive the tombstone.
 export const TOMBSTONE_TTL = sessionTtl + 60 * 60 * 24 * 15;

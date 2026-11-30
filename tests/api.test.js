@@ -183,7 +183,8 @@ const execute = (command) => {
       return execute(['INCR', args[2]]);
     }
     if (String(args[0]).includes('geek-session-save-v1')) {
-      const [sessionKey,nameKey] = args.slice(2,4), [previous,next,ttl,name,action] = args.slice(4);
+      const count = Number(args[1]), [sessionKey,nameKey,deletedKey] = args.slice(2,2+count), [previous,next,ttl,name,action] = args.slice(2+count);
+      if (deletedKey && strings.has(deletedKey)) return 'MISSING';
       const current = strings.get(sessionKey);
       if (previous && current === undefined) return 'MISSING';
       if (previous ? current !== previous : current !== undefined) return 'CHANGED';
