@@ -1,10 +1,12 @@
 import { createCryptoMarkets, marketHandler } from '../server/crypto-markets.js';
 import { createWidgetDownloads, releasesUrl } from '../server/widget-download.js';
 import { createTopWallets, topWalletsHandler, widgetServiceRoute } from '../server/top-wallets.js';
+import { createGeekHolders } from '../server/geek-holders.js';
 
 const downloads = createWidgetDownloads();
 const cryptoMarkets = marketHandler(createCryptoMarkets());
 const topWallets = topWalletsHandler(createTopWallets());
+const geekHolders = topWalletsHandler(createGeekHolders(), 'top-geek-wallets');
 export default async function handler(req, res) {
   const route = widgetServiceRoute(req);
   if (route === 'duplicate') {
@@ -13,6 +15,7 @@ export default async function handler(req, res) {
   }
   if (route === 'markets') return cryptoMarkets(req, res);
   if (route === 'top-wallets') return topWallets(req, res);
+  if (route === 'top-geek-wallets') return geekHolders(req, res);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET'); return res.status(405).end();

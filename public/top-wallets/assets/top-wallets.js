@@ -7,6 +7,15 @@
   const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
   const formatKas = amount => whole.format(amount);
+  const RAW = /^(?:0|[1-9][0-9]{0,19})$/;
+  const formatGeek = amount => {
+    const value = BigInt(amount), fraction = String(value % 100000000n).padStart(8, '0').replace(/0+$/, '');
+    return whole.format(value / 100000000n) + (fraction ? '.' + fraction : '');
+  };
+  const geekShare = (amount, supply) => {
+    const scaled = BigInt(amount) * 1000000n / BigInt(supply);
+    return scaled === 0n ? '<0.0001%' : (Number(scaled) / 10000).toFixed(4) + '%';
+  };
   const formatShare = (amount, supply) => {
     if (!Number.isFinite(supply) || supply <= 0) return '—';
     const share = amount / supply * 100;
@@ -18,6 +27,21 @@
     if (data.circulatingSupplyKas !== null && !(Number.isSafeInteger(data.circulatingSupplyKas) && data.circulatingSupplyKas > 0)) return false;
     if (!data.labels || typeof data.labels !== 'object' || Array.isArray(data.labels)) return false;
     return data.rows.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === 'string' && ADDRESS.test(row[0]) && Number.isSafeInteger(row[1]) && row[1] >= 0);
+  };
+  const validGeekSnapshot = data => {
+    if (!data || data.ok !== true || data.asset !== 'geek' || !RAW.test(data.mintedRaw) || typeof data.mintedRaw !== 'string' ||
+        BigInt(data.mintedRaw) <= 0n || BigInt(data.mintedRaw) > 14400000000000000000n ||
+        !Number.isSafeInteger(data.holderTotal) || data.holderTotal <= 0 || !Number.isFinite(Date.parse(data.fetchedAt)) ||
+        !Array.isArray(data.rows) || data.rows.length !== Math.min(100, data.holderTotal) ||
+        !data.labels || typeof data.labels !== 'object' || Array.isArray(data.labels)) return false;
+    const seen = new Set(); let previous = BigInt(data.mintedRaw), total = 0n;
+    return data.rows.every(row => {
+      if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== 'string' || !ADDRESS.test(row[0]) || seen.has(row[0]) || typeof row[1] !== 'string' || !RAW.test(row[1])) return false;
+      const amount = BigInt(row[1]);
+      if (amount <= 0n || amount > previous) return false;
+      previous = amount; total += amount; seen.add(row[0]);
+      return total <= BigInt(data.mintedRaw);
+    });
   };
   const normalizeQuery = value => String(value || '').trim().toLowerCase().replace(/\s+/g, '');
   // A pasted on-screen form ("kaspa:qpz2…uk5a", "qpz2v…uk5a", "...") matches by its start and end.
@@ -43,7 +67,8 @@
   const COPY_RESET_MS = 2000;
   const formatSnapshot = date => date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 
-  const init = async ({ root, fetchImpl = fetch, clipboard } = {}) => {
+  const init = async ({ root, fetchImpl = fetch, clipboard, asset = 'kaspa' } = {}) => {
+    const geek = asset === 'geek';
     const find = name => root.querySelector(`[data-wallets-${name}]`);
     const body = find('body'), status = find('status'), search = find('search'), pager = find('pager'), label = find('page'), time = find('time');
     const announce = find('announce'), scroller = find('scroll'), clear = find('clear');
@@ -56,15 +81,15 @@
     };
     let data;
     try {
-      const response = await fetchImpl(ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const response = await fetchImpl(geek ? '/api/widget/?service=top-geek-wallets' : ENDPOINT, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('unavailable');
       data = await response.json();
-      if (!validSnapshot(data)) throw new Error('invalid');
+      if (!(geek ? validGeekSnapshot(data) : validSnapshot(data))) throw new Error('invalid');
     } catch {
       status.textContent = 'The top wallets snapshot is temporarily unavailable. Try again in a few minutes.';
       return { ok: false };
     }
-    const labels = data.labels, supply = data.circulatingSupplyKas;
+    const labels = data.labels, supply = geek ? data.mintedRaw : data.circulatingSupplyKas;
     let matches = filterRows(data.rows, ''), page = 1;
     const resets = new WeakMap();
     const copy = async (address, button, rank) => {
@@ -99,7 +124,9 @@
         const name = Object.hasOwn(labels, row.address) && typeof labels[row.address] === 'string' ? labels[row.address] : '';
         // Phones hide the Label column and show the label under the address instead.
         if (name) cell.append(node('div', name, 'wallets-inline-label'));
-        tr.append(node('td', String(row.rank), 'wallets-number'), cell, node('td', formatKas(row.amount), 'wallets-number'), node('td', formatShare(row.amount, supply), 'wallets-number'), node('td', name || '—', name ? 'wallets-label' : 'wallets-unlabeled'));
+        const balance = node('td', geek ? formatGeek(row.amount) : formatKas(row.amount), 'wallets-number');
+        if (geek) balance.classList.toggle('wallets-token-balance', true);
+        tr.append(node('td', String(row.rank), 'wallets-number'), cell, balance, node('td', geek ? geekShare(row.amount, supply) : formatShare(row.amount, supply), 'wallets-number'), node('td', name || '—', name ? 'wallets-label' : 'wallets-unlabeled'));
         return tr;
       }));
       pager.hidden = matches.length <= PAGE;
@@ -108,8 +135,8 @@
       buttons.next.disabled = buttons.last.disabled = page >= pages;
       const query = normalizeQuery(search.value);
       status.textContent = query
-        ? (matches.length ? `${whole.format(matches.length)} matching ${matches.length === 1 ? 'address' : 'addresses'}.` : 'No address in the top 10,000 matches that search.')
-        : `Showing ranks ${whole.format((page - 1) * PAGE + 1)}–${whole.format(Math.min(page * PAGE, matches.length))} of ${whole.format(matches.length)}.`;
+        ? (matches.length ? `${whole.format(matches.length)} matching ${matches.length === 1 ? 'address' : 'addresses'}.` : `No address in the ${geek ? 'published GEEK holder list' : 'top 10,000'} matches that search.`)
+        : `Showing ranks ${whole.format((page - 1) * PAGE + 1)}–${whole.format(Math.min(page * PAGE, matches.length))} of ${whole.format(matches.length)}.${geek ? ` ${whole.format(data.holderTotal)} addresses reported by the indexer; only its top ${data.rows.length} are available here.` : ''}`;
     };
     // Page changes bring the top of the table back into view (instantly under reduced motion).
     const go = (next, from) => {
@@ -128,14 +155,33 @@
     search.addEventListener('input', update);
     clear?.addEventListener('click', () => { search.value = ''; update(); search.focus(); });
     search.disabled = false;
-    const snapshot = new Date(data.snapshotAt);
+    const snapshot = new Date(geek ? data.fetchedAt : data.snapshotAt);
     time.setAttribute('datetime', snapshot.toISOString());
     time.textContent = formatSnapshot(snapshot) + (data.stale ? ' (latest refresh failed; showing the last good snapshot)' : '');
     render();
     return { ok: true, render, go };
   };
 
-  window.GeekTopWallets = { init, validSnapshot, filterRows, formatKas, formatShare, pageCount, shortAddress, mediumAddress, formatSnapshot, ENDPOINT, PAGE, COPY_RESET_MS };
+  // Each panel initializes at most once, on demand. Switching retains search/page
+  // state and cannot attach duplicate listeners or mix one asset's rows with another.
+  const initPage = ({ root, fetchImpl = fetch } = {}) => {
+    const buttons = [...root.querySelectorAll('[data-wallets-asset]')];
+    const panels = [...root.querySelectorAll('[data-wallets-panel]')];
+    const initialized = new Map();
+    const select = asset => {
+      if (!['geek', 'kaspa'].includes(asset)) return;
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.walletsAsset === asset));
+      for (const panel of panels) panel.hidden = panel.dataset.walletsPanel !== asset;
+      const skip = document.querySelector('[data-wallets-skip]');
+      if (skip) skip.setAttribute('href', asset === 'geek' ? '#wallets-table' : '#wallets-table-kaspa');
+      const panel = panels.find(p => p.dataset.walletsPanel === asset);
+      if (panel && !initialized.has(asset)) initialized.set(asset, init({ root: panel, asset, fetchImpl }));
+      return initialized.get(asset);
+    };
+    for (const button of buttons) button.addEventListener('click', () => select(button.dataset.walletsAsset));
+    return { select, ready: select('geek') };
+  };
+  window.GeekTopWallets = { init, initPage, validSnapshot, validGeekSnapshot, formatGeek, geekShare, filterRows, formatKas, formatShare, pageCount, shortAddress, mediumAddress, formatSnapshot, ENDPOINT, PAGE, COPY_RESET_MS };
   const root = document.querySelector('[data-top-wallets]');
-  if (root && root.tagName) document.addEventListener('DOMContentLoaded', () => init({ root }));
+  if (root && root.tagName) document.addEventListener('DOMContentLoaded', () => initPage({ root }));
 })();

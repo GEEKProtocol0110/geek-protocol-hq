@@ -107,7 +107,7 @@ export function parseCoinSupply(payload) {
   return kas;
 }
 
-const readJson = async (fetchImpl, url, limit) => {
+export const readTopWalletJson = async (fetchImpl, url, limit) => {
   const response = await fetchImpl(url, { headers: { Accept: 'application/json', 'User-Agent': 'GeekProtocol-TopWallets/1' }, redirect: 'error', signal: AbortSignal.timeout(6_000) });
   if (!response.ok || !response.body) { await response.body?.cancel().catch(() => {}); throw new Error('TOP_WALLETS_UPSTREAM'); }
   const reader = response.body.getReader(), chunks = []; let size = 0;
@@ -124,7 +124,7 @@ const readJson = async (fetchImpl, url, limit) => {
 // Try each fixed source in order; the first valid answer wins.
 const firstValid = async (fetchImpl, path, limit, parse, sources = TOP_WALLET_SOURCES) => {
   for (const origin of sources) {
-    try { return { value: parse(await readJson(fetchImpl, origin + path, limit)), origin }; } catch { /* next source */ }
+    try { return { value: parse(await readTopWalletJson(fetchImpl, origin + path, limit)), origin }; } catch { /* next source */ }
   }
   throw new Error('TOP_WALLETS_UNAVAILABLE');
 };
@@ -169,12 +169,12 @@ export function createTopWallets(fetchImpl = fetch, now = Date.now) {
 export const TOP_WALLETS_QUERY = 'service=top-wallets';
 // LOW-1: the CDN keys on the full URL, so only the one canonical query is served.
 // Extra, repeated or differently encoded parameters get a small 400 and never reach upstream.
-export const exactTopWalletsQuery = req => {
+export const exactTopWalletsQuery = (req, service = 'top-wallets') => {
   const url = String(req?.url || '');
   const mark = url.indexOf('?');
-  if (mark < 0 || url.slice(mark + 1) !== TOP_WALLETS_QUERY) return false;
+  if (mark < 0 || url.slice(mark + 1) !== 'service=' + service) return false;
   const query = req.query || {};
-  return Object.keys(query).length === 1 && query.service === 'top-wallets';
+  return Object.keys(query).length === 1 && query.service === service;
 };
 
 // LOW-E: routing for /api/widget and /api/widget/. Anything that names the service more than
@@ -206,17 +206,18 @@ export const widgetServiceRoute = req => {
   const parsedValues = Object.keys(query).filter(key => serviceName(key) === 'service').flatMap(key => [].concat(query[key]));
   if (rawValues.length > 1 || parsedValues.length > 1) return 'duplicate';
   if ([...rawValues, ...parsedValues].some(value => serviceName(value) === 'top-wallets')) return 'top-wallets';
+  if ([...rawValues, ...parsedValues].some(value => serviceName(value) === 'top-geek-wallets')) return 'top-geek-wallets';
   if (query.service === 'markets') return 'markets';
   return 'downloads';
 };
 
-export function topWalletsHandler(service) {
+export function topWalletsHandler(service, serviceName = 'top-wallets') {
   return async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).end(); }
-    if (!exactTopWalletsQuery(req)) {
+    if (!exactTopWalletsQuery(req, serviceName)) {
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(400).json({ ok: false, error: 'Use /api/widget?service=top-wallets with no other parameters.' });
+      return res.status(400).json({ ok: false, error: `Use /api/widget?service=${serviceName} with no other parameters.` });
     }
     try {
       const { data, stale } = await service.latest();
