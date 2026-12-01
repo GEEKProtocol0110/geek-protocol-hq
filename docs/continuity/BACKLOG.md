@@ -115,6 +115,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-039 | P1 | needs-evidence | Use the founder-selected GIGA map and Kaspa emblem on the homepage | Maintainer implements the authorized artwork placement; founder confirms physical-device appearance |
 | UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
 | AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
+| ECO-010 | P2 | in-progress | Show GEEK token holders alongside Kaspa and provide Bitcoin ranking access | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1774,3 +1775,19 @@ Acceptance:
 - Real-Redis regressions fail against unchanged main and pass with the fix; full repository verification and exact published-head checks are recorded separately from release and actual-device acceptance.
 
 Evidence/specification: [docs/WALLET-PROOF-ORIGIN-ORDER.md](../../docs/WALLET-PROOF-ORIGIN-ORDER.md), [server/identity.js](../../server/identity.js), [tests/passkeys.test.js](../../tests/passkeys.test.js), [tests/exact-origins.test.js](../../tests/exact-origins.test.js).
+
+## ECO-010: Show GEEK token holders alongside Kaspa and provide Bitcoin ranking access
+
+**P2 / in-progress.** Owner: Maintainer implements and verifies; founder reviews release; independent reviewer unassigned. Dependencies: none.
+
+Next action: Publish the fully checked source candidate and inspect exact-head CI/previews. Native Bitcoin feed integration and physical-phone acceptance remain separate.
+
+Acceptance:
+
+- GEEK is the initial view, pinned to the original KRC-20 deployment, with precise balances, explicit minted-supply percentages and burn-address identification.
+- Retain Kaspa top 10,000, full-address search/copy, safe links, footer-only discovery and independent per-asset state.
+- Offer a clearly external Bitcoin ranking while a reliable cost-approved native feed is unavailable; no new subscription or credentials.
+- Reject malformed, partial or wrong-token payloads and noncanonical queries; preserve bounded caching, failure behavior and existing widget routes.
+- Record local checks, exact-head checks, merge/deploy and real-device acceptance as distinct evidence.
+
+Evidence/specification: [docs/TOP-WALLETS-ASSETS.md](../../docs/TOP-WALLETS-ASSETS.md), [server/geek-holders.js](../../server/geek-holders.js), [server/top-wallets.js](../../server/top-wallets.js), [public/top-wallets/index.html](../../public/top-wallets/index.html), [public/top-wallets/assets/top-wallets.js](../../public/top-wallets/assets/top-wallets.js), [tests/geek-holders.test.js](../../tests/geek-holders.test.js).

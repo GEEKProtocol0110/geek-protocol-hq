@@ -258,11 +258,11 @@
     {
       "file": "public/top-wallets/index.html",
       "path": "/top-wallets/",
-      "title": "Kaspa Top Wallets \u2014 Top 10,000 Addresses by Balance \u2014 Geek Protocol",
-      "description": "The 10,000 Kaspa addresses with the largest KAS balances from an hourly api.kaspa.org snapshot, with share of circulating supply and unverified api.kaspa.org labels.",
+      "title": "Top Wallets \u2014 GEEK Holders, Kaspa & Bitcoin \u2014 Geek Protocol",
+      "description": "Explore the top GEEK KRC-20 holders, the 10,000 largest Kaspa addresses, and an external Bitcoin rich list. Public address rankings with searchable on-site snapshots.",
       "index": true,
       "private": false,
-      "lastmod": "2026-11-29"
+      "lastmod": "2026-11-30"
     },
     {
       "file": "public/tools/index.html",

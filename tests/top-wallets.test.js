@@ -429,7 +429,7 @@ test('UX: paging returns to the top of the table, instantly under reduced motion
 });
 
 test('UX: page markup and styles fix alignment, sticky headers, skip link, contrast and stable widths', () => {
-  assert.match(html, /<a class="skip-link" href="#wallets-table">Skip to the top wallets table<\/a>/);
+  assert.match(html, /<a class="skip-link" href="#wallets-table" data-wallets-skip>Skip to the top wallets table<\/a>/);
   assert.match(html, /<div class="wallets-scroll" id="wallets-table" tabindex="0" role="region"/);
   assert.match(html, /<th scope="col" class="wallets-number">Balance \(KAS\)<\/th><th scope="col" class="wallets-number"><span class="wallets-wide">% of circulating<\/span><span class="wallets-narrow">% supply<\/span><\/th>/);
   assert.match(html, /<colgroup>(?:<col class="wallets-col-[a-z]+" \/>){5}<\/colgroup>/);

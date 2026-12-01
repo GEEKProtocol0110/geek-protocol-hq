@@ -25,9 +25,9 @@ Record date: 2026-11-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 ## Current work and pickup
 
-**BANK-009: source-candidate.** Advance existing-bank review on current main without importing the held private-ranked runtime; verify a seven-item editorial batch and review queue.
+**ECO-010: source-candidate.** Add GEEK holder view and external Bitcoin ranking access to the existing Top Wallets page.
 
-Next task: **BANK-009**. Review the main-based existing-bank triage tools and November 30 seven-item batch; continue bounded source/semantic/category checks across all categories. Keep #286/#200 private-ranked integration and cutover separate.
+Next task: **ECO-010**. Verify and publish the GEEK/Kaspa page candidate, then inspect exact-head checks. Native Bitcoin integration and physical-device acceptance remain separate; owner MFA is deferred until the founder is home.
 
 ## Holds
 

@@ -47,3 +47,14 @@
   .wallets-copy[data-state=failed]::before{content:'!'}.wallets-copy[data-state]::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){.wallets-scroll{scroll-behavior:auto}}
+
+/* Asset selection is separate from the shared site navigation. */
+.wallets-choices{display:flex;flex-wrap:wrap;gap:.65rem;padding:1.25rem clamp(.75rem,5vw,6rem) 0}
+.wallets-choices button,.wallets-choices a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem 1rem;border:1px solid #44615e;border-radius:10px;background:#142329;color:#eef4ef;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.wallets-choices button[aria-pressed=true]{background:#69e6dc;border-color:#69e6dc;color:#080b0b}
+.wallets-choices button:focus-visible,.wallets-choices a:focus-visible{outline:3px solid #f6c643;outline-offset:3px}
+.wallets-choices p{flex-basis:100%;margin:0;color:#bbc5c0;font-size:.85rem;line-height:1.5}
+.wallets-section[hidden]{display:none}
+/* Exact token decimals can exceed a phone column; wrap within the balance cell. */
+.wallets-table td.wallets-token-balance{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){.wallets-choices{gap:.5rem}.wallets-choices button,.wallets-choices a{flex:1 1 auto;padding:.6rem .75rem;font-size:.85rem}.wallets-token-balance{font-size:.76rem}}
