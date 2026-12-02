@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "version": "1.0",
+  "reviewedAt": "2026-12-02",
+  "scope": "Existing eight-category public Alpha bank; maintenance taxonomy only.",
+  "primaryRule": "Assign one primary topic from the objective actually tested. Platform, era, franchise and publisher may later be secondary tags. Specific objective takes priority over incidental references. Ambiguous or off-category items remain unassigned for BANK-009.",
+  "proposedPracticeMinimum": 20,
+  "runtimeEnabled": false,
+  "categories": [
+    {
+      "id": "kaspa",
+      "topics": [
+        {
+          "id": "origins-supply",
+          "name": "Origins & KAS supply",
+          "scope": "Kaspa history, launch, native asset units and issuance."
+        },
+        {
+          "id": "blockdag-consensus",
+          "name": "BlockDAG & consensus",
+          "scope": "Graphs, ordering rules, GHOSTDAG and consensus mechanisms."
+        },
+        {
+          "id": "mining-nodes",
+          "name": "Mining & nodes",
+          "scope": "Mining work, equipment, node operation and network participation."
+        },
+        {
+          "id": "wallets-security",
+          "name": "Wallets & security",
+          "scope": "Addresses, custody, signatures and safe wallet use."
+        },
+        {
+          "id": "tokens-programmability",
+          "name": "Tokens & programmability",
+          "scope": "Application tokens, indexers, script and proposed or active programmability."
+        },
+        {
+          "id": "ecosystem-builders",
+          "name": "Ecosystem & builders",
+          "scope": "Applications, developer interfaces and ecosystem organizations."
+        }
+      ]
+    },
+    {
+      "id": "video-games",
+      "topics": [
+        {
+          "id": "characters-worlds",
+          "name": "Characters & worlds",
+          "scope": "Fictional people, places, stories and lore within a game."
+        },
+        {
+          "id": "gameplay-mechanics",
+          "name": "Gameplay & mechanics",
+          "scope": "Rules, controls, progression, puzzles and game modes."
+        },
+        {
+          "id": "consoles-hardware",
+          "name": "Consoles & hardware",
+          "scope": "Gaming systems, peripherals and hardware capabilities."
+        },
+        {
+          "id": "creators-history",
+          "name": "Creators & game history",
+          "scope": "Studios, developers, releases and the history of games."
+        },
+        {
+          "id": "esports-communities",
+          "name": "Esports & communities",
+          "scope": "Competitive events, teams and player communities."
+        }
+      ]
+    },
+    {
+      "id": "science-fiction",
+      "topics": [
+        {
+          "id": "film-television",
+          "name": "Film & television",
+          "scope": "Identify screen works, episodes or screen-specific production."
+        },
+        {
+          "id": "books-authors",
+          "name": "Books & authors",
+          "scope": "Written science fiction, its authors and publication."
+        },
+        {
+          "id": "characters-worlds",
+          "name": "Characters & worlds",
+          "scope": "Fictional people, places, societies and story continuity."
+        },
+        {
+          "id": "fictional-science",
+          "name": "Science & technology in fiction",
+          "scope": "Imagined scientific ideas, devices and speculative mechanisms."
+        },
+        {
+          "id": "creators-franchises",
+          "name": "Creators & franchise history",
+          "scope": "Creation and development of science-fiction series across media."
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "topics": [
+        {
+          "id": "computing-hardware",
+          "name": "Computing & hardware",
+          "scope": "Computer components, electronics and physical interfaces."
+        },
+        {
+          "id": "software-data",
+          "name": "Software & data",
+          "scope": "Programs, representations, storage behavior and data processing."
+        },
+        {
+          "id": "internet-networks",
+          "name": "Internet & networks",
+          "scope": "Networking, web protocols and request-response behavior."
+        },
+        {
+          "id": "security-privacy",
+          "name": "Security & privacy",
+          "scope": "Access protection, privacy choices and safe information handling."
+        },
+        {
+          "id": "engineering-inventions",
+          "name": "Engineering & inventions",
+          "scope": "Applied engineering, instruments and technological development."
+        },
+        {
+          "id": "ai-automation",
+          "name": "AI & automation",
+          "scope": "Machine learning, artificial intelligence and automated systems."
+        }
+      ]
+    },
+    {
+      "id": "movies",
+      "topics": [
+        {
+          "id": "stories-characters",
+          "name": "Stories & characters",
+          "scope": "Plot, dialogue, fictional people and places within a film."
+        },
+        {
+          "id": "cast-filmmakers",
+          "name": "Cast & filmmakers",
+          "scope": "Actors, directors and other individual film contributors."
+        },
+        {
+          "id": "filmcraft-music",
+          "name": "Filmcraft & music",
+          "scope": "Film techniques, editing, visual effects, scores and soundtracks."
+        },
+        {
+          "id": "history-awards",
+          "name": "Film history & awards",
+          "scope": "Release history, cinema milestones and awards."
+        },
+        {
+          "id": "genres-franchises",
+          "name": "Genres & franchises",
+          "scope": "Genre conventions, film series and adaptation relationships."
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "topics": [
+        {
+          "id": "ancient-medieval",
+          "name": "Ancient & medieval worlds",
+          "scope": "Civilizations and events before approximately 1500."
+        },
+        {
+          "id": "early-modern-colonial",
+          "name": "Early modern & colonial history",
+          "scope": "Events, societies and colonial systems approximately 1500 to 1800."
+        },
+        {
+          "id": "modern-conflict",
+          "name": "Modern world & conflict",
+          "scope": "Modern international events, wars and geopolitical change."
+        },
+        {
+          "id": "people-social-change",
+          "name": "People & social change",
+          "scope": "Historical figures, civil rights, culture and social movements."
+        },
+        {
+          "id": "science-exploration",
+          "name": "Science & exploration",
+          "scope": "Historical discoveries, inventions, aviation and space exploration."
+        },
+        {
+          "id": "us-history",
+          "name": "U.S. history",
+          "scope": "U.S. founding, national institutions and specifically national historical events."
+        }
+      ]
+    },
+    {
+      "id": "comics",
+      "topics": [
+        {
+          "id": "marvel",
+          "name": "Marvel",
+          "scope": "Marvel comic characters, story continuity and issue identification."
+        },
+        {
+          "id": "dc",
+          "name": "DC",
+          "scope": "DC comic characters, story continuity and issue identification."
+        },
+        {
+          "id": "manga",
+          "name": "Manga",
+          "scope": "Japanese comics, their characters and story continuity."
+        },
+        {
+          "id": "independent-graphic-novels",
+          "name": "Independent comics & graphic novels",
+          "scope": "Independent publishers, standalone graphic narratives and related awards."
+        },
+        {
+          "id": "strips-webcomics",
+          "name": "Comic strips & webcomics",
+          "scope": "Newspaper strips and comics originally published on the web."
+        },
+        {
+          "id": "creators-history",
+          "name": "Creators & comic history",
+          "scope": "Writers, artists, publishing practices and the history of comics."
+        }
+      ]
+    },
+    {
+      "id": "pop-culture",
+      "topics": [
+        {
+          "id": "music-performers",
+          "name": "Music & performers",
+          "scope": "Popular recordings, musicians, bands and music culture."
+        },
+        {
+          "id": "television-streaming",
+          "name": "Television & streaming",
+          "scope": "Popular shows, episodes, characters and television culture."
+        },
+        {
+          "id": "celebrities-entertainment",
+          "name": "Celebrities & entertainment",
+          "scope": "Public entertainers, screen roles and entertainment events."
+        },
+        {
+          "id": "internet-trends",
+          "name": "Internet & trends",
+          "scope": "Online culture, memes and identifiable popular trends."
+        },
+        {
+          "id": "lifestyle-traditions",
+          "name": "Lifestyle & traditions",
+          "scope": "Popular customs, celebrations, fashion and everyday cultural practices."
+        }
+      ]
+    }
+  ]
+}

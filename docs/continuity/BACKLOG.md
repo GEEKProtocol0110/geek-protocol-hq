@@ -116,6 +116,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | UX-040 | P1 | needs-evidence | Polish phone entry and connect replay, next-game and safe sharing paths | Maintainer implements and verifies the authorized changes; physical-device acceptance unassigned |
 | AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 | ECO-010 | P2 | in-progress | Show GEEK token holders alongside Kaspa and provide Bitcoin ranking access | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
+| BANK-010 | P1 | in-progress | Organize topic subcategories within the existing eight-category bank | Maintainer implements and classifies; founder reviews map/release; independent editor unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1791,3 +1792,19 @@ Acceptance:
 - Record local checks, exact-head checks, merge/deploy and real-device acceptance as distinct evidence.
 
 Evidence/specification: [docs/TOP-WALLETS-ASSETS.md](../../docs/TOP-WALLETS-ASSETS.md), [server/geek-holders.js](../../server/geek-holders.js), [server/top-wallets.js](../../server/top-wallets.js), [public/top-wallets/index.html](../../public/top-wallets/index.html), [public/top-wallets/assets/top-wallets.js](../../public/top-wallets/assets/top-wallets.js), [tests/geek-holders.test.js](../../tests/geek-holders.test.js).
+
+## BANK-010: Organize topic subcategories within the existing eight-category bank
+
+**P1 / in-progress.** Owner: Maintainer implements and classifies; founder reviews map/release; independent editor unassigned. Dependencies: BANK-009.
+
+Next action: Verify and publish the 44-topic taxonomy and 32-row manual classification batch, inspect exact-head CI, then continue topic review alongside BANK-009. Topic selection and progress UI remain follow-ups.
+
+Acceptance:
+
+- Retain the eight main categories with four to six stable, scoped topics each. Classify primary objectives; platform/era/franchise can later be secondary tags.
+- Preserve every question file, original grading identity, source-review status, existing Study topic/progress ID and ranked selection behavior.
+- Use an explicit server-only ledger with objective-specific reasons and grading hashes; generic imported labels cannot automatically promote or classify questions.
+- Report coverage and unassigned questions with source-qualified concepts distinguished from classification counts; topic capacity cannot automatically enable Practice.
+- Reject stale decisions and malformed classifications in questions:check/full CI. Record source, hosted, release and device evidence separately.
+
+Evidence/specification: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json), [server/question-audit/topic-assignments.json](../../server/question-audit/topic-assignments.json), [server/question-audit/topic-coverage.json](../../server/question-audit/topic-coverage.json), [scripts/question-topics.mjs](../../scripts/question-topics.mjs), [tests/question-topics.test.js](../../tests/question-topics.test.js).
