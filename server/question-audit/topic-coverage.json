@@ -1,0 +1,1211 @@
+{
+  "schema": 1,
+  "method": "manual-objective-topics-v1",
+  "asOf": "2026-12-02",
+  "corpusHash": "756d953acc0e711e9d8114a5ed6b5521efee78196600b57d15d0a9f9fd28cd3e",
+  "taxonomyHash": "d4d412db2065918e4b8ea571136bc23acfdcfbf121816210e9d275e7e01231da",
+  "assignmentsHash": "92324f29dfeadffe23d0f4af401a32c47f80b675ae4ecf92cd75d1643a8d51ed",
+  "runtimeEnabled": false,
+  "automaticClassification": false,
+  "factualAuditComplete": false,
+  "proposedPracticeMinimum": 20,
+  "interpretation": "Topic classification is not factual approval. Generic legacy labels are inventory only. Counts use the existing source-readiness rules as of the review date. No topic filter or ranked-selection change is enabled.",
+  "totals": {
+    "activeRows": 8427,
+    "sourceQualifiedRows": 810,
+    "topicTaggedRows": 32,
+    "unassignedRows": 8395,
+    "topics": 44,
+    "sourceQualifiedTaggedConcepts": 12
+  },
+  "categories": [
+    {
+      "id": "kaspa",
+      "name": "Kaspa",
+      "activeRows": 866,
+      "sourceQualifiedRows": 766,
+      "topicTaggedRows": 4,
+      "unassignedRows": 862,
+      "legacyLabels": [
+        {
+          "label": "Crypto Fundamentals",
+          "count": 39
+        },
+        {
+          "label": "Current Mainnet",
+          "count": 3
+        },
+        {
+          "label": "DAGKnight Research",
+          "count": 1
+        },
+        {
+          "label": "Developer Stack",
+          "count": 3
+        },
+        {
+          "label": "GHOSTDAG & BlockDAG",
+          "count": 55
+        },
+        {
+          "label": "Gauntlet: BlockDAG",
+          "count": 14
+        },
+        {
+          "label": "Gauntlet: GHOSTDAG",
+          "count": 11
+        },
+        {
+          "label": "Gauntlet: KRC-20",
+          "count": 25
+        },
+        {
+          "label": "Gauntlet: KasWare",
+          "count": 22
+        },
+        {
+          "label": "Gauntlet: Kaspa Basics",
+          "count": 28
+        },
+        {
+          "label": "KRC-20 & Smart Contracts",
+          "count": 64
+        },
+        {
+          "label": "Kaspa Address Encoding",
+          "count": 5
+        },
+        {
+          "label": "Kaspa Ecosystem",
+          "count": 148
+        },
+        {
+          "label": "Kaspa Merkle Construction",
+          "count": 8
+        },
+        {
+          "label": "Kaspa Node Diagnostics",
+          "count": 8
+        },
+        {
+          "label": "Kaspa Node Operations",
+          "count": 28
+        },
+        {
+          "label": "Kaspa Origins",
+          "count": 9
+        },
+        {
+          "label": "Kaspa RPC Data Boundaries",
+          "count": 8
+        },
+        {
+          "label": "Kaspa RPC Events",
+          "count": 5
+        },
+        {
+          "label": "Kaspa RPC Reliability",
+          "count": 15
+        },
+        {
+          "label": "Kaspa Script Construction",
+          "count": 7
+        },
+        {
+          "label": "Kaspa Script Execution",
+          "count": 24
+        },
+        {
+          "label": "Kaspa Script Number Encoding",
+          "count": 5
+        },
+        {
+          "label": "Kaspa Subscription Behavior",
+          "count": 8
+        },
+        {
+          "label": "Kaspa Transaction Coordination",
+          "count": 20
+        },
+        {
+          "label": "Kaspa Wallet Key Records",
+          "count": 5
+        },
+        {
+          "label": "Kaspa Wallet Message Encryption",
+          "count": 4
+        },
+        {
+          "label": "Kaspa Wallet Recovery",
+          "count": 23
+        },
+        {
+          "label": "Kaspa Wallet Shell",
+          "count": 3
+        },
+        {
+          "label": "Kaspa Wallet Storage",
+          "count": 10
+        },
+        {
+          "label": "Mining & Consensus",
+          "count": 79
+        },
+        {
+          "label": "Toccata Programmability",
+          "count": 51
+        },
+        {
+          "label": "Tokenomics",
+          "count": 7
+        },
+        {
+          "label": "Wallets & Addresses",
+          "count": 121
+        }
+      ],
+      "nextTopicReview": [
+        "K250-0001",
+        "K250-0002",
+        "K250-0003",
+        "K250-0004",
+        "K250-0005",
+        "K250-0006",
+        "K250-0007",
+        "K250-0008",
+        "K250-0009",
+        "K250-0010",
+        "K250-0011",
+        "K250-0012"
+      ],
+      "topics": [
+        {
+          "id": "origins-supply",
+          "name": "Origins & KAS supply",
+          "scope": "Kaspa history, launch, native asset units and issuance.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 1,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "blockdag-consensus",
+          "name": "BlockDAG & consensus",
+          "scope": "Graphs, ordering rules, GHOSTDAG and consensus mechanisms.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 2,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "mining-nodes",
+          "name": "Mining & nodes",
+          "scope": "Mining work, equipment, node operation and network participation.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "wallets-security",
+          "name": "Wallets & security",
+          "scope": "Addresses, custody, signatures and safe wallet use.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 1,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "tokens-programmability",
+          "name": "Tokens & programmability",
+          "scope": "Application tokens, indexers, script and proposed or active programmability.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "ecosystem-builders",
+          "name": "Ecosystem & builders",
+          "scope": "Applications, developer interfaces and ecosystem organizations.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "video-games",
+      "name": "Video games",
+      "activeRows": 600,
+      "sourceQualifiedRows": 0,
+      "topicTaggedRows": 4,
+      "unassignedRows": 596,
+      "legacyLabels": [
+        {
+          "label": "Entertainment: Film",
+          "count": 1
+        },
+        {
+          "label": "Entertainment: Japanese Anime &Amp; Manga",
+          "count": 5
+        },
+        {
+          "label": "Entertainment: Television",
+          "count": 9
+        },
+        {
+          "label": "Entertainment: Video Games",
+          "count": 172
+        },
+        {
+          "label": "For Kids",
+          "count": 1
+        },
+        {
+          "label": "General",
+          "count": 5
+        },
+        {
+          "label": "History",
+          "count": 3
+        },
+        {
+          "label": "Hobbies",
+          "count": 11
+        },
+        {
+          "label": "Movies",
+          "count": 4
+        },
+        {
+          "label": "Music",
+          "count": 1
+        },
+        {
+          "label": "Newest",
+          "count": 9
+        },
+        {
+          "label": "People",
+          "count": 1
+        },
+        {
+          "label": "Rated",
+          "count": 4
+        },
+        {
+          "label": "Science Technology",
+          "count": 1
+        },
+        {
+          "label": "Sports",
+          "count": 2
+        },
+        {
+          "label": "Video Games",
+          "count": 364
+        },
+        {
+          "label": "World",
+          "count": 7
+        }
+      ],
+      "nextTopicReview": [
+        "VG-0001",
+        "VG-0005",
+        "VG-0007",
+        "VG-0008",
+        "VG-0010",
+        "VG-0015",
+        "VG-0017",
+        "VG-0020",
+        "VG-0029",
+        "VG-0030",
+        "VG-0031",
+        "VG-0032"
+      ],
+      "topics": [
+        {
+          "id": "characters-worlds",
+          "name": "Characters & worlds",
+          "scope": "Fictional people, places, stories and lore within a game.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "gameplay-mechanics",
+          "name": "Gameplay & mechanics",
+          "scope": "Rules, controls, progression, puzzles and game modes.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "consoles-hardware",
+          "name": "Consoles & hardware",
+          "scope": "Gaming systems, peripherals and hardware capabilities.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "creators-history",
+          "name": "Creators & game history",
+          "scope": "Studios, developers, releases and the history of games.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "esports-communities",
+          "name": "Esports & communities",
+          "scope": "Competitive events, teams and player communities.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "science-fiction",
+      "name": "Science fiction",
+      "activeRows": 514,
+      "sourceQualifiedRows": 0,
+      "topicTaggedRows": 4,
+      "unassignedRows": 510,
+      "legacyLabels": [
+        {
+          "label": "Animals",
+          "count": 1
+        },
+        {
+          "label": "Brain Teasers",
+          "count": 1
+        },
+        {
+          "label": "Celebrities",
+          "count": 14
+        },
+        {
+          "label": "Entertainment: Books",
+          "count": 6
+        },
+        {
+          "label": "Entertainment: Film",
+          "count": 21
+        },
+        {
+          "label": "Entertainment: Television",
+          "count": 32
+        },
+        {
+          "label": "Entertainment: Video Games",
+          "count": 3
+        },
+        {
+          "label": "General",
+          "count": 4
+        },
+        {
+          "label": "Geography",
+          "count": 1
+        },
+        {
+          "label": "Literature",
+          "count": 8
+        },
+        {
+          "label": "Movies",
+          "count": 53
+        },
+        {
+          "label": "Music",
+          "count": 5
+        },
+        {
+          "label": "Newest",
+          "count": 12
+        },
+        {
+          "label": "Rated",
+          "count": 10
+        },
+        {
+          "label": "Religion Faith",
+          "count": 1
+        },
+        {
+          "label": "Science Fiction",
+          "count": 292
+        },
+        {
+          "label": "Science Technology",
+          "count": 1
+        },
+        {
+          "label": "Sports",
+          "count": 1
+        },
+        {
+          "label": "Star Wars",
+          "count": 37
+        },
+        {
+          "label": "Television",
+          "count": 7
+        },
+        {
+          "label": "World",
+          "count": 4
+        }
+      ],
+      "nextTopicReview": [
+        "SF-0011",
+        "SF-0012",
+        "SF-0013",
+        "SF-0015",
+        "SF-0018",
+        "SF-0020",
+        "SF-0021",
+        "SF-0022",
+        "SF-0023",
+        "SF-0024",
+        "SF-0025",
+        "SF-0026"
+      ],
+      "topics": [
+        {
+          "id": "film-television",
+          "name": "Film & television",
+          "scope": "Identify screen works, episodes or screen-specific production.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "books-authors",
+          "name": "Books & authors",
+          "scope": "Written science fiction, its authors and publication.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "characters-worlds",
+          "name": "Characters & worlds",
+          "scope": "Fictional people, places, societies and story continuity.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "fictional-science",
+          "name": "Science & technology in fiction",
+          "scope": "Imagined scientific ideas, devices and speculative mechanisms.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "creators-franchises",
+          "name": "Creators & franchise history",
+          "scope": "Creation and development of science-fiction series across media.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "name": "Technology",
+      "activeRows": 1477,
+      "sourceQualifiedRows": 28,
+      "topicTaggedRows": 4,
+      "unassignedRows": 1473,
+      "legacyLabels": [
+        {
+          "label": "Browser Privacy & Storage",
+          "count": 5
+        },
+        {
+          "label": "Computing History",
+          "count": 1
+        },
+        {
+          "label": "Exact Values & Data",
+          "count": 5
+        },
+        {
+          "label": "Networking",
+          "count": 2
+        },
+        {
+          "label": "Science Technology",
+          "count": 726
+        },
+        {
+          "label": "Technology",
+          "count": 730
+        },
+        {
+          "label": "Text Encoding",
+          "count": 1
+        },
+        {
+          "label": "Web Basics",
+          "count": 1
+        },
+        {
+          "label": "Web Protocols",
+          "count": 1
+        },
+        {
+          "label": "Web Status & Requests",
+          "count": 5
+        }
+      ],
+      "nextTopicReview": [
+        "TECH-0001",
+        "TECH-0004",
+        "TECH-0005",
+        "TECH-0007-R71610b1e90",
+        "TECH-0008",
+        "TECH-0009",
+        "TECH-0010-Ebfe413e552",
+        "TECH-0011",
+        "TECH-0012",
+        "TECH-0013",
+        "TECH-0019",
+        "TECH-0021"
+      ],
+      "topics": [
+        {
+          "id": "computing-hardware",
+          "name": "Computing & hardware",
+          "scope": "Computer components, electronics and physical interfaces.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "software-data",
+          "name": "Software & data",
+          "scope": "Programs, representations, storage behavior and data processing.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 2,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "internet-networks",
+          "name": "Internet & networks",
+          "scope": "Networking, web protocols and request-response behavior.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 2,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "security-privacy",
+          "name": "Security & privacy",
+          "scope": "Access protection, privacy choices and safe information handling.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "engineering-inventions",
+          "name": "Engineering & inventions",
+          "scope": "Applied engineering, instruments and technological development.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "ai-automation",
+          "name": "AI & automation",
+          "scope": "Machine learning, artificial intelligence and automated systems.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "movies",
+      "name": "Movies",
+      "activeRows": 1490,
+      "sourceQualifiedRows": 5,
+      "topicTaggedRows": 4,
+      "unassignedRows": 1486,
+      "legacyLabels": [
+        {
+          "label": "Entertainment: Film",
+          "count": 34
+        },
+        {
+          "label": "Film Credits",
+          "count": 2
+        },
+        {
+          "label": "Film Techniques",
+          "count": 1
+        },
+        {
+          "label": "Film Voice Cast",
+          "count": 2
+        },
+        {
+          "label": "Movies",
+          "count": 1451
+        }
+      ],
+      "nextTopicReview": [
+        "MOV-0005",
+        "MOV-0007",
+        "MOV-0009",
+        "MOV-0011",
+        "MOV-0013",
+        "MOV-0015",
+        "MOV-0017",
+        "MOV-0018",
+        "MOV-0019",
+        "MOV-0020",
+        "MOV-0021",
+        "MOV-0023"
+      ],
+      "topics": [
+        {
+          "id": "stories-characters",
+          "name": "Stories & characters",
+          "scope": "Plot, dialogue, fictional people and places within a film.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "cast-filmmakers",
+          "name": "Cast & filmmakers",
+          "scope": "Actors, directors and other individual film contributors.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "filmcraft-music",
+          "name": "Filmcraft & music",
+          "scope": "Film techniques, editing, visual effects, scores and soundtracks.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "history-awards",
+          "name": "Film history & awards",
+          "scope": "Release history, cinema milestones and awards.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "genres-franchises",
+          "name": "Genres & franchises",
+          "scope": "Genre conventions, film series and adaptation relationships.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "activeRows": 1502,
+      "sourceQualifiedRows": 10,
+      "topicTaggedRows": 4,
+      "unassignedRows": 1498,
+      "legacyLabels": [
+        {
+          "label": "Cold War",
+          "count": 1
+        },
+        {
+          "label": "Colonial History",
+          "count": 1
+        },
+        {
+          "label": "History",
+          "count": 1486
+        },
+        {
+          "label": "Inventions",
+          "count": 1
+        },
+        {
+          "label": "Social History",
+          "count": 1
+        },
+        {
+          "label": "Space History",
+          "count": 1
+        },
+        {
+          "label": "Spaceflight History",
+          "count": 1
+        },
+        {
+          "label": "U.S. Civil War",
+          "count": 1
+        },
+        {
+          "label": "U.S. Military History",
+          "count": 2
+        },
+        {
+          "label": "World War II",
+          "count": 7
+        }
+      ],
+      "nextTopicReview": [
+        "HIS-N-00c3076e4689",
+        "HIS-N-00ff42fb7d9e",
+        "HIS-N-01ec687c0c58",
+        "HIS-N-01efaf8a1db1",
+        "HIS-N-02846384fc62",
+        "HIS-N-0350f74f341e",
+        "HIS-N-0391a8e0b353",
+        "HIS-N-0476363bf99d",
+        "HIS-N-04fa8a0313b1",
+        "HIS-N-055478e65c6e",
+        "HIS-N-055df23c4ce8",
+        "HIS-N-05c9ab771c1f"
+      ],
+      "topics": [
+        {
+          "id": "ancient-medieval",
+          "name": "Ancient & medieval worlds",
+          "scope": "Civilizations and events before approximately 1500.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "early-modern-colonial",
+          "name": "Early modern & colonial history",
+          "scope": "Events, societies and colonial systems approximately 1500 to 1800.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "modern-conflict",
+          "name": "Modern world & conflict",
+          "scope": "Modern international events, wars and geopolitical change.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "people-social-change",
+          "name": "People & social change",
+          "scope": "Historical figures, civil rights, culture and social movements.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 1,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "science-exploration",
+          "name": "Science & exploration",
+          "scope": "Historical discoveries, inventions, aviation and space exploration.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 2,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "us-history",
+          "name": "U.S. history",
+          "scope": "U.S. founding, national institutions and specifically national historical events.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 1,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "comics",
+      "name": "Comics",
+      "activeRows": 410,
+      "sourceQualifiedRows": 1,
+      "topicTaggedRows": 4,
+      "unassignedRows": 406,
+      "legacyLabels": [
+        {
+          "label": "Archie Comics",
+          "count": 1
+        },
+        {
+          "label": "Celebrities",
+          "count": 6
+        },
+        {
+          "label": "Comic Adaptations",
+          "count": 1
+        },
+        {
+          "label": "Comic Strips",
+          "count": 2
+        },
+        {
+          "label": "Comics",
+          "count": 215
+        },
+        {
+          "label": "DC",
+          "count": 1
+        },
+        {
+          "label": "DC Comics",
+          "count": 3
+        },
+        {
+          "label": "Dark Horse",
+          "count": 1
+        },
+        {
+          "label": "Dc Comics",
+          "count": 38
+        },
+        {
+          "label": "Entertainment",
+          "count": 5
+        },
+        {
+          "label": "Entertainment: Comics",
+          "count": 31
+        },
+        {
+          "label": "Entertainment: Film",
+          "count": 8
+        },
+        {
+          "label": "Entertainment: Japanese Anime &Amp; Manga",
+          "count": 23
+        },
+        {
+          "label": "Entertainment: Television",
+          "count": 2
+        },
+        {
+          "label": "Entertainment: Video Games",
+          "count": 1
+        },
+        {
+          "label": "General",
+          "count": 1
+        },
+        {
+          "label": "Graphic Novels",
+          "count": 1
+        },
+        {
+          "label": "History",
+          "count": 1
+        },
+        {
+          "label": "Hobbies",
+          "count": 1
+        },
+        {
+          "label": "Humanities",
+          "count": 1
+        },
+        {
+          "label": "Marvel",
+          "count": 4
+        },
+        {
+          "label": "Movies",
+          "count": 1
+        },
+        {
+          "label": "Music",
+          "count": 7
+        },
+        {
+          "label": "Newest",
+          "count": 9
+        },
+        {
+          "label": "One Piece",
+          "count": 1
+        },
+        {
+          "label": "Rated",
+          "count": 17
+        },
+        {
+          "label": "Television",
+          "count": 16
+        },
+        {
+          "label": "Video Games",
+          "count": 6
+        },
+        {
+          "label": "World",
+          "count": 6
+        }
+      ],
+      "nextTopicReview": [
+        "COM-0001",
+        "COM-0006",
+        "COM-0010",
+        "COM-0012",
+        "COM-0013",
+        "COM-0016",
+        "COM-0020",
+        "COM-0023",
+        "COM-0025",
+        "COM-0026",
+        "COM-0028",
+        "COM-0034"
+      ],
+      "topics": [
+        {
+          "id": "marvel",
+          "name": "Marvel",
+          "scope": "Marvel comic characters, story continuity and issue identification.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "dc",
+          "name": "DC",
+          "scope": "DC comic characters, story continuity and issue identification.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "manga",
+          "name": "Manga",
+          "scope": "Japanese comics, their characters and story continuity.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "independent-graphic-novels",
+          "name": "Independent comics & graphic novels",
+          "scope": "Independent publishers, standalone graphic narratives and related awards.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "strips-webcomics",
+          "name": "Comic strips & webcomics",
+          "scope": "Newspaper strips and comics originally published on the web.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "creators-history",
+          "name": "Creators & comic history",
+          "scope": "Writers, artists, publishing practices and the history of comics.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    },
+    {
+      "id": "pop-culture",
+      "name": "Pop culture",
+      "activeRows": 1568,
+      "sourceQualifiedRows": 0,
+      "topicTaggedRows": 4,
+      "unassignedRows": 1564,
+      "legacyLabels": [
+        {
+          "label": "Celebrities",
+          "count": 125
+        },
+        {
+          "label": "Entertainment",
+          "count": 1
+        },
+        {
+          "label": "Entertainment: Television",
+          "count": 3
+        },
+        {
+          "label": "General",
+          "count": 136
+        },
+        {
+          "label": "Music",
+          "count": 217
+        },
+        {
+          "label": "People",
+          "count": 104
+        },
+        {
+          "label": "Pop Culture",
+          "count": 786
+        },
+        {
+          "label": "Television",
+          "count": 195
+        },
+        {
+          "label": "Wrestling",
+          "count": 1
+        }
+      ],
+      "nextTopicReview": [
+        "COM-0698-R0b847a4bfe",
+        "POP-0003",
+        "POP-0004",
+        "POP-0005",
+        "POP-0008",
+        "POP-0009",
+        "POP-0010",
+        "POP-0011",
+        "POP-0013",
+        "POP-0014-E31b3e79797",
+        "POP-0015",
+        "POP-0016"
+      ],
+      "topics": [
+        {
+          "id": "music-performers",
+          "name": "Music & performers",
+          "scope": "Popular recordings, musicians, bands and music culture.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "television-streaming",
+          "name": "Television & streaming",
+          "scope": "Popular shows, episodes, characters and television culture.",
+          "topicTaggedRows": 2,
+          "topicTaggedConcepts": 2,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "celebrities-entertainment",
+          "name": "Celebrities & entertainment",
+          "scope": "Public entertainers, screen roles and entertainment events.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "internet-trends",
+          "name": "Internet & trends",
+          "scope": "Online culture, memes and identifiable popular trends.",
+          "topicTaggedRows": 0,
+          "topicTaggedConcepts": 0,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        },
+        {
+          "id": "lifestyle-traditions",
+          "name": "Lifestyle & traditions",
+          "scope": "Popular customs, celebrations, fashion and everyday cultural practices.",
+          "topicTaggedRows": 1,
+          "topicTaggedConcepts": 1,
+          "sourceQualifiedTaggedConcepts": 0,
+          "meetsProposedPracticeMinimum": false,
+          "practiceSelectable": false
+        }
+      ]
+    }
+  ]
+}

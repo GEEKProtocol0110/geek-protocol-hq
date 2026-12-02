@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "records": [
     {
       "id": "DR-001",
@@ -178,7 +178,7 @@
       "status": "founder-direction",
       "title": "500 character concepts, each with five rarity artworks",
       "decision": "Plan 500 Geek character concepts with Common, Rare, Epic, Legendary and Mythic artwork for every concept: 2,500 distinct planned images. This corrects the earlier interpretation of 500 total editions. Artwork count does not determine collectible copies per artwork, mint supply or acquisition allocations.",
-      "basis": "Founder clarified October 15, 2026: “So you see the direction I went with the 500 geek. 2500 different images.” Three supplied five-tier sets demonstrate the intended structure. Runtime manifest migration remains COLL-001 work. Recovered into main during October 16 PR reconciliation; later fourth-set intake remains preserved in paused PR #120. No art production or runtime migration resumed.",
+      "basis": "Founder clarified October 15, 2026: \u201cSo you see the direction I went with the 500 geek. 2500 different images.\u201d Three supplied five-tier sets demonstrate the intended structure. Runtime manifest migration remains COLL-001 work. Recovered into main during October 16 PR reconciliation; later fourth-set intake remains preserved in paused PR #120. No art production or runtime migration resumed.",
       "evidence": [
         "docs/GEEK-500-COLLECTION-STRUCTURE.md",
         "docs/PR-RECONCILIATION.md",
@@ -381,7 +381,7 @@
       "status": "implementation-choice",
       "title": "Use bounded Technology review without a blanket science purge",
       "decision": "Apply BANK-009 to a risk-selected Technology sample. Retire unrelated clinical/film objectives and malformed option sets; keep engineering, computing and instrument-application objectives with item-level primary evidence. Do not infer that all basic science or instrument anatomy is off-category, and do not transfer unverified facts into another active category. Corrections use new identities with old grading/aliases preserved.",
-      "basis": "DR-029 and the maintained next action authorize thorough category/context and factual review. This is the maintainer’s scoped implementation choice, not a new founder taxonomy approval or full-bank certification.",
+      "basis": "DR-029 and the maintained next action authorize thorough category/context and factual review. This is the maintainer\u2019s scoped implementation choice, not a new founder taxonomy approval or full-bank certification.",
       "evidence": [
         "docs/TECHNOLOGY-QUESTION-REVIEW-2026-10-28.md",
         "server/question-audit/technology-2026-10-28.json"
@@ -448,7 +448,7 @@
       "id": "DR-035",
       "status": "implementation-choice",
       "title": "Drive holiday appearance from one priority catalog",
-      "decision": "Keep Appearance Off by default. Resolve automatic windows in America/Detroit by priority, then shortest window, then id. Add the verified Kaspa and crypto decoration windows, end Halloween's automatic window on October 30, and keep Satoshi's April 5 date manual-only. Add Geek Protocol's Birthday as June 21–23, priority 90, using the deployment hash already pinned in server/geek-deployment.js. Do not recolor the existing twelve holidays or enable a production mode from this change.",
+      "decision": "Keep Appearance Off by default. Resolve automatic windows in America/Detroit by priority, then shortest window, then id. Add the verified Kaspa and crypto decoration windows, end Halloween's automatic window on October 30, and keep Satoshi's April 5 date manual-only. Add Geek Protocol's Birthday as June 21\u201323, priority 90, using the deployment hash already pinned in server/geek-deployment.js. Do not recolor the existing twelve holidays or enable a production mode from this change.",
       "basis": "Reviewed holiday-theme plan against main 01e79787. On November 13, 2026 the founder named the KRC-20 deploy, June 22 in America/Detroit, as the Geek Protocol birthday.",
       "evidence": [
         "docs/HOLIDAY-THEMES.md",
@@ -519,8 +519,8 @@
       "id": "DR-041",
       "status": "implementation-choice",
       "title": "Resume A.C.E. only as bounded local board-game practice",
-      "decision": "Scope the founder’s renewed A.C.E. direction to local computer opponents and browser-local practice continuity across the seven released strategy games. No remote tutor/model activation, new cost, account record, rating or economic enablement. The earlier pause remains applicable outside this local game scope.",
-      "basis": "Founder November 16 requests playing only their own side against A.C.E., approves #299, then asks to make #300 special. Saved games and a personal practice desk are the maintainer’s scoped implementation choice. DR-040 is reserved by the separate held existing-bank review candidate.",
+      "decision": "Scope the founder\u2019s renewed A.C.E. direction to local computer opponents and browser-local practice continuity across the seven released strategy games. No remote tutor/model activation, new cost, account record, rating or economic enablement. The earlier pause remains applicable outside this local game scope.",
+      "basis": "Founder November 16 requests playing only their own side against A.C.E., approves #299, then asks to make #300 special. Saved games and a personal practice desk are the maintainer\u2019s scoped implementation choice. DR-040 is reserved by the separate held existing-bank review candidate.",
       "evidence": [
         "docs/ACE-GAME-OPPONENTS.md",
         "docs/ARCADE-300.md"
@@ -568,6 +568,19 @@
         "server/mainnet-payout.js"
       ],
       "recordedAt": "2026-11-13",
+      "supersedes": null
+    },
+    {
+      "id": "DR-044",
+      "status": "founder-direction",
+      "title": "Organize topics within the existing eight categories",
+      "decision": "Keep the eight main categories and organize existing questions into four to six topics per category. Prepare topic discovery for Study and unranked Practice while preserving historical grading, existing Study progress and mixed ranked play. Classify topics during the bank review; labels do not certify facts or activate a new mode.",
+      "basis": "Founder asked whether subcategories within the eight categories would be wise, then replied Ok to the existing-bank topic organization proposal. The 44-topic map and provisional 20-concept Practice capacity threshold are maintainer implementation choices for review.",
+      "evidence": [
+        "docs/QUESTION-SUBCATEGORIES.md",
+        "docs/QUESTION-TOPIC-COVERAGE.md"
+      ],
+      "recordedAt": "2026-12-02",
       "supersedes": null
     }
   ]

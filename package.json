@@ -31,7 +31,7 @@
     "archive:check": "node scripts/check-legacy-art-archive.mjs",
     "repository:check": "node scripts/check-repository-presentation.mjs",
     "verify": "npm test && npm run test:signer && npm run questions:check && npm run collection:check && npm run archive:check && npm run security:check && npm run repository:check && npm run economy:stress:check && npm run continuity:check && npm run site:check && npm run whitepaper:check",
-    "questions:check": "node scripts/check-question-banks.mjs && node scripts/question-catalog.mjs && node scripts/question-bank-readiness.mjs && npm run questions:audit && npm run questions:triage",
+    "questions:check": "node scripts/check-question-banks.mjs && node scripts/question-catalog.mjs && node scripts/question-bank-readiness.mjs && npm run questions:audit && npm run questions:triage && npm run questions:topics",
     "questions:catalog": "node scripts/question-catalog.mjs --write",
     "monitor:production": "node scripts/production-monitor.mjs",
     "economy:stress": "node scripts/economy-stress.mjs",
@@ -47,7 +47,8 @@
     "whitepaper:check": "node scripts/whitepaper.mjs",
     "directory:write": "node scripts/kaspa-directory.mjs --write",
     "directory:check": "node scripts/kaspa-directory.mjs",
-    "questions:triage": "node scripts/question-review-queue.mjs"
+    "questions:triage": "node scripts/question-review-queue.mjs",
+    "questions:topics": "node scripts/question-topics.mjs"
   },
   "engines": {
     "node": ">=22"

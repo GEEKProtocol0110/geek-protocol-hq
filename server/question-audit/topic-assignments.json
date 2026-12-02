@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-02",
+  "reviewerRole": "Maintainer; independent editorial reviewer unassigned",
+  "reviewKind": "Primary learning objective classification only; no new factual certification.",
+  "records": [
+    {
+      "category": "kaspa",
+      "id": "KASPA-0501-Re583c05838",
+      "topic": "wallets-security",
+      "gradingHash": "e583c058381b0ebf99adeeeb3d0864f62998737c9c89e6ccc412c54bea425f48",
+      "reason": "The tested objective identifies a mainnet address prefix."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0251",
+      "topic": "blockdag-consensus",
+      "gradingHash": "1ac94b77dccdd95dbd3a03ac3d138f070c361db11dc542961ae9690f5d344809",
+      "reason": "The objective identifies the consensus security mechanism, not mining hardware."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0376",
+      "topic": "origins-supply",
+      "gradingHash": "cd68cb8deaedf43dec487f129e01157b3005993079f36f614cc14c65fdbd1bd4",
+      "reason": "The objective asks for the approximate native KAS supply limit."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0126",
+      "topic": "blockdag-consensus",
+      "gradingHash": "a4f8eb5e0952e09899cabbb7298cad91db4669e88f0d5edd7ff4f4d2690a5268",
+      "reason": "The objective expands the graph term used in blockDAG."
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0003",
+      "topic": "characters-worlds",
+      "gradingHash": "cffeddbf3a6601253a8bd6e21877947219e70b0a930e49b7a0d0e08da1b5d1ac",
+      "reason": "The objective identifies an in-world character associated with a named place."
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0004",
+      "topic": "characters-worlds",
+      "gradingHash": "7ebcbe2ae31134d0f374e4e8c662f2756cfb436d8ae75fe20c7f31b95d8d00c5",
+      "reason": "The objective recalls members of a fictional in-game group."
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0014",
+      "topic": "gameplay-mechanics",
+      "gradingHash": "796cb59ea3bb39b036a3c0a46312d2cee755f6d8ff02c437339b2b65d1b8b5b1",
+      "reason": "The objective asks for a game progression and evolution rule."
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0022",
+      "topic": "gameplay-mechanics",
+      "gradingHash": "2c4eb2479379da917e2848b8fe36e0d7ef2ade6b921eae610efa3492f419dff1",
+      "reason": "The objective asks about an offered gameplay mode or challenge."
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0007",
+      "topic": "film-television",
+      "gradingHash": "4ec0f8f15186952774b7d4b972df9d30bb9f7fe5d37561e823e8ec5dbed29bca",
+      "reason": "The objective identifies a screen work from a quoted passage."
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0008",
+      "topic": "books-authors",
+      "gradingHash": "fa316ad3c0ff0c10ea17a477f2b031139f473ed794d15d7a6c0a491629941795",
+      "reason": "The objective identifies an author associated with written science fiction."
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0010",
+      "topic": "books-authors",
+      "gradingHash": "bc9abd4766a3de7ba08a6cd57d7ae9a546b11d236237524e2141d933dec9537d",
+      "reason": "The objective identifies a novel by its written depiction."
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0017",
+      "topic": "characters-worlds",
+      "gradingHash": "3ada14fc45ba11ebda573b11b792955e058cfc4fb39885a55d09fca7b7e08478",
+      "reason": "The objective identifies the fictional speaker of a line."
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-001",
+      "topic": "internet-networks",
+      "gradingHash": "91e5cd32994d6509de4a93504d6cf9cabc4ba58ce14dff072c6055bf044a7707",
+      "reason": "The objective interprets an HTTP request status."
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-002",
+      "topic": "internet-networks",
+      "gradingHash": "9661f2937809257e0cbdabade3a4e3fa1bca84e4e33c767ea636b9fcceb03f86",
+      "reason": "The objective interprets an unavailable response from a web data service."
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-006",
+      "topic": "software-data",
+      "gradingHash": "9d7392db9bcc85f3eafceb717816f631d9fc4140c32213884e0e9358eace7c73",
+      "reason": "The objective tests local storage lifetime, rather than a privacy decision."
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-011",
+      "topic": "software-data",
+      "gradingHash": "3870a3d0db72cccc4dc8c1befdbe7bb9d2075766d869f749f3af5b2bb4099d88",
+      "reason": "The objective tests exact numeric data representation."
+    },
+    {
+      "category": "movies",
+      "id": "MOV-0002",
+      "topic": "stories-characters",
+      "gradingHash": "8daa50155f112e0e689ffe78207b119740f70250c947bd7976c5c9150d4cb80f",
+      "reason": "The objective recalls a fictional character motivation in a film."
+    },
+    {
+      "category": "movies",
+      "id": "MOV-0006",
+      "topic": "cast-filmmakers",
+      "gradingHash": "cdea861fbc578e9e54ec9827c6b898abab9d2eaa1bf10e15fd4a4ad3d97f0c99",
+      "reason": "The objective identifies an actor career credit; first-role wording still needs factual scope review."
+    },
+    {
+      "category": "movies",
+      "id": "MOV-0008",
+      "topic": "filmcraft-music",
+      "gradingHash": "51c090312f6b4298e48c3e5427f9790d25647f407033699043bbb32f34457200",
+      "reason": "The objective distinguishes soundtrack songs."
+    },
+    {
+      "category": "movies",
+      "id": "MOV-0012",
+      "topic": "history-awards",
+      "gradingHash": "e08379108c37c294cb8cfc0606dc49740c1c870c6c7dd2f026a9ed1cdfe7c1b0",
+      "reason": "The objective identifies an award recipient for a specified year."
+    },
+    {
+      "category": "history",
+      "id": "HIS-N-026cb667e4bc",
+      "topic": "science-exploration",
+      "gradingHash": "b8819eae1ffcb1539649daf17ee9e145ce41cd8b3203df8465e7a764b8812716",
+      "reason": "The objective identifies a historical spaceflight vehicle."
+    },
+    {
+      "category": "history",
+      "id": "HIS-N-f317c834cef3-R193c3a0af2",
+      "topic": "us-history",
+      "gradingHash": "9e675eed783268e01443ee421e455068de85433fa38b028fc7c4d6ad3c994bac",
+      "reason": "The objective dates the signing of a U.S. founding document."
+    },
+    {
+      "category": "history",
+      "id": "HIST-0033-R5161adba95",
+      "topic": "science-exploration",
+      "gradingHash": "236f5b79d4c18e94e6814f33135234c2e4460537c60b471ff9e39713c784348e",
+      "reason": "The objective dates an aviation milestone; the specific exploration objective takes priority over location."
+    },
+    {
+      "category": "history",
+      "id": "HIS-N-2086bc060489-Rd56b588753",
+      "topic": "people-social-change",
+      "gradingHash": "df7d1d90eb7e095bfc0fe51485b9809e8885782569a8151a8a846cd94d8b3be9",
+      "reason": "The objective dates the release of a historical civil-rights figure."
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-002",
+      "topic": "creators-history",
+      "gradingHash": "fc35d220fef5382d5dd085b2de6780dba7c4ea65d04a68073c48f4df020a5b54",
+      "reason": "The objective identifies an artist; creator credit takes priority over publisher."
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-003",
+      "topic": "marvel",
+      "gradingHash": "8d1a5f5895bbf886d62e813d9ff1e00922973b550a0ad69e97d5e9141cea24ba",
+      "reason": "The objective identifies a Marvel issue featuring a character debut."
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-009",
+      "topic": "independent-graphic-novels",
+      "gradingHash": "8ebdd648eaa9be98d7128746d63e7600aa6425dcfbdaeb6d5d382cceca25785a",
+      "reason": "The objective dates an award for an independent graphic narrative."
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-010",
+      "topic": "dc",
+      "gradingHash": "c52814931bb63fb7887d6755c8cade42ebbfa760b145d71a8790cf8892e03590",
+      "reason": "The objective identifies a relationship in a DC character story."
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-0001",
+      "topic": "celebrities-entertainment",
+      "gradingHash": "8edb43feda4ed833840d0e1f2d01ff169f120a4a9330225443c96ab7abdf99da",
+      "reason": "The objective identifies a screen role played by a popular entertainer."
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-0002",
+      "topic": "television-streaming",
+      "gradingHash": "745b4a97418f2297d00a1845a531dcf4e99e43b09c6e66ba0afba52313ba075f",
+      "reason": "The objective identifies a television character occupation."
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-0006",
+      "topic": "lifestyle-traditions",
+      "gradingHash": "669788f4ed657ed20bdeb5b06e86c24f913c4e83d6c235255b5670804044fc5b",
+      "reason": "The objective concerns gift customs; the factual cultural generalization still needs review."
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-0007",
+      "topic": "television-streaming",
+      "gradingHash": "69a17e78b9fae7777db8e1c25e9087524fe98637876609ca50ff874cfa3f7d11",
+      "reason": "The objective identifies a television show setting."
+    }
+  ]
+}

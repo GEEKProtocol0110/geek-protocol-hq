@@ -433,3 +433,13 @@ Retain and audit the existing question corpus for learning and openly known-ques
 Basis: Founder questioned unnecessary replacement authoring and explicitly instructed Do it after the reuse/public-Alpha and future-private-competition proposal.
 
 Evidence: [docs/EXISTING-BANK-REUSE-AND-REVIEW.md](../../docs/EXISTING-BANK-REUSE-AND-REVIEW.md), [server/question-audit/review-queue.json](../../server/question-audit/review-queue.json), [server/mainnet-payout.js](../../server/mainnet-payout.js).
+
+## DR-044: Organize topics within the existing eight categories
+
+**founder-direction** · 2026-12-02.
+
+Keep the eight main categories and organize existing questions into four to six topics per category. Prepare topic discovery for Study and unranked Practice while preserving historical grading, existing Study progress and mixed ranked play. Classify topics during the bank review; labels do not certify facts or activate a new mode.
+
+Basis: Founder asked whether subcategories within the eight categories would be wise, then replied Ok to the existing-bank topic organization proposal. The 44-topic map and provisional 20-concept Practice capacity threshold are maintainer implementation choices for review.
+
+Evidence: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md).

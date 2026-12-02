@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2825,6 +2825,36 @@
       "validationEvidence": [
         "42 focused wallet tests pass; live GEEK parser validates the 100 supplied rows and retains the separate reported count of 149 addresses. Full repository and hosted checks pending; Bitcoin is an external link, not a native live table.",
         "Full local verification passes: 1121 application-suite tests, 18 separate offline signer checks, zero failures/skips, required isolated Redis 7.2.5/concurrency two; all remaining verify components and directory check pass, including 341 security assertions. Hosted/rendered/device acceptance remains separate."
+      ]
+    },
+    {
+      "id": "BANK-010",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Organize topic subcategories within the existing eight-category bank",
+      "owner": "Maintainer implements and classifies; founder reviews map/release; independent editor unassigned",
+      "nextAction": "Verify and publish the 44-topic taxonomy and 32-row manual classification batch, inspect exact-head CI, then continue topic review alongside BANK-009. Topic selection and progress UI remain follow-ups.",
+      "dependsOn": [
+        "BANK-009"
+      ],
+      "acceptance": [
+        "Retain the eight main categories with four to six stable, scoped topics each. Classify primary objectives; platform/era/franchise can later be secondary tags.",
+        "Preserve every question file, original grading identity, source-review status, existing Study topic/progress ID and ranked selection behavior.",
+        "Use an explicit server-only ledger with objective-specific reasons and grading hashes; generic imported labels cannot automatically promote or classify questions.",
+        "Report coverage and unassigned questions with source-qualified concepts distinguished from classification counts; topic capacity cannot automatically enable Practice.",
+        "Reject stale decisions and malformed classifications in questions:check/full CI. Record source, hosted, release and device evidence separately."
+      ],
+      "evidence": [
+        "docs/QUESTION-SUBCATEGORIES.md",
+        "docs/QUESTION-TOPIC-COVERAGE.md",
+        "server/question-audit/topic-taxonomy.json",
+        "server/question-audit/topic-assignments.json",
+        "server/question-audit/topic-coverage.json",
+        "scripts/question-topics.mjs",
+        "tests/question-topics.test.js"
+      ],
+      "validationEvidence": [
+        "13 focused topic/readiness/triage checks, 18 offline signer checks and every supporting verify component plus directory check pass locally, including 341 security assertions. All 30 question files match base 3839977141f08ad690143663b1451c28921a8786 exactly. Hosted full application CI pending; no new-topic UI or release acceptance claimed."
       ]
     }
   ]

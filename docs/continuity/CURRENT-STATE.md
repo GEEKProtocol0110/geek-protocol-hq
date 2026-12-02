@@ -2,7 +2,7 @@
 
 Generated from the maintained JSON by `npm run continuity:write`. Update the source record, then regenerate. [Start Here](../../START-HERE.md).
 
-Record date: 2026-11-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
+Record date: 2026-12-02. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
 
 ## Last verified product release
 
@@ -25,9 +25,9 @@ Record date: 2026-11-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 ## Current work and pickup
 
-**ECO-010: source-candidate.** Add GEEK holder view and external Bitcoin ranking access to the existing Top Wallets page.
+**BANK-010: source-candidate.** Organize 44 topics across the eight existing categories and verify a 32-row manual objective-classification batch.
 
-Next task: **ECO-010**. Verify and publish the GEEK/Kaspa page candidate, then inspect exact-head checks. Native Bitcoin integration and physical-device acceptance remain separate; owner MFA is deferred until the founder is home.
+Next task: **BANK-010**. Review and publish the initial topic map, explicit classification ledger and coverage checks. Continue BANK-009 factual/topic review; existing Study/ranked behavior and all holds remain unchanged.
 
 ## Holds
 
