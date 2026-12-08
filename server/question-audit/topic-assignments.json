@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-06",
   "reviewerRole": "Maintainer; independent editorial reviewer unassigned",
   "reviewKind": "Primary learning objective classification only; no new factual certification.",
   "records": [
@@ -227,6 +227,132 @@
       "topic": "television-streaming",
       "gradingHash": "69a17e78b9fae7777db8e1c25e9087524fe98637876609ca50ff874cfa3f7d11",
       "reason": "The objective identifies a television show setting."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0005",
+      "topic": "blockdag-consensus",
+      "gradingHash": "91494671bfafb71eda6da1879df05fe197bf1307a592e58e02af76108a11a436",
+      "reason": "Identifies the formal consensus protocol that GHOSTDAG approximates."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0010",
+      "topic": "blockdag-consensus",
+      "gradingHash": "1b82aab0f6a39c9fe59a0f8ae037ecbb5ecfefe2b0cd931c56190bb365ff3747",
+      "reason": "Identifies the consensus upgrade proposal documented as KIP-2."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0127",
+      "topic": "blockdag-consensus",
+      "gradingHash": "f588f7d652afaaaac58eae474315c0359e9984e98f8c9b2aa10e7fd2e4256eea",
+      "reason": "Tests how the graph handles valid blocks formed in parallel."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0128",
+      "topic": "blockdag-consensus",
+      "gradingHash": "c36e96d88522827af3af89876d50af534d25bea8a21cdabc3c9df6885755259f",
+      "reason": "Tests what blue membership aims to capture under the stated assumptions."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0129",
+      "topic": "blockdag-consensus",
+      "gradingHash": "db92d7399ecd585ad1c1f90e197b76ec01b2d3739cf8addbe5a4ebf9f4e08396",
+      "reason": "Distinguishes red classification from block or transaction rejection."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0130",
+      "topic": "blockdag-consensus",
+      "gradingHash": "20b0cc3b3e4589fdeccde924289bd734093ce0ef2d2ad0e3fe5bf1ae0f2998ac",
+      "reason": "Identifies the ordering that consensus derives from parallel blocks."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0131",
+      "topic": "blockdag-consensus",
+      "gradingHash": "4eda45f83fde801982f02b943504d3ef6e90df2d09c7e7e9134cb4d85bfd9cbf",
+      "reason": "Tests the design tradeoff of using a graph rather than a single chain."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0132",
+      "topic": "blockdag-consensus",
+      "gradingHash": "4d5df89115825f13f72128c3088ae91e7677fa0ba29ba701096bac67a20ce726",
+      "reason": "Identifies the reachability relation defining the anticone."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0133",
+      "topic": "blockdag-consensus",
+      "gradingHash": "bf71dab5cab69cfec7bb3d92df62e99c21ff829cb7e52c002c18ec48be23371e",
+      "reason": "Identifies which ancestors belong to a block’s past set."
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0134",
+      "topic": "blockdag-consensus",
+      "gradingHash": "113c4eee3d642b36c555ed6ec4dee5b05c33437c5733e8ac68b2b00290d4a6e1",
+      "reason": "Identifies a graph tip as a block with no known descendants."
+    },
+    {
+      "category": "kaspa",
+      "id": "KNEW-0051",
+      "topic": "blockdag-consensus",
+      "gradingHash": "07ac11097dd0cfadef39ddc08f901ae3e86eb9616418b17f4a6760110e01b8b6",
+      "reason": "Recognizes the role of parent references in forming graph edges."
+    },
+    {
+      "category": "kaspa",
+      "id": "KNEW-0056",
+      "topic": "blockdag-consensus",
+      "gradingHash": "3a2045529f91d87f87b5f9672f0f86ae0d1c9a2ad21fcabc6ebfea8be1d8d775",
+      "reason": "Distinguishes accumulated blue work from elapsed time and block count."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0001",
+      "topic": "blockdag-consensus",
+      "gradingHash": "bc8ec7bae0b9e33eab6c30b23626270492b3a5ca2e7eb72ad66b5a5194fc0714",
+      "reason": "Tests the selected-parent rule when accumulated work is unequal."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0002",
+      "topic": "blockdag-consensus",
+      "gradingHash": "3ee766f13d3b4fe490a07c9312bd1cef553bee487f141f8fa5378a8ab244c974",
+      "reason": "Tests the deterministic tie-break when accumulated work is equal."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0003",
+      "topic": "blockdag-consensus",
+      "gradingHash": "c3cd25d879a4923922f0efe63a9ccb406365f8df779c882345d06d0d3e43c365",
+      "reason": "Tests the rule bounding anticone size for blue-set membership."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0004",
+      "topic": "blockdag-consensus",
+      "gradingHash": "231164b9f688b182059b854f37fba5c66a59d08ca0ae384a03cfb1154a39ad8a",
+      "reason": "Tests the ancestry constraint on topological mergeset ordering."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0005",
+      "topic": "blockdag-consensus",
+      "gradingHash": "67f99b440e0a2460c3862fe6cbaf4d52bd2871d7ca3e5319dd9078e6efc6aebf",
+      "reason": "Identifies the implementation’s mergeset membership relative to its selected parent."
+    },
+    {
+      "category": "kaspa",
+      "id": "K250-0006",
+      "topic": "blockdag-consensus",
+      "gradingHash": "e8a42363286232e5f9ad3683e6bf7adb543735d9fed1f42c425c9e3c9cb2dd1c",
+      "reason": "Tests how a selected parent and blue-block count produce blue score."
     }
   ]
 }
