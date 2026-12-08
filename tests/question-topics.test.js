@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { categoryFiles } from '../server/question-categories.js';
 import { buildTopicCoverage, topicCoverageMarkdown, topicGradingHash } from '../scripts/question-topics.mjs';
 
@@ -11,8 +12,8 @@ const question = (id = 'fixture-1') => ({ id, conceptId: id, category: 'Kaspa', 
   prompt: 'Which synthetic answer belongs to this fixture?', options: ['Alpha', 'Beta', 'Gamma', 'Delta'], correctIndex: 0,
   source: 'https://example.test/evidence', funFact: 'An original explanatory fixture sentence.',
   reviewStatus: 'source-checked', reviewedAt: '2026-12-01', difficulty: 'easy' });
-const assignment = q => ({ category: 'kaspa', id: q.id, topic: 'wallets-security', gradingHash: topicGradingHash(q), reason: 'The synthetic classification explicitly tests the selected topic objective.' });
-const ledger = records => ({ schema: 1, reviewedAt: '2026-12-02', records });
+const assignment = q => ({ category: 'kaspa', id: q.id, topic: 'wallets-security', gradingHash: topicGradingHash(q), reason: 'The synthetic classification explicitly tests the selected topic objective.', classifiedAt: '2026-12-08' });
+const ledger = records => ({ schema: 1, version: '1.1', reviewedAt: '2026-12-08', reviewerRole: 'Maintainer performing objective classification only', records });
 
 test('topics cover the existing eight categories without changing bank objects, grading or generic-label classification', () => {
   const banks = bank(), q = question(), broad = question('fixture-2'); banks.kaspa = [q, broad];
@@ -71,14 +72,20 @@ test('a capacity count alone cannot turn topic Practice on, and the next review 
   assert.equal(report.totals.unassignedRows, 20);
 });
 
-test('the committed 32-row batch covers every category, has no stale decisions and emits only aggregate public documentation', () => {
+test('the committed classification batches cover every category, have no stale decisions and emit only aggregate public documentation', () => {
   const banks = Object.fromEntries(Object.entries(categoryFiles).map(([c, files]) => [c, files.flatMap(f => read(`server/questions/${f}`).questions)]));
   const before = JSON.stringify(banks), t = taxonomy(), assignments = read('server/question-audit/topic-assignments.json');
   const report = buildTopicCoverage(banks, t, assignments);
   assert.deepEqual(read('server/question-audit/topic-coverage.json'), report);
-  assert.equal(report.totals.topicTaggedRows, 32); assert.equal(report.totals.activeRows, Object.values(banks).reduce((n, rows) => n + rows.length, 0));
-  assert.equal(report.totals.sourceQualifiedTaggedConcepts, 12);
-  for (const c of report.categories) assert.equal(c.topicTaggedRows, 4);
+  assert.equal(report.totals.topicTaggedRows, 83); assert.equal(report.totals.activeRows, Object.values(banks).reduce((n, rows) => n + rows.length, 0));
+  assert.equal(report.totals.sourceQualifiedTaggedConcepts, 47);
+  for (const c of report.categories) assert.equal(c.topicTaggedRows, c.id === 'kaspa' ? 27 : 8);
+  const keys = report.categories.flatMap(c => c.topics.map(t => t.key));
+  assert.equal(new Set(keys).size, 44, 'Repeated local slugs remain uniquely category-scoped');
+  assert.ok(keys.includes('video-games/characters-worlds')); assert.ok(keys.includes('science-fiction/characters-worlds'));
+  const wallet = report.categories[0].topics.find(t => t.id === 'wallets-security');
+  assert.equal(wallet.sourceQualifiedTaggedConcepts, 20); assert.equal(wallet.meetsProposedPracticeMinimum, true);
+  assert.equal(wallet.practiceSelectable, false);
   assert.equal(JSON.stringify(banks), before);
   const markdown = topicCoverageMarkdown(report);
   assert.equal(readFileSync('docs/QUESTION-TOPIC-COVERAGE.md', 'utf8'), markdown);
@@ -88,4 +95,45 @@ test('the committed 32-row batch covers every category, has no stale decisions a
   }
   assert.equal(JSON.stringify(report).includes('correctIndex'), false);
   assert.equal(JSON.stringify(report).includes('options'), false);
+});
+
+test('the original 32 manual decisions retain their exact category, topic, grading hash and reasons', () => {
+  const records = read('server/question-audit/topic-assignments.json').records;
+  const original = records.filter(r => r.classifiedAt === '2026-12-02');
+  assert.equal(original.length, 32); assert.equal(records.filter(r => r.classifiedAt === '2026-12-08').length, 51);
+  const digest = createHash('sha256').update(JSON.stringify(original.map(r => [r.category, r.id, r.topic, r.gradingHash, r.reason]))).digest('hex');
+  assert.equal(digest, '3254edac66ddaa19485380cc8c2aeb437d1fbd2baef759b9660ca9a01b4bc97c');
+});
+
+test('dated/versioned decisions and written guidance reject invalid provenance or implicit category moves', () => {
+  const q = question(), banks = bank(); banks.kaspa = [q];
+  for (const mutate of [r => { delete r.classifiedAt; }, r => { r.classifiedAt = '2026-12-09'; }, r => { r.classifiedAt = '2026-02-30'; }]) {
+    const r = assignment(q); mutate(r); assert.throws(() => buildTopicCoverage(banks, taxonomy(), ledger([r])), /classification date/);
+  }
+  const l = ledger([assignment(q)]); l.version = '1.0';
+  assert.throws(() => buildTopicCoverage(banks, taxonomy(), l), /versions must agree/);
+  for (const mutate of [t => { t.crossCategoryPolicy.automaticMoves = true; }, t => { t.crossCategoryPolicy.classifyByIdPrefix = true; },
+    t => { t.categories[0].classificationRules[0].topicIds = ['not-a-topic']; },
+    t => { t.categories[0].classificationRules.push(t.categories[0].classificationRules[0]); },
+    t => { t.categories[0].classificationRules = []; }]) {
+    const t = taxonomy(); mutate(t); assert.throws(() => buildTopicCoverage(banks, t, ledger([assignment(q)])));
+  }
+});
+
+test('overlap examples follow explicit manual decisions rather than imported labels, identity prefixes or incidental words', () => {
+  const records = read('server/question-audit/topic-assignments.json').records;
+  const expected = [
+    ['movies', 'POP-N-f9b081c8be26-Rc38649ac9a', 'cast-filmmakers'],
+    ['movies', 'MOV-N-82da6aa0f393-Rd4e8f40a52', 'filmcraft-music'],
+    ['pop-culture', 'POP-N-2246df0b494b', 'music-performers'],
+    ['pop-culture', 'POP-N-678462dad02b', 'television-streaming'],
+    ['history', 'HIS-N-3162317504ab-R74ba9dca52', 'modern-conflict'],
+    ['history', 'HIST-0051-R59a3297a82', 'modern-conflict'],
+    ['comics', 'COM-N-6cb46d5e3dbd', 'creators-history'],
+    ['kaspa', 'KASPA-0752', 'mining-nodes'],
+    ['video-games', 'VG-0008', 'characters-worlds']
+  ];
+  for (const [category, id, topic] of expected) assert.equal(records.find(r => r.id === id && r.category === category)?.topic, topic);
+  const report = read('server/question-audit/topic-coverage.json');
+  assert.equal(report.automaticClassification, false); assert.equal(report.runtimeEnabled, false);
 });

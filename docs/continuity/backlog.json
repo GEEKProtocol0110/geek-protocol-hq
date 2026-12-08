@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-08",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2833,7 +2833,7 @@
       "status": "in-progress",
       "title": "Organize topic subcategories within the existing eight-category bank",
       "owner": "Maintainer implements and classifies; founder reviews map/release; independent editor unassigned",
-      "nextAction": "Verify and publish the 44-topic taxonomy and 32-row manual classification batch, inspect exact-head CI, then continue topic review alongside BANK-009. Topic selection and progress UI remain follow-ups.",
+      "nextAction": "Review the version 1.1 manual tie-break rules and 51-row follow-up batch; inspect exact-head CI, then continue classification and prepare the first topic Practice candidate with server-side quality/capacity gates. No new topic filter is enabled here.",
       "dependsOn": [
         "BANK-009"
       ],
@@ -2851,10 +2851,16 @@
         "server/question-audit/topic-assignments.json",
         "server/question-audit/topic-coverage.json",
         "scripts/question-topics.mjs",
-        "tests/question-topics.test.js"
+        "tests/question-topics.test.js",
+        "docs/TOPIC-REVIEW-2026-12-08.md"
       ],
       "validationEvidence": [
-        "13 focused topic/readiness/triage checks, 18 offline signer checks and every supporting verify component plus directory check pass locally, including 341 security assertions. All 30 question files match base 3839977141f08ad690143663b1451c28921a8786 exactly. Hosted full application CI pending; no new-topic UI or release acceptance claimed."
+        "13 focused topic/readiness/triage checks, 18 offline signer checks and every supporting verify component plus directory check pass locally, including 341 security assertions. All 30 question files match base 3839977141f08ad690143663b1451c28921a8786 exactly. Hosted full application CI pending; no new-topic UI or release acceptance claimed.",
+        "December 8 candidate: 16 focused topic/readiness/triage checks pass; 44 topics, 83 classifications, 47 source-qualified classified concepts and 8344 unassigned rows. Original 32 decisions preserved by fingerprint; 20 qualified Wallets & security concepts do not activate Practice. Supporting/hosted checks pending.",
+        "December 8 final local checks: 16 focused and 18 offline signer checks pass, zero failures/skips. Every supporting verify component and directory check passes, including 341 security assertions after signer dependency installs completed. All 30 question files, all initial 32 decision fields and 44 topic names/IDs match base 3189d92. Full application CI pending; no local full-suite, new-topic UI or independent new-batch acceptance claimed."
+      ],
+      "releaseEvidence": [
+        "Initial #344 merged as 3189d922dccc5091de431a5cee9a4eafe9fd8fcb after head a579d0c passed Security verification 46846729181 and both Vercel checks. Production dpl_H1bn8u5GoE1VkTJomfwNYQPZrjpf READY on the exact merge with canonical domains; health 200/storage connected/settlement false, public readiness unchanged at 8427 rows/810 qualifying reviews, new assignment path 404. Topic UI was not enabled. Question Bot review reported on #225 December 3 says all 32 assignments fit and identifies topic-overlap risks."
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "reviewedAt": "2026-12-02",
-  "reviewerRole": "Maintainer; independent editorial reviewer unassigned",
+  "reviewedAt": "2026-12-08",
+  "reviewerRole": "Maintainer performing primary-topic classification; factual review and independent editorial acceptance are separate",
   "reviewKind": "Primary learning objective classification only; no new factual certification.",
   "records": [
     {
@@ -9,224 +9,665 @@
       "id": "KASPA-0501-Re583c05838",
       "topic": "wallets-security",
       "gradingHash": "e583c058381b0ebf99adeeeb3d0864f62998737c9c89e6ccc412c54bea425f48",
-      "reason": "The tested objective identifies a mainnet address prefix."
+      "reason": "The tested objective identifies a mainnet address prefix.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "kaspa",
       "id": "KASPA-0251",
       "topic": "blockdag-consensus",
       "gradingHash": "1ac94b77dccdd95dbd3a03ac3d138f070c361db11dc542961ae9690f5d344809",
-      "reason": "The objective identifies the consensus security mechanism, not mining hardware."
+      "reason": "The objective identifies the consensus security mechanism, not mining hardware.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "kaspa",
       "id": "KASPA-0376",
       "topic": "origins-supply",
       "gradingHash": "cd68cb8deaedf43dec487f129e01157b3005993079f36f614cc14c65fdbd1bd4",
-      "reason": "The objective asks for the approximate native KAS supply limit."
+      "reason": "The objective asks for the approximate native KAS supply limit.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "kaspa",
       "id": "KASPA-0126",
       "topic": "blockdag-consensus",
       "gradingHash": "a4f8eb5e0952e09899cabbb7298cad91db4669e88f0d5edd7ff4f4d2690a5268",
-      "reason": "The objective expands the graph term used in blockDAG."
+      "reason": "The objective expands the graph term used in blockDAG.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "video-games",
       "id": "VG-0003",
       "topic": "characters-worlds",
       "gradingHash": "cffeddbf3a6601253a8bd6e21877947219e70b0a930e49b7a0d0e08da1b5d1ac",
-      "reason": "The objective identifies an in-world character associated with a named place."
+      "reason": "The objective identifies an in-world character associated with a named place.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "video-games",
       "id": "VG-0004",
       "topic": "characters-worlds",
       "gradingHash": "7ebcbe2ae31134d0f374e4e8c662f2756cfb436d8ae75fe20c7f31b95d8d00c5",
-      "reason": "The objective recalls members of a fictional in-game group."
+      "reason": "The objective recalls members of a fictional in-game group.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "video-games",
       "id": "VG-0014",
       "topic": "gameplay-mechanics",
       "gradingHash": "796cb59ea3bb39b036a3c0a46312d2cee755f6d8ff02c437339b2b65d1b8b5b1",
-      "reason": "The objective asks for a game progression and evolution rule."
+      "reason": "The objective asks for a game progression and evolution rule.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "video-games",
       "id": "VG-0022",
       "topic": "gameplay-mechanics",
       "gradingHash": "2c4eb2479379da917e2848b8fe36e0d7ef2ade6b921eae610efa3492f419dff1",
-      "reason": "The objective asks about an offered gameplay mode or challenge."
+      "reason": "The objective asks about an offered gameplay mode or challenge.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "science-fiction",
       "id": "SF-0007",
       "topic": "film-television",
       "gradingHash": "4ec0f8f15186952774b7d4b972df9d30bb9f7fe5d37561e823e8ec5dbed29bca",
-      "reason": "The objective identifies a screen work from a quoted passage."
+      "reason": "The objective identifies a screen work from a quoted passage.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "science-fiction",
       "id": "SF-0008",
       "topic": "books-authors",
       "gradingHash": "fa316ad3c0ff0c10ea17a477f2b031139f473ed794d15d7a6c0a491629941795",
-      "reason": "The objective identifies an author associated with written science fiction."
+      "reason": "The objective identifies an author associated with written science fiction.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "science-fiction",
       "id": "SF-0010",
       "topic": "books-authors",
       "gradingHash": "bc9abd4766a3de7ba08a6cd57d7ae9a546b11d236237524e2141d933dec9537d",
-      "reason": "The objective identifies a novel by its written depiction."
+      "reason": "The objective identifies a novel by its written depiction.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "science-fiction",
       "id": "SF-0017",
       "topic": "characters-worlds",
       "gradingHash": "3ada14fc45ba11ebda573b11b792955e058cfc4fb39885a55d09fca7b7e08478",
-      "reason": "The objective identifies the fictional speaker of a line."
+      "reason": "The objective identifies the fictional speaker of a line.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "technology",
       "id": "TECH-ST-001",
       "topic": "internet-networks",
       "gradingHash": "91e5cd32994d6509de4a93504d6cf9cabc4ba58ce14dff072c6055bf044a7707",
-      "reason": "The objective interprets an HTTP request status."
+      "reason": "The objective interprets an HTTP request status.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "technology",
       "id": "TECH-ST-002",
       "topic": "internet-networks",
       "gradingHash": "9661f2937809257e0cbdabade3a4e3fa1bca84e4e33c767ea636b9fcceb03f86",
-      "reason": "The objective interprets an unavailable response from a web data service."
+      "reason": "The objective interprets an unavailable response from a web data service.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "technology",
       "id": "TECH-ST-006",
       "topic": "software-data",
       "gradingHash": "9d7392db9bcc85f3eafceb717816f631d9fc4140c32213884e0e9358eace7c73",
-      "reason": "The objective tests local storage lifetime, rather than a privacy decision."
+      "reason": "The objective tests local storage lifetime, rather than a privacy decision.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "technology",
       "id": "TECH-ST-011",
       "topic": "software-data",
       "gradingHash": "3870a3d0db72cccc4dc8c1befdbe7bb9d2075766d869f749f3af5b2bb4099d88",
-      "reason": "The objective tests exact numeric data representation."
+      "reason": "The objective tests exact numeric data representation.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "movies",
       "id": "MOV-0002",
       "topic": "stories-characters",
       "gradingHash": "8daa50155f112e0e689ffe78207b119740f70250c947bd7976c5c9150d4cb80f",
-      "reason": "The objective recalls a fictional character motivation in a film."
+      "reason": "The objective recalls a fictional character motivation in a film.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "movies",
       "id": "MOV-0006",
       "topic": "cast-filmmakers",
       "gradingHash": "cdea861fbc578e9e54ec9827c6b898abab9d2eaa1bf10e15fd4a4ad3d97f0c99",
-      "reason": "The objective identifies an actor career credit; first-role wording still needs factual scope review."
+      "reason": "The objective identifies an actor career credit; first-role wording still needs factual scope review.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "movies",
       "id": "MOV-0008",
       "topic": "filmcraft-music",
       "gradingHash": "51c090312f6b4298e48c3e5427f9790d25647f407033699043bbb32f34457200",
-      "reason": "The objective distinguishes soundtrack songs."
+      "reason": "The objective distinguishes soundtrack songs.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "movies",
       "id": "MOV-0012",
       "topic": "history-awards",
       "gradingHash": "e08379108c37c294cb8cfc0606dc49740c1c870c6c7dd2f026a9ed1cdfe7c1b0",
-      "reason": "The objective identifies an award recipient for a specified year."
+      "reason": "The objective identifies an award recipient for a specified year.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "history",
       "id": "HIS-N-026cb667e4bc",
       "topic": "science-exploration",
       "gradingHash": "b8819eae1ffcb1539649daf17ee9e145ce41cd8b3203df8465e7a764b8812716",
-      "reason": "The objective identifies a historical spaceflight vehicle."
+      "reason": "The objective identifies a historical spaceflight vehicle.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "history",
       "id": "HIS-N-f317c834cef3-R193c3a0af2",
       "topic": "us-history",
       "gradingHash": "9e675eed783268e01443ee421e455068de85433fa38b028fc7c4d6ad3c994bac",
-      "reason": "The objective dates the signing of a U.S. founding document."
+      "reason": "The objective dates the signing of a U.S. founding document.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "history",
       "id": "HIST-0033-R5161adba95",
       "topic": "science-exploration",
       "gradingHash": "236f5b79d4c18e94e6814f33135234c2e4460537c60b471ff9e39713c784348e",
-      "reason": "The objective dates an aviation milestone; the specific exploration objective takes priority over location."
+      "reason": "The objective dates an aviation milestone; the specific exploration objective takes priority over location.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "history",
       "id": "HIS-N-2086bc060489-Rd56b588753",
       "topic": "people-social-change",
       "gradingHash": "df7d1d90eb7e095bfc0fe51485b9809e8885782569a8151a8a846cd94d8b3be9",
-      "reason": "The objective dates the release of a historical civil-rights figure."
+      "reason": "The objective dates the release of a historical civil-rights figure.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "comics",
       "id": "COM-ST-002",
       "topic": "creators-history",
       "gradingHash": "fc35d220fef5382d5dd085b2de6780dba7c4ea65d04a68073c48f4df020a5b54",
-      "reason": "The objective identifies an artist; creator credit takes priority over publisher."
+      "reason": "The objective identifies an artist; creator credit takes priority over publisher.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "comics",
       "id": "COM-ST-003",
       "topic": "marvel",
       "gradingHash": "8d1a5f5895bbf886d62e813d9ff1e00922973b550a0ad69e97d5e9141cea24ba",
-      "reason": "The objective identifies a Marvel issue featuring a character debut."
+      "reason": "The objective identifies a Marvel issue featuring a character debut.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "comics",
       "id": "COM-ST-009",
       "topic": "independent-graphic-novels",
       "gradingHash": "8ebdd648eaa9be98d7128746d63e7600aa6425dcfbdaeb6d5d382cceca25785a",
-      "reason": "The objective dates an award for an independent graphic narrative."
+      "reason": "The objective dates an award for an independent graphic narrative.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "comics",
       "id": "COM-ST-010",
       "topic": "dc",
       "gradingHash": "c52814931bb63fb7887d6755c8cade42ebbfa760b145d71a8790cf8892e03590",
-      "reason": "The objective identifies a relationship in a DC character story."
+      "reason": "The objective identifies a relationship in a DC character story.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "pop-culture",
       "id": "POP-0001",
       "topic": "celebrities-entertainment",
       "gradingHash": "8edb43feda4ed833840d0e1f2d01ff169f120a4a9330225443c96ab7abdf99da",
-      "reason": "The objective identifies a screen role played by a popular entertainer."
+      "reason": "The objective identifies a screen role played by a popular entertainer.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "pop-culture",
       "id": "POP-0002",
       "topic": "television-streaming",
       "gradingHash": "745b4a97418f2297d00a1845a531dcf4e99e43b09c6e66ba0afba52313ba075f",
-      "reason": "The objective identifies a television character occupation."
+      "reason": "The objective identifies a television character occupation.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "pop-culture",
       "id": "POP-0006",
       "topic": "lifestyle-traditions",
       "gradingHash": "669788f4ed657ed20bdeb5b06e86c24f913c4e83d6c235255b5670804044fc5b",
-      "reason": "The objective concerns gift customs; the factual cultural generalization still needs review."
+      "reason": "The objective concerns gift customs; the factual cultural generalization still needs review.",
+      "classifiedAt": "2026-12-02"
     },
     {
       "category": "pop-culture",
       "id": "POP-0007",
       "topic": "television-streaming",
       "gradingHash": "69a17e78b9fae7777db8e1c25e9087524fe98637876609ca50ff874cfa3f7d11",
-      "reason": "The objective identifies a television show setting."
+      "reason": "The objective identifies a television show setting.",
+      "classifiedAt": "2026-12-02"
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0252",
+      "topic": "mining-nodes",
+      "gradingHash": "89b910b1771bc9d454187bc5cd1a634892bc02104cb9919f2ff65f2b9fcdf2fe",
+      "reason": "The objective identifies the mining algorithm, not a consensus-ordering definition.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0626",
+      "topic": "tokens-programmability",
+      "gradingHash": "be185a7cc66d513fba92051938818fa2ff00376130ac156fedcf409af4bce605",
+      "reason": "The objective identifies the type of application-token protocol.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0751",
+      "topic": "ecosystem-builders",
+      "gradingHash": "29e9ab1f40ece8a8bcd032689f2f575a94355f3fec64fccdd4e276e467aeef8e",
+      "reason": "The objective asks what an application-facing block explorer is used for.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "KASPA-0752",
+      "topic": "mining-nodes",
+      "gradingHash": "7c82fb2305ebf998ce3028bb50c3b0ae71a5379b4c03e55ec3b0ce6b28dd0fa7",
+      "reason": "The objective tests independent full-node verification, even though its legacy label is Ecosystem.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0005",
+      "topic": "characters-worlds",
+      "gradingHash": "5a626236ab7e76c0d70db091bd4d0edd7f5d2eb3784810128d690367a377ad0c",
+      "reason": "The objective identifies a fictional ranger; the encounter is contextual rather than a tested gameplay rule.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0007",
+      "topic": "characters-worlds",
+      "gradingHash": "597b311be16f7fc258975446771fedbb09d271315783272a110322ae0e2987ce",
+      "reason": "The objective identifies an in-world city reached through a quest.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0008",
+      "topic": "characters-worlds",
+      "gradingHash": "5ba56dd685b0fa6953f4bf4195eeddbc89566d281082d660cd2f7b75c935b05a",
+      "reason": "The objective identifies a fictional starting location; PS2 is incidental and is not the hardware objective.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "video-games",
+      "id": "VG-0020",
+      "topic": "gameplay-mechanics",
+      "gradingHash": "7a69bc0dd219407b9e16ff145c7bcad3332843076f8796717b7b47538730cde1",
+      "reason": "The objective asks about the length of a game trading sequence.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0011",
+      "topic": "fictional-science",
+      "gradingHash": "af483bc916dd7785b6974a5cc90d807d3a48b1892320ab41a9b47ef1d2ea9036",
+      "reason": "The objective asks about an imagined planetary mechanism that motivates displacement in the story.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0012",
+      "topic": "film-television",
+      "gradingHash": "c8754f4dd2a0ee6dfe58e1cfc556992acd51655e86787e4e5bb04b590517f0b5",
+      "reason": "The objective asks about a sound-production technique in a science-fiction film.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-0015",
+      "topic": "film-television",
+      "gradingHash": "5b253d2d70903be5aaa4cdfe20bfcebe144470efcce098a50943ceec464cdd75",
+      "reason": "The objective identifies a screen work from a performer and role description.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "science-fiction",
+      "id": "SF-N-1b1be3dbe1d9",
+      "topic": "characters-worlds",
+      "gradingHash": "299f019b9df9e7d010d8307e73e6d7a5cece7d4123f1223ee812802efb906098",
+      "reason": "The objective identifies an in-world protector; the existing practice-only flag remains.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-003",
+      "topic": "internet-networks",
+      "gradingHash": "6414aa868273d87f764c8608155dc412b187832d2404e7fd390100a637ffed01",
+      "reason": "The objective interprets HTTP rate-limit response and retry behavior.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-005",
+      "topic": "internet-networks",
+      "gradingHash": "cbd956889b176812dc14798f432e8a098383c6acbeacc588b284a197224851b6",
+      "reason": "The objective identifies a web protocol method by its defined retrieval semantics.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-009",
+      "topic": "security-privacy",
+      "gradingHash": "b0d3c860b1ed06605f8b1ce3723ae3fdb6d969953b846f9a81f0267ebb7d7d2b",
+      "reason": "The objective tests a cookie access-protection boundary.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "technology",
+      "id": "TECH-ST-010",
+      "topic": "software-data",
+      "gradingHash": "5c1f203cb10d90cd7eaeb7b40469e8a08da0ea97a76d06d52a6a83aa956c8010",
+      "reason": "The objective tests handling failure of a browser storage write.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "movies",
+      "id": "MOV-N-ede9becfe72f-Rd4d58f714b",
+      "topic": "cast-filmmakers",
+      "gradingHash": "6200a71c6e2ab40ed5dc6c382d6f7d05ac3bcc7feb85aa4c8850b5d961a4401a",
+      "reason": "The objective identifies the person holding writer and director credits.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "movies",
+      "id": "MOV-N-a3ddcb776338-R49594521a5",
+      "topic": "cast-filmmakers",
+      "gradingHash": "fe74c0bab9632c0a7aeea01f86156f82e56d2f5380fd90958b0f99046a83fec3",
+      "reason": "The objective identifies a voice performer, so person credit takes priority over sound-production craft.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "movies",
+      "id": "POP-N-f9b081c8be26-Rc38649ac9a",
+      "topic": "cast-filmmakers",
+      "gradingHash": "b4db8ac4600fa50707d6542f5e071788ebd7b707c14222a25e404511b7ac20ef",
+      "reason": "The objective is an actor-to-character voice-casting relationship in the active Movies bank; its POP ID prefix does not change the main category.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "movies",
+      "id": "MOV-N-82da6aa0f393-Rd4e8f40a52",
+      "topic": "filmcraft-music",
+      "gradingHash": "bf0867326e539f1e686b234d27f4606c5b1b620418bf6db0358b2dbdcfc6a5f3",
+      "reason": "The objective expands a technical filmmaking term rather than identifying a contributor.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "history",
+      "id": "HIST-0924-Ra99a58c70d",
+      "topic": "science-exploration",
+      "gradingHash": "cf10d1f79a49f57715ee54308545f8e64bf00bc8c50ca569d955c60dd718a3ab",
+      "reason": "The objective identifies a space-exploration milestone; U.S. nationality is incidental.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "history",
+      "id": "HIST-0051-R59a3297a82",
+      "topic": "modern-conflict",
+      "gradingHash": "c6fb8221ea3a252d6bccee10bbd66aeeebd4378948e60bd6581a7943f5930ad9",
+      "reason": "The objective identifies a battle commander in a nineteenth-century conflict, rather than civilian biography or a U.S. civic institution.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "history",
+      "id": "HIS-N-3162317504ab-R74ba9dca52",
+      "topic": "modern-conflict",
+      "gradingHash": "f900ab7fd3a160e4ad94c13fa83b607c915da4b4064be771424726c0f5eec4d5",
+      "reason": "The objective dates a twentieth-century political border event; the modern default does not require an active war.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "history",
+      "id": "HIST-0731-R9fa338d780",
+      "topic": "early-modern-colonial",
+      "gradingHash": "07f96c7b694d731091c322ddaec7bd48f44120bfd908404c42af74e0b846d1ba",
+      "reason": "The objective concerns the founding of a colonial city in the sixteenth century.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-013",
+      "topic": "strips-webcomics",
+      "gradingHash": "8af3f403b0b1a6c310cf8f8f3b49d5616e07bdee154588019197c1cd22ebe043",
+      "reason": "The objective dates the debut of a named newspaper comic strip.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "comics",
+      "id": "COM-ST-014",
+      "topic": "strips-webcomics",
+      "gradingHash": "d8c5f44d9aaae1c9b6d21c3640adbd6e97484993d1e94076e9ce7c258420715b",
+      "reason": "The objective identifies a fictional relationship in a newspaper comic strip.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "comics",
+      "id": "COM-N-cd5095ab2195",
+      "topic": "manga",
+      "gradingHash": "fbef69fc50daf47680a274443310fbf61fa0e4fdbb831eedae4f4da8ff1cf26a",
+      "reason": "The objective dates the debut of a particular manga series rather than broad industry history.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "comics",
+      "id": "COM-N-6cb46d5e3dbd",
+      "topic": "creators-history",
+      "gradingHash": "c7ea115298f09d24fce06ff7852277ac882874ed8b0013347345c8a3ddf3b9a1",
+      "reason": "The objective identifies a creator; the explicit author-credit rule takes priority over the manga medium.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-N-2246df0b494b",
+      "topic": "music-performers",
+      "gradingHash": "2c8f1207c35b51f20f1d6a9cf5ad814a21b43358a81a2706f451fcb04ec97c91",
+      "reason": "The objective identifies a studio album; the legacy Celebrities label does not override the musical-work objective.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-N-678462dad02b",
+      "topic": "television-streaming",
+      "gradingHash": "e372f4fb3464a59334351289cd6c49b6ae8fa5a385f7de447e12283a7b7f73b2",
+      "reason": "The objective identifies a TV show associated with a performer; the legacy Celebrities label does not make it biography.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-N-8cdfc00d458d",
+      "topic": "music-performers",
+      "gradingHash": "c5bc8fdbc9eadc21362035fb0d315aab2bb5d86684903e99c1909965fa0a5cb7",
+      "reason": "The objective identifies a musical work performed in concert, even though the legacy label says Celebrities.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "pop-culture",
+      "id": "POP-N-290a9d6f7db4",
+      "topic": "television-streaming",
+      "gradingHash": "1fe65bf646201a83d04cff702387c2645d96366d2b23ac914658d47ad2e0092d",
+      "reason": "The objective identifies an in-world TV character attribute.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0105",
+      "topic": "wallets-security",
+      "gradingHash": "f9088df3112167e58aefbe005181d6ffcde3d2a7aab64cba10fda13ec3450123",
+      "reason": "The objective identifies supported mnemonic recovery-phrase word counts in the cited wallet implementation.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0106",
+      "topic": "wallets-security",
+      "gradingHash": "c59f4cbfa75d7dad26f579bb77c4910f991d8b16fbec4a78b6ab3044177f5c7f",
+      "reason": "The objective identifies the default recovery-phrase length in the cited wallet helper.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0107",
+      "topic": "wallets-security",
+      "gradingHash": "1a80c6e64da79e1553c256be97328b3f1cb04678d1ea4b1c3788aa9f5d5e89bf",
+      "reason": "The objective tests accepted entropy lengths for mnemonic construction in the cited wallet implementation.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0108",
+      "topic": "wallets-security",
+      "gradingHash": "382aa97db75731585427a81f038c03109c5c8ea339cf3912fd12fee26649ccdc",
+      "reason": "The objective tests how a wallet recovery phrase encodes word-list indices.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0109",
+      "topic": "wallets-security",
+      "gradingHash": "a5b4ae901af218376c83c004e5b5a66d25ac6cad6a8011fc73e999702a0914c1",
+      "reason": "The objective identifies the hash used to check wallet recovery-phrase integrity.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0110",
+      "topic": "wallets-security",
+      "gradingHash": "7e49750f39ad1963519ba27d6fabf3162f6381c94edf4694ff62166fcb93c124",
+      "reason": "The objective identifies the construction deriving a wallet seed from its recovery phrase.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0111",
+      "topic": "wallets-security",
+      "gradingHash": "08e62412e9904dfe97391197bf341d4ecf8494aa3dc075bb4e388793d2fe1a34",
+      "reason": "The objective tests the work parameter of the cited wallet seed-derivation construction.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0112",
+      "topic": "wallets-security",
+      "gradingHash": "60e105a187a68f06590208a4dff5ea2e810f8d2024bd84b9b5ef707869cc3119",
+      "reason": "The objective tests validation of unrecognized words in a wallet recovery phrase.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0113",
+      "topic": "wallets-security",
+      "gradingHash": "ba8a6731a08840e878d03287093c9973a965847ca067ccb90a8bf51ecc43f61d",
+      "reason": "The objective tests handling of sensitive wallet recovery material in memory.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0114",
+      "topic": "wallets-security",
+      "gradingHash": "21642e1f7538d95b446ab259b1d78b95265e65029f55b3aec2f6cfdeb871b1d4",
+      "reason": "The objective identifies the hardened-child marker used in hierarchical wallet key derivation.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0115",
+      "topic": "wallets-security",
+      "gradingHash": "5bba767b1ccf611c14ae9275d893fe61cbb7856fef5f189062d8a3eac3fd03c5",
+      "reason": "The objective tests serialization within hierarchical wallet key derivation.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0116",
+      "topic": "wallets-security",
+      "gradingHash": "8109ebc19909e8a64cbfc65f1c6a4a6bcdce8f555dbb729785ea195e509a1bd1",
+      "reason": "The objective tests rejection of an invalid wallet child-key index.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0117",
+      "topic": "wallets-security",
+      "gradingHash": "1aa4563d39e0c25e8d010e03fe4a0708b24b7aecfb554375d17877a487914eda",
+      "reason": "The objective identifies accepted seed sizes when constructing a wallet root private key.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0118",
+      "topic": "wallets-security",
+      "gradingHash": "ce2d8189d90e7a9111e4c1824a5551ae83676d9b7e149be80d61c2a1fb696cf8",
+      "reason": "The objective tests the initial depth of a hierarchical wallet root key.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0119",
+      "topic": "wallets-security",
+      "gradingHash": "b5d708dd1cdaca2bc0b629fc60770acae3fe83865bf436707c975ce1c0039ee2",
+      "reason": "The objective tests safe failure on wallet key-derivation depth overflow.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0120",
+      "topic": "wallets-security",
+      "gradingHash": "09155be5c0ccd4341dfd1bbc7c1aa3292203cd75ffb030b0f6ce78ef0a9c7d91",
+      "reason": "The objective tests redaction of a wallet private key in debug output.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0121",
+      "topic": "wallets-security",
+      "gradingHash": "c80f14442c6ba8eb66d68b6c6678e668f6733d612563ac2e4b03af2b8848aae4",
+      "reason": "The objective tests deriving the public counterpart of an extended wallet private key.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0122",
+      "topic": "wallets-security",
+      "gradingHash": "7700a963d50389e0b9b14db8b3be1b5e376b44994c95c55905c02a93bf3ec759",
+      "reason": "The objective tests the fingerprint representation of an extended wallet public key.",
+      "classifiedAt": "2026-12-08"
+    },
+    {
+      "category": "kaspa",
+      "id": "K500-0123",
+      "topic": "wallets-security",
+      "gradingHash": "bd4a489837e082fa32b2a4cf11cd8b17eee13759dac70385d596845ae5f75a60",
+      "reason": "The objective tests what wallet child-key derivation can be performed without private material.",
+      "classifiedAt": "2026-12-08"
     }
-  ]
+  ],
+  "version": "1.1"
 }

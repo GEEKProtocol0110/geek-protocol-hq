@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-08",
   "records": [
     {
       "id": "DR-001",
@@ -581,6 +581,20 @@
         "docs/QUESTION-TOPIC-COVERAGE.md"
       ],
       "recordedAt": "2026-12-02",
+      "supersedes": null
+    },
+    {
+      "id": "DR-045",
+      "status": "implementation-choice",
+      "title": "Resolve primary-topic overlaps through explicit human guidance",
+      "decision": "Preserve the eight main categories, 44 topic names/local IDs and first 32 decisions. Clarify specific theme/period/U.S. history priorities (including post-1800 non-war events), person-credit versus production-craft objectives, celebrity versus music/TV works and current-bank versus legacy ID-prefix boundaries. Keep rules manual, date each classification and provide category/topic keys. A source-qualified quantity threshold cannot enable Practice or certify content.",
+      "basis": "Founder December 8 asks to continue HQ work. This is a scoped follow-up to DR-044 and the overlap findings reported by Geek Bot on #225 December 3/4; the full off-repo proposal was not available, so this wording is a maintainer candidate for review rather than a claimed independently approved rule set.",
+      "evidence": [
+        "docs/QUESTION-SUBCATEGORIES.md",
+        "docs/TOPIC-REVIEW-2026-12-08.md",
+        "server/question-audit/topic-taxonomy.json"
+      ],
+      "recordedAt": "2026-12-08",
       "supersedes": null
     }
   ]

@@ -1797,7 +1797,7 @@ Evidence/specification: [docs/TOP-WALLETS-ASSETS.md](../../docs/TOP-WALLETS-ASSE
 
 **P1 / in-progress.** Owner: Maintainer implements and classifies; founder reviews map/release; independent editor unassigned. Dependencies: BANK-009.
 
-Next action: Verify and publish the 44-topic taxonomy and 32-row manual classification batch, inspect exact-head CI, then continue topic review alongside BANK-009. Topic selection and progress UI remain follow-ups.
+Next action: Review the version 1.1 manual tie-break rules and 51-row follow-up batch; inspect exact-head CI, then continue classification and prepare the first topic Practice candidate with server-side quality/capacity gates. No new topic filter is enabled here.
 
 Acceptance:
 
@@ -1807,4 +1807,4 @@ Acceptance:
 - Report coverage and unassigned questions with source-qualified concepts distinguished from classification counts; topic capacity cannot automatically enable Practice.
 - Reject stale decisions and malformed classifications in questions:check/full CI. Record source, hosted, release and device evidence separately.
 
-Evidence/specification: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json), [server/question-audit/topic-assignments.json](../../server/question-audit/topic-assignments.json), [server/question-audit/topic-coverage.json](../../server/question-audit/topic-coverage.json), [scripts/question-topics.mjs](../../scripts/question-topics.mjs), [tests/question-topics.test.js](../../tests/question-topics.test.js).
+Evidence/specification: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json), [server/question-audit/topic-assignments.json](../../server/question-audit/topic-assignments.json), [server/question-audit/topic-coverage.json](../../server/question-audit/topic-coverage.json), [scripts/question-topics.mjs](../../scripts/question-topics.mjs), [tests/question-topics.test.js](../../tests/question-topics.test.js), [docs/TOPIC-REVIEW-2026-12-08.md](../../docs/TOPIC-REVIEW-2026-12-08.md).

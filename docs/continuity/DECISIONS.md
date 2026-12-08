@@ -443,3 +443,13 @@ Keep the eight main categories and organize existing questions into four to six 
 Basis: Founder asked whether subcategories within the eight categories would be wise, then replied Ok to the existing-bank topic organization proposal. The 44-topic map and provisional 20-concept Practice capacity threshold are maintainer implementation choices for review.
 
 Evidence: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md).
+
+## DR-045: Resolve primary-topic overlaps through explicit human guidance
+
+**implementation-choice** · 2026-12-08.
+
+Preserve the eight main categories, 44 topic names/local IDs and first 32 decisions. Clarify specific theme/period/U.S. history priorities (including post-1800 non-war events), person-credit versus production-craft objectives, celebrity versus music/TV works and current-bank versus legacy ID-prefix boundaries. Keep rules manual, date each classification and provide category/topic keys. A source-qualified quantity threshold cannot enable Practice or certify content.
+
+Basis: Founder December 8 asks to continue HQ work. This is a scoped follow-up to DR-044 and the overlap findings reported by Geek Bot on #225 December 3/4; the full off-repo proposal was not available, so this wording is a maintainer candidate for review rather than a claimed independently approved rule set.
+
+Evidence: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/TOPIC-REVIEW-2026-12-08.md](../../docs/TOPIC-REVIEW-2026-12-08.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json).
