@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0",
-  "reviewedAt": "2026-12-02",
+  "version": "1.1",
+  "reviewedAt": "2026-12-08",
   "scope": "Existing eight-category public Alpha bank; maintenance taxonomy only.",
   "primaryRule": "Assign one primary topic from the objective actually tested. Platform, era, franchise and publisher may later be secondary tags. Specific objective takes priority over incidental references. Ambiguous or off-category items remain unassigned for BANK-009.",
   "proposedPracticeMinimum": 20,
@@ -40,6 +40,17 @@
           "name": "Ecosystem & builders",
           "scope": "Applications, developer interfaces and ecosystem organizations."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "operation-versus-interface",
+          "guidance": "Mining equipment, hash work, pools and independent node verification belong to Mining & nodes. Application-facing tools such as an explorer or RPC integration belong to Ecosystem & builders. A consensus or graph-definition objective belongs to BlockDAG & consensus.",
+          "topicIds": [
+            "mining-nodes",
+            "ecosystem-builders",
+            "blockdag-consensus"
+          ]
+        }
       ]
     },
     {
@@ -70,6 +81,17 @@
           "name": "Esports & communities",
           "scope": "Competitive events, teams and player communities."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "world-versus-rule",
+          "guidance": "Fictional people and places belong to Characters & worlds. Controls, progression and puzzle or trading sequences belong to Gameplay & mechanics. A named console in the prompt does not make an in-world objective a hardware question.",
+          "topicIds": [
+            "characters-worlds",
+            "gameplay-mechanics",
+            "consoles-hardware"
+          ]
+        }
       ]
     },
     {
@@ -99,6 +121,19 @@
           "id": "creators-franchises",
           "name": "Creators & franchise history",
           "scope": "Creation and development of science-fiction series across media."
+        }
+      ],
+      "classificationRules": [
+        {
+          "id": "screen-versus-world",
+          "guidance": "Identify a screen work or production technique under Film & television; identify an in-world person or place under Characters & worlds. A fictional mechanism belongs to Science & technology in fiction. Publication and author objectives belong to Books & authors; cross-media franchise development belongs to Creators & franchise history.",
+          "topicIds": [
+            "film-television",
+            "characters-worlds",
+            "fictional-science",
+            "books-authors",
+            "creators-franchises"
+          ]
         }
       ]
     },
@@ -135,6 +170,17 @@
           "name": "AI & automation",
           "scope": "Machine learning, artificial intelligence and automated systems."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "behavior-versus-protection",
+          "guidance": "Data representation, program behavior and browser storage lifetime/failure belong to Software & data. A protection or privacy boundary belongs to Security & privacy. HTTP and transport semantics belong to Internet & networks even when the response concerns a balance or another application result.",
+          "topicIds": [
+            "software-data",
+            "security-privacy",
+            "internet-networks"
+          ]
+        }
       ]
     },
     {
@@ -165,6 +211,32 @@
           "name": "Genres & franchises",
           "scope": "Genre conventions, film series and adaptation relationships."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "people-versus-craft",
+          "guidance": "A question identifying a person or actor-to-role credit belongs to Cast & filmmakers, including voice roles, composers and directors. A technique, term, musical work or production mechanism belongs to Filmcraft & music. A soundtrack song title is a work, not a person credit.",
+          "topicIds": [
+            "cast-filmmakers",
+            "filmcraft-music"
+          ]
+        },
+        {
+          "id": "story-versus-credit",
+          "guidance": "Fictional motivations, events and dialogue belong to Stories & characters. An explicitly asked actor-to-character casting relationship remains Cast & filmmakers even when the answer is the character name. An incidental actor name is not enough to make a plot question a credit question.",
+          "topicIds": [
+            "stories-characters",
+            "cast-filmmakers"
+          ]
+        },
+        {
+          "id": "history-versus-series",
+          "guidance": "Use Film history & awards for release chronology or awards, and Genres & franchises for genre conventions, series relationships or adaptation lineage. If two different objectives are inseparable, leave the row for review.",
+          "topicIds": [
+            "history-awards",
+            "genres-franchises"
+          ]
+        }
       ]
     },
     {
@@ -183,7 +255,7 @@
         {
           "id": "modern-conflict",
           "name": "Modern world & conflict",
-          "scope": "Modern international events, wars and geopolitical change."
+          "scope": "Historical events from 1800 onward, including non-war political, economic and everyday events, wars and geopolitical change; specific theme and U.S. institution rules take priority."
         },
         {
           "id": "people-social-change",
@@ -199,6 +271,36 @@
           "id": "us-history",
           "name": "U.S. history",
           "scope": "U.S. founding, national institutions and specifically national historical events."
+        }
+      ],
+      "classificationRules": [
+        {
+          "id": "specific-theme",
+          "guidance": "Prefer the specific learning objective: scientific or exploration milestones go to Science & exploration; civilian biography, civil rights and social movements go to People & social change. A battle-command question stays military history rather than becoming biography just because its answer is a person.",
+          "topicIds": [
+            "science-exploration",
+            "people-social-change",
+            "modern-conflict"
+          ]
+        },
+        {
+          "id": "us-institutions",
+          "guidance": "Use U.S. history for U.S. founding documents, national institutions and specifically national civic policy. A U.S. location or nationality alone does not override science, exploration, civilian/social history or a military-conflict objective.",
+          "topicIds": [
+            "us-history",
+            "science-exploration",
+            "people-social-change",
+            "modern-conflict"
+          ]
+        },
+        {
+          "id": "period-fallback",
+          "guidance": "For remaining historical events use Ancient & medieval worlds before 1500, Early modern & colonial history from 1500 through 1799, and Modern world & conflict from 1800 onward. Modern world includes political, economic and everyday non-war events; a war reference is not required. These are editorial filing boundaries; ambiguous or boundary-spanning objectives stay unassigned.",
+          "topicIds": [
+            "ancient-medieval",
+            "early-modern-colonial",
+            "modern-conflict"
+          ]
         }
       ]
     },
@@ -235,6 +337,20 @@
           "name": "Creators & comic history",
           "scope": "Writers, artists, publishing practices and the history of comics."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "creator-versus-publisher",
+          "guidance": "An author or artist credit belongs to Creators & comic history even when a publisher or manga series is named. Characters, story relationships and first-appearance issue identification remain in their publisher or medium topic; the debut year of a particular manga remains Manga. Broad publishing-industry history belongs to Creators & comic history.",
+          "topicIds": [
+            "creators-history",
+            "marvel",
+            "dc",
+            "manga",
+            "independent-graphic-novels",
+            "strips-webcomics"
+          ]
+        }
       ]
     },
     {
@@ -265,7 +381,31 @@
           "name": "Lifestyle & traditions",
           "scope": "Popular customs, celebrations, fashion and everyday cultural practices."
         }
+      ],
+      "classificationRules": [
+        {
+          "id": "work-before-person",
+          "guidance": "Albums, recordings, songs and musical performances belong to Music & performers even when a celebrity is named or the imported label says Celebrities. Show titles, episodes, in-world TV characters and settings belong to Television & streaming.",
+          "topicIds": [
+            "music-performers",
+            "television-streaming"
+          ]
+        },
+        {
+          "id": "person-versus-show",
+          "guidance": "Use Celebrities & entertainment for entertainer biography or career objectives that are not specifically about a music work or TV show, including an existing film-role objective in this broad bank. A show title associated with a performer belongs to Television & streaming. Main-category suitability and cross-category duplicates remain BANK-009 review questions.",
+          "topicIds": [
+            "celebrities-entertainment",
+            "television-streaming",
+            "music-performers"
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "crossCategoryPolicy": {
+    "automaticMoves": false,
+    "classifyByIdPrefix": false,
+    "guidance": "Use the registered active bank as the main category, not the question ID prefix or an imported publisher label. If the objective is unsuitable for that category, or a cross-category duplicate is suspected, leave it unassigned and queue BANK-009 review. Do not move, retire or fact-certify a question from topic classification alone."
+  }
 }
