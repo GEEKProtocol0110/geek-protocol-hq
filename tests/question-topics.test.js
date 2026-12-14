@@ -68,6 +68,7 @@ test('a capacity count alone cannot turn topic Practice on, and the next review 
   const report = buildTopicCoverage(banks, taxonomy(), ledger(banks.kaspa.slice(0, 20).map(assignment)));
   const topic = report.categories[0].topics.find(t => t.id === 'wallets-security');
   assert.equal(topic.meetsProposedPracticeMinimum, true); assert.equal(topic.practiceSelectable, false);
+  assert.deepEqual(topic.sourceQualifiedDifficulty, { easy: 20, medium: 0, hard: 0 });
   assert.equal(report.categories[0].nextTopicReview.length, 12);
   assert.equal(report.totals.unassignedRows, 20);
 });
@@ -85,6 +86,7 @@ test('the committed classification batches cover every category, have no stale d
   assert.ok(keys.includes('video-games/characters-worlds')); assert.ok(keys.includes('science-fiction/characters-worlds'));
   const wallet = report.categories[0].topics.find(t => t.id === 'wallets-security');
   assert.equal(wallet.sourceQualifiedTaggedConcepts, 20); assert.equal(wallet.meetsProposedPracticeMinimum, true);
+  assert.equal(Object.values(wallet.sourceQualifiedDifficulty).reduce((sum, count) => sum + count, 0), 20);
   assert.equal(wallet.practiceSelectable, false);
   assert.equal(JSON.stringify(banks), before);
   const markdown = topicCoverageMarkdown(report);
