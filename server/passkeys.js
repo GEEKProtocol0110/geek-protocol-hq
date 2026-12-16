@@ -114,7 +114,8 @@ export const passkeyAction = async (req, res, session, body) => {
     if (c.walletVersion !== wallet.version) throw new Error('PASSKEY_STATE_CHANGED');
     if ((raw || '') !== c.previous) throw new Error('PASSKEY_STATE_CHANGED');
     const result = await verifyRegistrationResponse({ response: body.response, expectedChallenge: c.challenge,
-      expectedOrigin: context.origin, expectedRPID: context.rpID, requireUserVerification: true });
+      expectedOrigin: context.origin, expectedRPID: context.rpID, requireUserVerification: true,
+      supportedAlgorithmIDs: [-7, -257] });
     if (!result.verified || !result.registrationInfo) throw new Error('PASSKEY_PROOF_INVALID');
     const info = result.registrationInfo, credential = info.credential;
     const a = account?.walletVersion === wallet.version ? account : { version: 1, playerId: id, epoch: (account?.epoch || 0) + 1, walletVersion: wallet.version, createdAt: account?.createdAt || session.createdAt || Date.now(), credentials: [] };
