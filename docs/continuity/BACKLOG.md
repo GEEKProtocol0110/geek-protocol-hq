@@ -1797,7 +1797,7 @@ Evidence/specification: [docs/TOP-WALLETS-ASSETS.md](../../docs/TOP-WALLETS-ASSE
 
 **P1 / in-progress.** Owner: Maintainer implements and classifies; founder reviews map/release; independent editor unassigned. Dependencies: BANK-009.
 
-Next action: Review the version 1.1 manual tie-break rules and 51-row follow-up batch; inspect exact-head CI, then continue classification and prepare the first topic Practice candidate with server-side quality/capacity gates. No new topic filter is enabled here.
+Next action: Review the version 1.1 ledger and classification guidance; seek more source-qualified beginner wallet concepts before a topic Practice candidate. Current Wallets & security mix is 3 easy, 7 medium, 10 hard. Inspect exact-head CI; filters remain off.
 
 Acceptance:
 

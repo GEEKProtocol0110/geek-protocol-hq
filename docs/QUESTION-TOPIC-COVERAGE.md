@@ -17,51 +17,51 @@ Topic classification does not fact-check or promote drafts. Written tie-break gu
 | Comics | Marvel; DC; Manga; Independent comics & graphic novels; Comic strips & webcomics; Creators & comic history | 8 / 410 |
 | Pop culture | Music & performers; Television & streaming; Celebrities & entertainment; Internet & trends; Lifestyle & traditions | 8 / 1,568 |
 
-| Category / topic | Classified rows | Source-qualified concepts |
-| --- | ---: | ---: |
-| Kaspa / Origins & KAS supply | 1 | 1 |
-| Kaspa / BlockDAG & consensus | 2 | 2 |
-| Kaspa / Mining & nodes | 2 | 2 |
-| Kaspa / Wallets & security | 20 | 20 |
-| Kaspa / Tokens & programmability | 1 | 1 |
-| Kaspa / Ecosystem & builders | 1 | 1 |
-| Video games / Characters & worlds | 5 | 0 |
-| Video games / Gameplay & mechanics | 3 | 0 |
-| Video games / Consoles & hardware | 0 | 0 |
-| Video games / Creators & game history | 0 | 0 |
-| Video games / Esports & communities | 0 | 0 |
-| Science fiction / Film & television | 3 | 0 |
-| Science fiction / Books & authors | 2 | 0 |
-| Science fiction / Characters & worlds | 2 | 0 |
-| Science fiction / Science & technology in fiction | 1 | 0 |
-| Science fiction / Creators & franchise history | 0 | 0 |
-| Technology / Computing & hardware | 0 | 0 |
-| Technology / Software & data | 3 | 3 |
-| Technology / Internet & networks | 4 | 4 |
-| Technology / Security & privacy | 1 | 1 |
-| Technology / Engineering & inventions | 0 | 0 |
-| Technology / AI & automation | 0 | 0 |
-| Movies / Stories & characters | 1 | 0 |
-| Movies / Cast & filmmakers | 4 | 3 |
-| Movies / Filmcraft & music | 2 | 1 |
-| Movies / Film history & awards | 1 | 0 |
-| Movies / Genres & franchises | 0 | 0 |
-| History / Ancient & medieval worlds | 0 | 0 |
-| History / Early modern & colonial history | 1 | 1 |
-| History / Modern world & conflict | 2 | 2 |
-| History / People & social change | 1 | 1 |
-| History / Science & exploration | 3 | 3 |
-| History / U.S. history | 1 | 1 |
-| Comics / Marvel | 1 | 0 |
-| Comics / DC | 1 | 0 |
-| Comics / Manga | 1 | 0 |
-| Comics / Independent comics & graphic novels | 1 | 0 |
-| Comics / Comic strips & webcomics | 2 | 0 |
-| Comics / Creators & comic history | 2 | 0 |
-| Pop culture / Music & performers | 2 | 0 |
-| Pop culture / Television & streaming | 4 | 0 |
-| Pop culture / Celebrities & entertainment | 1 | 0 |
-| Pop culture / Internet & trends | 0 | 0 |
-| Pop culture / Lifestyle & traditions | 1 | 0 |
+| Category / topic | Classified rows | Source-qualified concepts | Easy | Medium | Hard |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kaspa / Origins & KAS supply | 1 | 1 | 1 | 0 | 0 |
+| Kaspa / BlockDAG & consensus | 2 | 2 | 2 | 0 | 0 |
+| Kaspa / Mining & nodes | 2 | 2 | 2 | 0 | 0 |
+| Kaspa / Wallets & security | 20 | 20 | 3 | 7 | 10 |
+| Kaspa / Tokens & programmability | 1 | 1 | 1 | 0 | 0 |
+| Kaspa / Ecosystem & builders | 1 | 1 | 1 | 0 | 0 |
+| Video games / Characters & worlds | 5 | 0 | 0 | 0 | 0 |
+| Video games / Gameplay & mechanics | 3 | 0 | 0 | 0 | 0 |
+| Video games / Consoles & hardware | 0 | 0 | 0 | 0 | 0 |
+| Video games / Creators & game history | 0 | 0 | 0 | 0 | 0 |
+| Video games / Esports & communities | 0 | 0 | 0 | 0 | 0 |
+| Science fiction / Film & television | 3 | 0 | 0 | 0 | 0 |
+| Science fiction / Books & authors | 2 | 0 | 0 | 0 | 0 |
+| Science fiction / Characters & worlds | 2 | 0 | 0 | 0 | 0 |
+| Science fiction / Science & technology in fiction | 1 | 0 | 0 | 0 | 0 |
+| Science fiction / Creators & franchise history | 0 | 0 | 0 | 0 | 0 |
+| Technology / Computing & hardware | 0 | 0 | 0 | 0 | 0 |
+| Technology / Software & data | 3 | 3 | 2 | 1 | 0 |
+| Technology / Internet & networks | 4 | 4 | 3 | 1 | 0 |
+| Technology / Security & privacy | 1 | 1 | 0 | 1 | 0 |
+| Technology / Engineering & inventions | 0 | 0 | 0 | 0 | 0 |
+| Technology / AI & automation | 0 | 0 | 0 | 0 | 0 |
+| Movies / Stories & characters | 1 | 0 | 0 | 0 | 0 |
+| Movies / Cast & filmmakers | 4 | 3 | 2 | 1 | 0 |
+| Movies / Filmcraft & music | 2 | 1 | 0 | 1 | 0 |
+| Movies / Film history & awards | 1 | 0 | 0 | 0 | 0 |
+| Movies / Genres & franchises | 0 | 0 | 0 | 0 | 0 |
+| History / Ancient & medieval worlds | 0 | 0 | 0 | 0 | 0 |
+| History / Early modern & colonial history | 1 | 1 | 0 | 1 | 0 |
+| History / Modern world & conflict | 2 | 2 | 1 | 1 | 0 |
+| History / People & social change | 1 | 1 | 1 | 0 | 0 |
+| History / Science & exploration | 3 | 3 | 3 | 0 | 0 |
+| History / U.S. history | 1 | 1 | 1 | 0 | 0 |
+| Comics / Marvel | 1 | 0 | 0 | 0 | 0 |
+| Comics / DC | 1 | 0 | 0 | 0 | 0 |
+| Comics / Manga | 1 | 0 | 0 | 0 | 0 |
+| Comics / Independent comics & graphic novels | 1 | 0 | 0 | 0 | 0 |
+| Comics / Comic strips & webcomics | 2 | 0 | 0 | 0 | 0 |
+| Comics / Creators & comic history | 2 | 0 | 0 | 0 | 0 |
+| Pop culture / Music & performers | 2 | 0 | 0 | 0 | 0 |
+| Pop culture / Television & streaming | 4 | 0 | 0 | 0 | 0 |
+| Pop culture / Celebrities & entertainment | 1 | 0 | 0 | 0 | 0 |
+| Pop culture / Internet & trends | 0 | 0 | 0 | 0 | 0 |
+| Pop culture / Lifestyle & traditions | 1 | 0 | 0 | 0 | 0 |
 
 Review scope, overlap rules, readiness boundaries and the staged rollout are in [QUESTION-SUBCATEGORIES.md](QUESTION-SUBCATEGORIES.md).

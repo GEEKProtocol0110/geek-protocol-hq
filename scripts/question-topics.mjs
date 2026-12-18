@@ -77,8 +77,11 @@ export function buildTopicCoverage(banks, taxonomy, assignments) {
       const grouped = selected.filter(x => x.record.topic === t.id);
       const concepts = new Set(grouped.map(x => x.q.conceptId || x.q.id));
       const qualified = new Set(grouped.filter(x => x.sourceQualified).map(x => x.q.conceptId || x.q.id));
+      const qualifiedByConcept = new Map(grouped.filter(x => x.sourceQualified).map(x => [x.q.conceptId || x.q.id, x.q]));
+      const qualifiedDifficulty = { easy: 0, medium: 0, hard: 0 };
+      for (const q of qualifiedByConcept.values()) qualifiedDifficulty[q.difficulty] += 1;
       return { ...t, key: scopedTopicKey(c.id, t.id), topicTaggedRows: grouped.length, topicTaggedConcepts: concepts.size,
-        sourceQualifiedTaggedConcepts: qualified.size,
+        sourceQualifiedTaggedConcepts: qualified.size, sourceQualifiedDifficulty: qualifiedDifficulty,
         meetsProposedPracticeMinimum: qualified.size >= taxonomy.proposedPracticeMinimum,
         practiceSelectable: false };
     });
@@ -112,8 +115,8 @@ export function topicCoverageMarkdown(report) {
     'Topic classification does not fact-check or promote drafts. Written tie-break guidance supports manual review; it does not automatically label questions. Legacy labels are not accepted automatically. Existing Study paths and ranked question selection are unchanged. Topic Practice is not enabled; 20 reviewed distinct concepts per topic is a proposed initial capacity threshold, not sufficient editorial acceptance.', '',
     '| Category | Topics | Classified / active rows |', '| --- | --- | ---: |',
     ...report.categories.map(c => `| ${c.name} | ${c.topics.map(t => t.name).join('; ')} | ${count(c.topicTaggedRows)} / ${count(c.activeRows)} |`), '',
-    '| Category / topic | Classified rows | Source-qualified concepts |', '| --- | ---: | ---: |',
-    ...report.categories.flatMap(c => c.topics.map(t => `| ${c.name} / ${t.name} | ${t.topicTaggedRows} | ${t.sourceQualifiedTaggedConcepts} |`)), '',
+    '| Category / topic | Classified rows | Source-qualified concepts | Easy | Medium | Hard |', '| --- | ---: | ---: | ---: | ---: | ---: |',
+    ...report.categories.flatMap(c => c.topics.map(t => `| ${c.name} / ${t.name} | ${t.topicTaggedRows} | ${t.sourceQualifiedTaggedConcepts} | ${t.sourceQualifiedDifficulty.easy} | ${t.sourceQualifiedDifficulty.medium} | ${t.sourceQualifiedDifficulty.hard} |`)), '',
     'Review scope, overlap rules, readiness boundaries and the staged rollout are in [QUESTION-SUBCATEGORIES.md](QUESTION-SUBCATEGORIES.md).', ''
   ];
   return lines.join('\n');

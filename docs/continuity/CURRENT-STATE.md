@@ -27,7 +27,7 @@ Record date: 2026-12-08. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 **BANK-010: source-candidate.** Clarify manual topic filing overlaps and extend classifications from 32 to 83; first wallet topic reaches the proposed 20-concept capacity threshold with filters still off.
 
-Next task: **BANK-010**. Review the version 1.1 filing guidance, dated ledger and 51-row follow-up; verify hosted checks. Prepare a later topic Practice candidate after quality, capacity and UX checks. MFA, private-ranked and economic holds remain separate.
+Next task: **BANK-010**. Review the version 1.1 ledger and exact-head CI; prioritize source-qualified beginner wallet concepts (current mix 3 easy, 7 medium, 10 hard) before a topic Practice candidate. MFA, private-ranked and economic holds remain separate.
 
 ## Holds
 

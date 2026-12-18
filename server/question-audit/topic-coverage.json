@@ -189,6 +189,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -200,6 +205,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 2,
+          "sourceQualifiedDifficulty": {
+            "easy": 2,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -211,6 +221,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 2,
+          "sourceQualifiedDifficulty": {
+            "easy": 2,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -222,6 +237,11 @@
           "topicTaggedRows": 20,
           "topicTaggedConcepts": 20,
           "sourceQualifiedTaggedConcepts": 20,
+          "sourceQualifiedDifficulty": {
+            "easy": 3,
+            "medium": 7,
+            "hard": 10
+          },
           "meetsProposedPracticeMinimum": true,
           "practiceSelectable": false
         },
@@ -233,6 +253,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -244,6 +269,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -349,6 +379,11 @@
           "topicTaggedRows": 5,
           "topicTaggedConcepts": 5,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -360,6 +395,11 @@
           "topicTaggedRows": 3,
           "topicTaggedConcepts": 3,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -371,6 +411,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -382,6 +427,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -393,6 +443,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -514,6 +569,11 @@
           "topicTaggedRows": 3,
           "topicTaggedConcepts": 3,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -525,6 +585,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -536,6 +601,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -547,6 +617,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -558,6 +633,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -635,6 +715,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -646,6 +731,11 @@
           "topicTaggedRows": 3,
           "topicTaggedConcepts": 3,
           "sourceQualifiedTaggedConcepts": 3,
+          "sourceQualifiedDifficulty": {
+            "easy": 2,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -657,6 +747,11 @@
           "topicTaggedRows": 4,
           "topicTaggedConcepts": 4,
           "sourceQualifiedTaggedConcepts": 4,
+          "sourceQualifiedDifficulty": {
+            "easy": 3,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -668,6 +763,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -679,6 +779,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -690,6 +795,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -747,6 +857,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -758,6 +873,11 @@
           "topicTaggedRows": 4,
           "topicTaggedConcepts": 4,
           "sourceQualifiedTaggedConcepts": 3,
+          "sourceQualifiedDifficulty": {
+            "easy": 2,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -769,6 +889,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -780,6 +905,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -791,6 +921,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -868,6 +1003,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -879,6 +1019,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -890,6 +1035,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 2,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 1,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -901,6 +1051,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -912,6 +1067,11 @@
           "topicTaggedRows": 3,
           "topicTaggedConcepts": 3,
           "sourceQualifiedTaggedConcepts": 3,
+          "sourceQualifiedDifficulty": {
+            "easy": 3,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -923,6 +1083,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 1,
+          "sourceQualifiedDifficulty": {
+            "easy": 1,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -1076,6 +1241,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1087,6 +1257,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1098,6 +1273,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1109,6 +1289,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1120,6 +1305,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1131,6 +1321,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }
@@ -1204,6 +1399,11 @@
           "topicTaggedRows": 2,
           "topicTaggedConcepts": 2,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1215,6 +1415,11 @@
           "topicTaggedRows": 4,
           "topicTaggedConcepts": 4,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1226,6 +1431,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1237,6 +1447,11 @@
           "topicTaggedRows": 0,
           "topicTaggedConcepts": 0,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         },
@@ -1248,6 +1463,11 @@
           "topicTaggedRows": 1,
           "topicTaggedConcepts": 1,
           "sourceQualifiedTaggedConcepts": 0,
+          "sourceQualifiedDifficulty": {
+            "easy": 0,
+            "medium": 0,
+            "hard": 0
+          },
           "meetsProposedPracticeMinimum": false,
           "practiceSelectable": false
         }

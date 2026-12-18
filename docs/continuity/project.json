@@ -42,7 +42,7 @@
     "description": "Clarify manual topic filing overlaps and extend classifications from 32 to 83; first wallet topic reaches the proposed 20-concept capacity threshold with filters still off."
   },
   "nextTask": "BANK-010",
-  "nextAction": "Review the version 1.1 filing guidance, dated ledger and 51-row follow-up; verify hosted checks. Prepare a later topic Practice candidate after quality, capacity and UX checks. MFA, private-ranked and economic holds remain separate.",
+  "nextAction": "Review the version 1.1 ledger and exact-head CI; prioritize source-qualified beginner wallet concepts (current mix 3 easy, 7 medium, 10 hard) before a topic Practice candidate. MFA, private-ranked and economic holds remain separate.",
   "unresolved": [
     "Original founding conversation and remaining phone files are still missing; the supplied 500-position roster and incomplete trait PDF are preserved unchanged in merged PR #116.",
     "Founder recalls 23 hours; an earlier assistant kit used approximately 29 hours. Neither is independently verified.",
