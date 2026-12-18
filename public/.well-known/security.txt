@@ -1,0 +1,6 @@
+Contact: https://github.com/GEEKProtocol0110/geek-protocol-hq/security/advisories/new
+Expires: 2027-12-17T23:59:59.000Z
+Canonical: https://www.geekprotocol.xyz/.well-known/security.txt
+Canonical: https://geekprotocol.xyz/.well-known/security.txt
+Preferred-Languages: en
+Policy: https://github.com/GEEKProtocol0110/geek-protocol-hq/blob/main/SECURITY.md
