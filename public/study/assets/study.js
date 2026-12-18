@@ -46,7 +46,10 @@
     } finally { clearTimeout(timeout); }
   };
   const clearError = () => { $('[data-error]').hidden = true; retry = null; };
-  const showError = (error, again) => { $('[data-error-text]').textContent = error.message; $('[data-error]').hidden = false; $('[data-retry]').hidden = !again; retry = again || null; };
+  // Browser network failures surface as raw messages such as "Failed to fetch"; show plain retry copy instead.
+  const networkFailure = error => (error instanceof TypeError && /fetch|network|load/i.test(error.message || '')) || /failed to fetch|networkerror|load failed|network request failed/i.test(error?.message || '');
+  const errorCopy = error => networkFailure(error) ? 'Study could not connect right now. Check your connection, then tap Try again.' : error.message;
+  const showError = (error, again) => { $('[data-error-text]').textContent = errorCopy(error); $('[data-error]').hidden = false; $('[data-retry]').hidden = !again; retry = again || null; };
   const lock = value => {
     busy = value;
     document.querySelectorAll('[data-start], [data-lesson-prev], [data-lesson-next], [data-options] button, [data-next], [data-practice-missed], [data-recommended], [data-exit], [data-topics] button, [data-retry], [data-level], [data-review-topic], [data-continue], [data-progress-retry]').forEach(b => { b.disabled = value; });
@@ -234,7 +237,13 @@
       }
       await loadProgress();
       if (explicitTopic && reviewRequested && !$('[data-review-topic]').hidden) $('[data-review-topic]').focus({ preventScroll: true });
-    } catch (error) { showError(error, boot); }
+    } catch (error) {
+      showError(error, boot);
+      // Clear both stuck "Loading..." placeholders so neither waits forever after a failed load.
+      const topics = $('[data-topics]');
+      if (!topics.querySelector('button')) topics.textContent = 'Learning topics could not load. Tap Try again to reload them.';
+      if (!learning) { $('[data-progress-note]').textContent = 'Saved progress could not load. Tap Try again, or reload progress.'; $('[data-progress-retry]').hidden = false; }
+    }
   };
   $('[data-start]').addEventListener('click', () => start());
   $('[data-level]').addEventListener('change', () => { selectedLevel = $('[data-level]').value; renderLevel(); });
@@ -266,5 +275,12 @@
     if (busy || !state?.question || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !/^[1-4]$/.test(event.key)) return;
     $('[data-options]').querySelector(`[data-answer="${Number(event.key) - 1}"]`)?.click();
   });
+  // First visit: open "New here? Here’s how it works" so new learners see the steps. Returning visitors keep their choice.
+  const introSeenKey = 'geek-study-intro-seen-v1';
+  const intro = $('#learning-help');
+  if (intro && !storageRead('localStorage', introSeenKey) && !storageRead('localStorage', reviewKey)) {
+    intro.open = true;
+    storageWrite('localStorage', introSeenKey, true);
+  }
   boot();
 })();

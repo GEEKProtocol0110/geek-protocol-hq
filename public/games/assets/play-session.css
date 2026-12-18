@@ -94,3 +94,7 @@ body.is-playing.strategy-page .number-pad button {min-height:44px;min-width:0;pa
 @media(max-width:540px){.ace-options{grid-template-columns:1fr;gap:10px}}
 
 .arcade-return{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}.arcade-return a{color:#93e7d4;font-size:14px}.arcade-return button{min-height:48px;padding:10px 16px;border:1px solid #cfb56e;border-radius:9px;background:#e4ca85;color:#142733;font:500 16px system-ui}.arcade-save-note{font:400 12px/1.4 system-ui;color:#9ebcba;margin:0 0 5px}
+/* Setup polish: Start sits under the opponent selects; the save note collapses; online lobbies are a secondary text link. */
+.ace-save-details{margin:14px 0;max-width:700px}.ace-save-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#9ee4d9;font-size:14px}.ace-save-details p{margin:4px 0 0}.online-entry-secondary{margin:12px 0 0}.online-entry-secondary .online-secondary-link{display:inline-flex;align-items:center;min-height:44px;color:#93e7d4;font-size:14px;text-underline-offset:4px}
+/* Shared logo header: brand link is at least a 44px tap target. */
+.games-header .geek-game-brand{min-height:44px}

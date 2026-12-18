@@ -116,3 +116,5 @@
 .ace-help li { margin-bottom:.7rem; }
 
 .ace-help [hidden] { display:none !important; }
+.study-start { margin: 1.4rem 0 1rem; }
+.study-start .study-button { display: inline-flex; align-items: center; text-decoration: none; }
