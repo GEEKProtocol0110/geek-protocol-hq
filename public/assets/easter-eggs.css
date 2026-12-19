@@ -17,3 +17,69 @@
 .hunt-signal{margin:2rem auto;width:calc(100% - 2.5rem)}.hunt-signal strong{color:#a7ffe7;letter-spacing:.15em}.hunt-signal a{display:inline-flex;align-items:center;min-height:44px;color:#a7ffe7}
 .grid-secret-art[hidden]{display:none!important}.grid-secret-art{position:relative;display:flex;align-items:center;justify-content:center;gap:24px;min-height:92px;overflow:hidden;border:1px solid #6fc7ba44;border-radius:10px;background:radial-gradient(ellipse at center,#2a535344,#09192a);margin:12px 0}.grid-secret-rocket{display:inline-block;font-size:2.5rem}.grid-secret-stars{font-size:1.5rem;color:#efd18d;letter-spacing:.2em}.grid-terminal-shortcuts button{flex:1 1 135px}.grid-terminal-form input{font-size:16px}@media(prefers-reduced-motion:no-preference){.grid-secret-rocket{animation:grid-liftoff 1.1s ease-out 1}@keyframes grid-liftoff{from{transform:translate(-70px,45px) rotate(-18deg);opacity:0}to{transform:translate(0,0);opacity:1}}}@media(max-width:420px){.grid-terminal-form{grid-template-columns:1fr}.grid-terminal-form button{width:100%}}@media(forced-colors:active){.grid-secret-art{background:Canvas;border-color:CanvasText}.grid-secret-stars{color:CanvasText}}
 .grid-terminal small{font-size:.75rem}
+
+/* ✦ Stray signal motion: ambient signal energy + terminal feedback. Classes are toggled by easter-eggs.js
+   (grid-fx-*), never inline styles. Everything is gated behind prefers-reduced-motion: no-preference. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Ambient: breathing beacon on the closed/open summary, with an expanding signal ring. */
+  .grid-discovery summary { position: relative; animation: grid-beacon 3.6s ease-in-out infinite; transition: transform 220ms cubic-bezier(.34,1.56,.64,1), border-color .16s, color .16s, box-shadow .16s; }
+  .grid-discovery summary::after { content: ''; position: absolute; inset: -1px; border-radius: 9px; border: 1px solid #80e6e8; pointer-events: none; opacity: 0; animation: grid-ring 3.6s cubic-bezier(.22,1,.36,1) infinite; }
+  .grid-discovery summary:active { transform: scale(.94); border-color: #a8f5e9; box-shadow: 0 0 0 2px #80e6e888, 0 0 22px #80e6e866; }
+  .grid-discovery.grid-fx-ping summary, .grid-discovery summary.grid-fx-ping { animation: grid-beacon 3.6s ease-in-out infinite, grid-lock 700ms ease-out 1; }
+
+  /* Ambient: CRT scanlines + slow scan sweep across the open terminal. */
+  .grid-discovery .grid-terminal { position: relative; overflow: hidden; isolation: isolate; }
+  .grid-discovery[open] .grid-terminal::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(to bottom, #80e6e80d 0 1px, transparent 1px 4px); opacity: .7; animation: grid-crt 5s linear infinite; }
+  .grid-discovery[open] .grid-terminal::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 28%; z-index: 2; pointer-events: none; background: linear-gradient(to bottom, transparent, #9aefe21f 60%, #9aefe240 90%, transparent); transform: translate3d(0, -110%, 0); animation: grid-sweep 4.8s linear infinite; }
+  .grid-discovery[open] .grid-terminal > * { position: relative; z-index: 1; }
+  .grid-discovery .grid-terminal-title { animation: grid-title-breathe 4.2s ease-in-out infinite; }
+  .grid-discovery .grid-terminal-output { position: relative; }
+
+  /* Open reveal: terminal powers on, children cascade in. */
+  .grid-discovery .grid-terminal.grid-fx-open { animation: grid-power-on 620ms cubic-bezier(.22,1,.36,1) backwards; }
+  .grid-discovery .grid-terminal.grid-fx-open > * { animation: grid-rise 560ms cubic-bezier(.22,1,.36,1) backwards; }
+  .grid-discovery .grid-terminal.grid-fx-open > :nth-child(2) { animation-delay: 70ms; }
+  .grid-discovery .grid-terminal.grid-fx-open > :nth-child(3) { animation-delay: 140ms; }
+  .grid-discovery .grid-terminal.grid-fx-open > :nth-child(4) { animation-delay: 210ms; }
+  .grid-discovery .grid-terminal.grid-fx-open > :nth-child(5) { animation-delay: 280ms; }
+  .grid-discovery .grid-terminal.grid-fx-open > :nth-child(n+6) { animation-delay: 350ms; }
+
+  /* Terminal pings / lock-on / glitch shake. */
+  .grid-discovery .grid-terminal.grid-fx-ping { animation: grid-ping-glow 700ms ease-out 1; }
+  .grid-discovery .grid-terminal.grid-fx-lock { animation: grid-lock 900ms cubic-bezier(.22,1,.36,1) 1; }
+  .grid-discovery .grid-terminal.grid-fx-shake { animation: grid-glitch 480ms steps(1, end) 1; }
+
+  /* Output readout reactions. */
+  .grid-discovery .grid-terminal-output.grid-fx-reply { animation: grid-decode 520ms cubic-bezier(.22,1,.36,1) backwards; }
+  .grid-discovery .grid-terminal-output.grid-fx-win { animation: grid-decode 520ms cubic-bezier(.22,1,.36,1) backwards, grid-win-pop 800ms cubic-bezier(.34,1.56,.64,1) 1; }
+  .grid-discovery .grid-terminal-output.grid-fx-miss { animation: grid-miss 520ms ease-out 1; }
+
+  /* Touch feedback. */
+  .grid-terminal button { transition: transform 220ms cubic-bezier(.34,1.56,.64,1), border-color .16s, background-color .16s, box-shadow .16s; }
+  .grid-terminal button:active { transform: scale(.94); border-color: #a8f5e9; box-shadow: 0 0 0 2px #80e6e888, 0 0 18px #80e6e855; }
+  .grid-terminal button.grid-fx-press { animation: grid-press-flash 420ms ease-out 1; }
+  .grid-discovery .grid-secret-stars { animation: grid-twinkle 1.8s ease-in-out infinite; }
+}
+@keyframes grid-beacon { 0%, 100% { box-shadow: 0 0 0 0 #80e6e800, 0 0 6px #80e6e822; border-color: #487792; } 50% { box-shadow: 0 0 0 3px #80e6e833, 0 0 24px #80e6e888; border-color: #80e6e8; } }
+@keyframes grid-ring { 0% { opacity: .8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.18, 1.55); } }
+@keyframes grid-crt { from { background-position: 0 0; } to { background-position: 0 8px; } }
+@keyframes grid-sweep { from { transform: translate3d(0, -110%, 0); } to { transform: translate3d(0, 380%, 0); } }
+@keyframes grid-title-breathe { 0%, 100% { opacity: .78; text-shadow: 0 0 0 #9aefe200; } 50% { opacity: 1; text-shadow: 0 0 12px #9aefe2aa; } }
+@keyframes grid-power-on { 0% { opacity: 0; transform: scaleY(.04) translate3d(0, -8px, 0); filter: brightness(2.2); } 45% { opacity: 1; transform: scaleY(1.02); filter: brightness(1.4); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes grid-rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes grid-ping-glow { 0% { box-shadow: inset 3px 0 #80e6e8, 0 0 0 0 #80e6e800; } 35% { box-shadow: inset 3px 0 #80e6e8, 0 0 0 3px #80e6e866, 0 0 34px #80e6e888; } 100% { box-shadow: inset 3px 0 #80e6e8, 0 0 28px #7967ef15; } }
+@keyframes grid-lock { 0% { box-shadow: inset 3px 0 #80e6e8, 0 0 0 0 #9aefe200; transform: scale(1); } 30% { box-shadow: inset 3px 0 #9aefe2, 0 0 0 4px #9aefe288, 0 0 44px #9aefe2aa; transform: scale(1.012); } 100% { box-shadow: inset 3px 0 #80e6e8, 0 0 28px #7967ef15; transform: scale(1); } }
+@keyframes grid-glitch { 0% { transform: translate3d(0, 0, 0); } 15% { transform: translate3d(-6px, 0, 0) skewX(-2deg); filter: hue-rotate(40deg); } 30% { transform: translate3d(6px, 0, 0) skewX(2deg); } 45% { transform: translate3d(-4px, 1px, 0); filter: hue-rotate(-30deg); } 60% { transform: translate3d(4px, -1px, 0); } 80% { transform: translate3d(-2px, 0, 0); filter: none; } 100% { transform: none; filter: none; } }
+@keyframes grid-decode { 0% { opacity: 0; transform: translate3d(0, 8px, 0); clip-path: inset(0 100% 0 0); } 100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes grid-win-pop { 0% { box-shadow: 0 0 0 0 #9aefe200; } 35% { box-shadow: 0 0 0 3px #9aefe288, 0 0 30px #9aefe2aa; transform: scale(1.015); } 100% { box-shadow: 0 0 0 0 #9aefe200; transform: none; } }
+@keyframes grid-miss { 0%, 100% { border-color: #46667d; transform: none; } 20% { border-color: #ff7b9c; transform: translate3d(-5px, 0, 0); box-shadow: 0 0 18px #ff7b9c66; } 40% { transform: translate3d(5px, 0, 0); } 60% { border-color: #ff7b9c; transform: translate3d(-3px, 0, 0); } 80% { transform: translate3d(2px, 0, 0); } }
+@keyframes grid-press-flash { 0% { box-shadow: 0 0 0 0 #a8f5e900; } 30% { box-shadow: 0 0 0 3px #a8f5e988, 0 0 22px #a8f5e9aa; } 100% { box-shadow: 0 0 0 0 #a8f5e900; } }
+@keyframes grid-twinkle { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-discovery summary, .grid-discovery summary::after, .grid-discovery .grid-terminal, .grid-discovery .grid-terminal::before, .grid-discovery .grid-terminal::after,
+  .grid-discovery .grid-terminal > *, .grid-discovery .grid-terminal-title, .grid-discovery .grid-terminal-output, .grid-terminal button, .grid-discovery .grid-secret-stars {
+    animation: none !important; transition: none !important;
+  }
+  .grid-discovery summary:active, .grid-terminal button:active { transform: none !important; }
+}

@@ -92,7 +92,24 @@ export const initGridDiscovery = () => {
     else message=key==='ping'?pings[ping++ % pings.length]:messages.get(key)||'Unknown signal. Try help for a few coordinates.';
     output.textContent=`> ${message}`;
     input.value = '';
+    pulse(key, message);
   };
+  // Motion hooks: CSS classes only (no inline styles), skipped when reduced motion is preferred.
+  const motionOK = () => { try { return typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+  const replay = (node, cls) => {
+    if (!node || !motionOK()) return;
+    const keep = String(node.className || '').split(/\s+/).filter(c => c && !c.startsWith('grid-fx-'));
+    node.className = keep.join(' ');
+    void node.offsetWidth;
+    node.className = [...keep, cls].join(' ');
+  };
+  function pulse(key, message) {
+    if (!motionOK()) return;
+    const miss = /^Unknown signal/.test(message) || /^Not quite/.test(message);
+    const win = /^Correct!/.test(message) || key === 'launch' || key === 'hope' || secrets.has(key);
+    replay(output, miss ? 'grid-fx-miss' : win ? 'grid-fx-win' : 'grid-fx-reply');
+    replay(terminal, miss ? 'grid-fx-shake' : win ? 'grid-fx-lock' : 'grid-fx-ping');
+  }
   form.addEventListener('submit', event => {
     event.preventDefault();
     run(input.value);
@@ -108,6 +125,9 @@ export const initGridDiscovery = () => {
   terminal.append(title, hint, output, art, form, shortcuts, hunt, element('small', '', 'Terminal commands are just for fun. Hidden words are claimed in Challenges.'));
   panel.append(summary, terminal);
   footer.append(panel);
+  panel.addEventListener('toggle', () => { if (panel.open) { replay(terminal, 'grid-fx-open'); replay(summary, 'grid-fx-ping'); } });
+  for (const control of [send, ...shortcuts.children]) control.addEventListener('click', () => replay(control, 'grid-fx-press'));
+  form.addEventListener('submit', () => replay(send, 'grid-fx-press'));
 };
 
 initGridDiscovery();
