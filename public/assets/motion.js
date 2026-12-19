@@ -21,9 +21,9 @@
     'arcade-hub': ['.hub-intro > *', '.games-hero .hero-copy > *', '.games-hero .hub-board-scene']
   };
   var REVEAL = {
-    'home-onboarding': ['.home-launchpad > a', '.home-project-documents', '.home-first-steps', '.home-main > .welcome-panel'],
+    'home-onboarding': ['.home-launchpad > a', '.home-project-documents', '.home-first-steps', '.home-main > .welcome-panel', '.welcome-cards > a'],
     'study': ['.learning-progress', '.study-browse > .study-section-head'],
-    'arcade-hub': ['.hub-ace-desk', '.hub-library-heading', '.game-section', '.games-beyond']
+    'arcade-hub': ['.hub-ace-desk', '.hub-library-heading', '.game-section-head', '.game-card', '.games-beyond']
   };
 
   function pageKey() {
@@ -44,10 +44,7 @@
   }
 
   function hero(key) {
-    pick(HERO[key]).forEach(function (el, i) {
-      el.style.setProperty('--gp-i', String(Math.min(i, 8)));
-      el.classList.add('gp-enter');
-    });
+    pick(HERO[key]).forEach(function (el) { el.classList.add('gp-enter'); });
   }
 
   function reveal(key) {
@@ -69,8 +66,6 @@
     items.forEach(function (el) {
       // Anything already on screen (or anchor-scrolled past) is never hidden.
       if (el.getBoundingClientRect().top < vh * 0.94) return;
-      var group = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
-      el.style.setProperty('--gp-i', String(Math.min(Math.max(group, 0), 4)));
       el.classList.add('gp-reveal');
       observer.observe(el);
     });
@@ -86,10 +81,7 @@
     if (!host || typeof MutationObserver !== 'function') return;
     function tag() {
       var cards = host.querySelectorAll('.study-topic');
-      Array.prototype.forEach.call(cards, function (card, i) {
-        card.style.setProperty('--gp-i', String(Math.min(i, 10)));
-        card.classList.add('gp-stagger');
-      });
+      Array.prototype.forEach.call(cards, function (card) { card.classList.add('gp-stagger'); });
     }
     tag();
     new MutationObserver(tag).observe(host, { childList: true });
