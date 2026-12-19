@@ -264,7 +264,7 @@ test('top wallets is linked from shared footers only, never from a navigation me
     const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
     if (/href="\/support\/"/.test(footer) && /class="site-footer"/.test(footer)) { assert.match(footer, /<a href="\/top-wallets\/">Top wallets<\/a><a href="\/support\/">/, file); footers++; }
   }
-  assert.equal(footers, 19);
+  assert.equal(footers, 20);
 });
 
 // ---- Security Bot LOW-1..3 (PR #335 review) ----

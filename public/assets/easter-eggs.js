@@ -1,6 +1,6 @@
 // Optional, browser-local fun. No player records, storage, requests or game hooks.
 export const initGridDiscovery = () => {
-  const routes = new Set(['/', '/start/', '/study/', '/kaspa/', '/quest/', '/memory/', '/play/', '/duel/', '/royale/', '/thanks/', '/tools/', '/litepaper/', '/games/', '/news/', '/kaspa/directory/', '/whitepaper/']);
+  const routes = new Set(['/', '/christmas/', '/start/', '/study/', '/kaspa/', '/quest/', '/memory/', '/play/', '/duel/', '/royale/', '/thanks/', '/tools/', '/litepaper/', '/games/', '/news/', '/kaspa/directory/', '/whitepaper/']);
   const footer = document.querySelector('footer');
   if (!routes.has(location.pathname) || !footer || document.querySelectorAll('[data-grid-discovery]').length) return;
 
@@ -67,6 +67,11 @@ export const initGridDiscovery = () => {
     ['christmas', '🎄 Merry Christmas from Geek Protocol! ✦ Warm lights on the Grid, snow on the blockDAG, and a little curiosity under every tree. Happy holidays, Geek.'],
     ['merry', '🎄 Merry Christmas from Geek Protocol! ✦ Warm lights on the Grid, snow on the blockDAG, and a little curiosity under every tree. Happy holidays, Geek.']
   ]);
+  // Hidden Christmas transmission: revealed on the last page of the /christmas/ storybook. Not part of the discovery totals.
+  const bookComplete = () => { try { return Boolean(globalThis.localStorage?.getItem('gp_geekmas_book_complete')); } catch { return false; } };
+  const starlight = () => bookComplete()
+    ? '✦ STARLIGHT TRANSMISSION ✦ The morning star answers from the top of the grand Christmas tree. BlockDAG starlight hums across the snow, every block in its place. Your Night Before Geekmas keepsake glows gold and teal. Merry Christmas to the Kaspa community. All Hope. No Hype.'
+    : '✦ A faint starlight signal flickers… It grows brighter for readers who finish the Christmas storybook. Look for the little Christmas tree beside the logo at the top of the page, and turn every page to the end.';
   const run = command => {
     const key = command.trim().toLowerCase().replace(/^\//, '');
     art.replaceChildren();art.hidden = true;
@@ -91,6 +96,7 @@ export const initGridDiscovery = () => {
     }else if(key==='quack')message='QUACK. Rubber-duck debugging protocol: explain the problem out loud. The duck is listening.';
     else if(key==='42')message='42. The answer arrived before the question. Please allow one universe for clarification.';
     else if(key==='blockdag')message='Secret builder channel: many blocks, one curious community. Keep learning how the pieces connect.';
+    else if(key==='starlight')message=starlight();
     else message=key==='ping'?pings[ping++ % pings.length]:messages.get(key)||'Unknown signal. Try help for a few coordinates.';
     output.textContent=`> ${message}`;
     input.value = '';
