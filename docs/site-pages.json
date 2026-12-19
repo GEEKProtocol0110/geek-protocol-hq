@@ -624,6 +624,14 @@
       "description": "This Geek Protocol page does not exist or has moved. Head back to lessons, games and today's quiz.",
       "index": false,
       "private": true
+    },
+    {
+      "file": "public/christmas/index.html",
+      "path": "/christmas/",
+      "title": "\u2019Twas the Night Before Christmas \u2014 Geek Style",
+      "description": "A cozy Geek Protocol holiday story: parallel Kaspa blocks humming through the winter night, study lamps glowing, and GIGA and A.C.E. keeping curiosity warm.",
+      "index": false,
+      "private": false
     }
   ]
 }

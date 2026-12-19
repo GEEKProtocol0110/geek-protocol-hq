@@ -1,0 +1,116 @@
+/* /christmas/ storybook: cozy Christmas styling that always applies on this page, even outside the holiday window. */
+body.christmas-story-page{--xmas-ruby:#d7263d;--xmas-gold:#ffc857;--xmas-pine:#2fbf71;--xmas-teal:#49eacb;--xmas-cream:#fff4dc;background-color:#06140f;background-image:radial-gradient(ellipse at 12% 0%,rgba(215,38,61,.20),transparent 55%),radial-gradient(ellipse at 90% 12%,rgba(47,191,113,.22),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(255,200,87,.10),transparent 60%),linear-gradient(180deg,#071a13 0%,#04100c 60%,#06140f 100%);color:var(--xmas-cream)}
+body.christmas-story-page .site-header{position:fixed;background-image:linear-gradient(180deg,rgba(10,36,26,.92),rgba(6,20,15,.92))}
+body.christmas-story-page .christmas-header-nav{display:flex;gap:.4rem;margin-left:auto}
+body.christmas-story-page .christmas-header-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .7rem;border-radius:999px;color:var(--xmas-cream);text-decoration:none;font-weight:650;font-size:.9rem}
+body.christmas-story-page .christmas-header-nav a:hover{color:var(--xmas-gold)}
+body.christmas-story-page .christmas-lights~.christmas-lights,body.christmas-story-page .holiday-snow~.holiday-snow{display:none}
+
+.christmas-main{max-width:760px;margin:0 auto;padding:112px 1rem 3rem}
+.christmas-book{position:relative;perspective:1600px}
+.book-spread{position:relative;padding:clamp(.9rem,3.5vw,1.8rem);border:1px solid rgba(255,200,87,.5);border-radius:22px;background-color:rgba(9,28,20,.94);background-image:radial-gradient(ellipse 26px 9px at 14% -2px,rgba(245,252,255,.82) 0 58%,rgba(225,243,255,.35) 74%,transparent 80%),radial-gradient(ellipse 34px 11px at 34% -3px,rgba(245,252,255,.78) 0 56%,rgba(225,243,255,.32) 74%,transparent 80%),radial-gradient(ellipse 22px 7px at 55% -2px,rgba(245,252,255,.72) 0 55%,rgba(225,243,255,.28) 74%,transparent 80%),radial-gradient(ellipse 30px 9px at 78% -3px,rgba(245,252,255,.76) 0 56%,rgba(225,243,255,.30) 74%,transparent 80%),radial-gradient(circle 60px at 100% 100%,rgba(215,240,255,.18),transparent 75%),radial-gradient(circle 44px at 0 100%,rgba(215,240,255,.12),transparent 75%),radial-gradient(ellipse at top left,rgba(215,38,61,.16),transparent 70%),radial-gradient(ellipse at bottom right,rgba(47,191,113,.18),transparent 72%);box-shadow:inset 0 1px 0 rgba(235,248,255,.4),inset 0 0 0 1px rgba(215,240,255,.14),0 0 0 1px rgba(47,191,113,.12),0 18px 50px rgba(0,0,0,.4);transform-origin:left center;backface-visibility:hidden}
+.book-spread+.book-spread{margin-top:1.4rem}
+.book-ready .book-spread+.book-spread{margin-top:0}
+.book-spread[hidden]{display:none}
+
+/* Cover: gilded midnight-pine frame with a frosted-gold rim. */
+.book-cover{padding:clamp(1rem,4vw,2rem);border:2px solid rgba(255,200,87,.75);background-color:#07190f;box-shadow:inset 0 0 0 6px rgba(8,30,20,.9),inset 0 0 0 8px rgba(255,200,87,.45),inset 0 1px 0 rgba(235,248,255,.45),0 0 30px rgba(255,200,87,.18),0 18px 50px rgba(0,0,0,.45)}
+.cover-frame{text-align:center}
+.cover-art{margin:.4rem auto 1rem;max-width:400px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,200,87,.55);box-shadow:0 0 28px rgba(255,200,87,.25)}
+.cover-art img{display:block;width:100%;height:auto}
+body.christmas-story-page .section-kicker{text-align:center;color:var(--xmas-gold);letter-spacing:.14em}
+#christmas-title{margin:.4rem 0 .8rem;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15;color:var(--xmas-cream)}
+#christmas-title span{display:block;color:#ff8a96;font-style:italic}
+.cover-note{margin:0 0 1.1rem;text-align:center;color:#dff6ff;font-size:.92rem}
+.book-open{min-height:48px;padding-inline:1.4rem}
+.book-ready .book-open{display:inline-flex}
+body:not(.book-ready) .book-open{display:none}
+
+/* Pages */
+.page-art{margin:0 0 1rem;border-radius:14px;overflow:hidden;border:1px solid rgba(255,200,87,.4);background:#06140f;aspect-ratio:4/3}
+.page-art img{display:block;width:100%;height:100%;object-fit:cover}
+.page-text{text-align:center}
+.page-number{margin:0 0 .4rem;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(223,246,255,.7)}
+.christmas-stanza{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1rem,3.8vw,1.18rem);line-height:1.7;color:#fdf6e6}
+.christmas-stanza strong{color:var(--xmas-gold)}
+.christmas-signoff{margin:1.4rem 0 0;text-align:center;font-weight:700;color:var(--xmas-gold)}
+.christmas-bottom-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:1.2rem}
+.christmas-bottom-nav .button{min-height:46px;min-width:110px;justify-content:center}
+
+/* Page-turn animation (classes toggled by christmas-story.js). */
+@media(prefers-reduced-motion:no-preference){
+.book-spread.turn-out-forward{animation:book-out-forward 220ms ease-in forwards}
+.book-spread.turn-out-back{animation:book-out-back 220ms ease-in forwards}
+.book-spread.turn-forward{animation:book-in-forward 500ms cubic-bezier(.2,.7,.2,1) both}
+.book-spread.turn-back{animation:book-in-back 500ms cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes book-out-forward{to{opacity:0;transform:rotateY(-28deg) translate3d(-6%,0,0)}}
+@keyframes book-out-back{to{opacity:0;transform:rotateY(18deg) translate3d(6%,0,0)}}
+@keyframes book-in-forward{from{opacity:0;transform:rotateY(32deg) translate3d(8%,0,0)}to{opacity:1;transform:none}}
+@keyframes book-in-back{from{opacity:0;transform:rotateY(-24deg) translate3d(-8%,0,0)}to{opacity:1;transform:none}}
+
+/* Controls */
+.book-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.book-controls[hidden],.book-hint[hidden]{display:none}
+.book-controls .button{min-height:46px;min-width:88px;justify-content:center}
+.book-controls .button:disabled{opacity:.45;cursor:default}
+.book-progress{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:0}
+.book-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem}
+.book-dot{position:relative;width:28px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+.book-dot::before{content:'';position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:rgba(223,246,255,.35);border:1px solid rgba(255,200,87,.45);transition:transform 160ms ease,background-color 160ms ease}
+.book-dot[aria-current='true']::before{background:var(--xmas-gold);box-shadow:0 0 10px rgba(255,200,87,.8);transform:scale(1.35)}
+.book-dot.is-locked{cursor:not-allowed}
+.book-dot.is-locked::before{background:rgba(255,255,255,.08);border-style:dashed;opacity:.7}
+.book-dot:focus-visible{outline:2px solid var(--xmas-teal);outline-offset:-6px;border-radius:8px}
+.book-indicator{margin:0;font-size:.82rem;font-weight:700;color:var(--xmas-cream);letter-spacing:.04em}
+.book-hint{margin:.6rem 0 0;text-align:center;font-size:.78rem;color:rgba(223,246,255,.7)}
+
+/* Page 12 keepsake badge */
+.keepsake{position:relative;margin-top:1.4rem;padding:1.2rem 1rem 1rem;border-radius:18px;border:1px solid rgba(255,200,87,.6);background:radial-gradient(ellipse at 50% 0,rgba(255,200,87,.16),transparent 70%),linear-gradient(160deg,rgba(12,44,30,.95),rgba(8,24,30,.95));box-shadow:inset 0 0 0 1px rgba(73,234,203,.18),0 0 26px rgba(255,200,87,.18);overflow:hidden;text-align:center}
+.keepsake-crest{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;width:104px;height:104px;margin:0 auto .6rem;border-radius:50%;border:2px solid var(--xmas-gold);background:radial-gradient(circle at 35% 30%,rgba(255,226,154,.35),rgba(10,52,40,.95) 60%,rgba(6,30,34,.98));box-shadow:0 0 0 4px rgba(73,234,203,.25),0 0 26px rgba(255,200,87,.45),0 0 40px rgba(73,234,203,.25)}
+.keepsake-crest-tree{font-size:2.4rem;line-height:1}
+.keepsake-crest-star{color:var(--xmas-teal);font-size:1.1rem;text-shadow:0 0 8px rgba(73,234,203,.8)}
+#keepsake-title{margin:.2rem 0 .5rem;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.2rem,4.5vw,1.55rem);color:var(--xmas-gold)}
+.keepsake-note{margin:0 auto .9rem;max-width:34rem;color:#fdf6e6;line-height:1.6}
+.keepsake-copy{min-height:46px}
+.keepsake-status{min-height:1.3em;margin:.5rem 0 0;color:var(--xmas-teal);font-weight:700}
+.keepsake-secret{margin:.8rem 0 0;padding:.7rem .8rem;border-radius:12px;border:1px dashed rgba(73,234,203,.5);color:#dff6ff;line-height:1.55}
+.keepsake-secret code{padding:.05rem .4rem;border-radius:6px;background:rgba(73,234,203,.14);color:var(--xmas-teal);font-weight:700}
+.keepsake-burst{position:absolute;inset:0;pointer-events:none}
+.keepsake-burst span{position:absolute;left:50%;top:64px;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(255,226,154,.9) 60%,transparent 75%);opacity:0}
+.keepsake-burst span:nth-child(3n){background:radial-gradient(circle,#fff 0 35%,rgba(73,234,203,.9) 60%,transparent 75%)}
+.keepsake-burst span:nth-child(3n+1){background:radial-gradient(circle,#fff 0 35%,rgba(255,138,150,.85) 60%,transparent 75%)}
+@media(prefers-reduced-motion:no-preference){
+.keepsake-burst.is-bursting span{animation:keepsake-spark 1.5s ease-out both}
+.keepsake.is-unlocked .keepsake-crest{animation:keepsake-glow 3.2s ease-in-out infinite}
+.keepsake-burst.is-bursting span:nth-child(1){--dx:-120px;--dy:-70px}
+.keepsake-burst.is-bursting span:nth-child(2){--dx:-80px;--dy:-110px}
+.keepsake-burst.is-bursting span:nth-child(3){--dx:-30px;--dy:-130px}
+.keepsake-burst.is-bursting span:nth-child(4){--dx:30px;--dy:-125px}
+.keepsake-burst.is-bursting span:nth-child(5){--dx:85px;--dy:-105px}
+.keepsake-burst.is-bursting span:nth-child(6){--dx:125px;--dy:-60px}
+.keepsake-burst.is-bursting span:nth-child(7){--dx:140px;--dy:10px}
+.keepsake-burst.is-bursting span:nth-child(8){--dx:100px;--dy:60px}
+.keepsake-burst.is-bursting span:nth-child(9){--dx:40px;--dy:80px}
+.keepsake-burst.is-bursting span:nth-child(10){--dx:-45px;--dy:80px}
+.keepsake-burst.is-bursting span:nth-child(11){--dx:-105px;--dy:55px}
+.keepsake-burst.is-bursting span:nth-child(12){--dx:-140px;--dy:5px}
+}
+@keyframes keepsake-spark{0%{opacity:0;transform:translate3d(0,0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx,0),var(--dy,-80px),0) scale(1)}}
+@keyframes keepsake-glow{0%,100%{box-shadow:0 0 0 4px rgba(73,234,203,.25),0 0 26px rgba(255,200,87,.45),0 0 40px rgba(73,234,203,.25)}50%{box-shadow:0 0 0 5px rgba(73,234,203,.4),0 0 38px rgba(255,200,87,.7),0 0 56px rgba(73,234,203,.4)}}
+@media(prefers-reduced-motion:reduce){.keepsake-burst{display:none}.book-dot::before{transition:none}}
+
+body.christmas-story-page .site-footer{border-top:1px solid rgba(255,200,87,.35)}
+@media(max-width:380px){body.christmas-story-page .christmas-header-nav a{padding:0 .45rem;font-size:.82rem}.book-dot{width:24px}.book-controls .button{min-width:76px;padding-inline:.6rem}}
+@media(forced-colors:active){.book-spread,.keepsake,.keepsake-crest{border-color:CanvasText;background:Canvas;color:CanvasText}}
+/* Keep control labels on one line and fit all 13 progress dots on one row on phones. */
+.book-controls .button{white-space:nowrap}
+.book-controls{gap:.4rem}
+.book-dot{width:22px}
+@media(max-width:380px){.book-dot{width:20px}.book-controls .button{min-width:70px}}
+/* Phones: Prev/Next share the top row, progress dots and indicator sit on a full-width row below. */
+@media(max-width:560px){.book-controls{flex-wrap:wrap}.book-controls .book-prev{order:1}.book-controls .book-next{order:2}.book-progress{order:3;flex-basis:100%}.book-dot{width:26px}}
+/* Keep the brand on two tidy lines beside the header links on narrow screens. */
+body.christmas-story-page .site-header .brand>span{white-space:nowrap}
+@media(max-width:420px){body.christmas-story-page .site-header .brand>span{font-size:.72rem;letter-spacing:.04em}body.christmas-story-page .christmas-header-nav{gap:.1rem}body.christmas-story-page .christmas-header-nav a{padding:0 .5rem}}
+@media(max-width:420px){body.christmas-story-page .christmas-header-nav{display:none}}

@@ -36,7 +36,9 @@ export const initHolidayTheme = ({ fetchImpl = globalThis.fetch } = {}) => {
   const clear = () => {
     applied = null;
     delete root.dataset.holidayTheme;
-    document.querySelectorAll('.holiday-brand-mark, .holiday-atmosphere, .holiday-greeting, .christmas-lights').forEach(node => node.remove());
+    document.querySelectorAll('.holiday-brand-mark, .christmas-tree-link, .holiday-atmosphere, .holiday-greeting, .christmas-lights').forEach(node => node.remove());
+    // Unwrap the brand if the Christmas tree link grouped it with a sibling link.
+    for (const group of document.querySelectorAll('.christmas-brand-group')) group.replaceWith(...group.children);
     restoreHero();
     announce();
   };
@@ -58,7 +60,18 @@ export const initHolidayTheme = ({ fetchImpl = globalThis.fetch } = {}) => {
     root.dataset.holidayTheme = holiday.id;
     applied = holiday.id;
     const brand = document.querySelector('.site-header .brand, .game-header .brand, .games-header .geek-game-brand, .games-header .brand');
-    if (brand) {
+    if (brand && christmas && location.pathname !== '/christmas/') {
+      // The brand is itself a link, so the clickable tree sits beside it as a sibling, grouped for layout.
+      const link = document.createElement('a');
+      link.className = 'christmas-tree-link';
+      link.setAttribute('href', previewHoliday()?.id === 'christmas' ? '/christmas/?holiday=christmas' : '/christmas/');
+      link.setAttribute('aria-label', 'Open the Night Before Christmas, Geek Style');
+      link.append(holidayMark(holiday.marks?.[0] || 'tree'));
+      const group = document.createElement('span');
+      group.className = 'christmas-brand-group';
+      brand.replaceWith(group);
+      group.append(brand, link);
+    } else if (brand) {
       const mark = document.createElement('span');
       mark.className = 'holiday-brand-mark';
       mark.append(holidayMark(holiday.marks?.[0] || 'hex'));

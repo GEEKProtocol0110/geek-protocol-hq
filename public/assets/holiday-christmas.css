@@ -174,3 +174,14 @@ html[data-holiday-theme='christmas'] :is(.site-header,.game-header,.games-header
 @media(forced-colors:active){
 html[data-holiday-theme='christmas'] :is(.home-launchpad>a:first-child,.welcome-cards:not(.free-tools-cards)>a:nth-child(2),#our-story.welcome-panel,.study-topics>.study-topic:nth-child(3n+1),.giga-guide:not(.giga-guide--compact),.games-hero,.game-grid>.game-card:nth-child(3n+1),#community-and-tools.welcome-panel,.welcome-cards.free-tools-cards>a:first-child,#learning-help.welcome-panel,.games-beyond,.hero-actions .button-primary,.study-start .study-button.primary,.games-hero-actions .button-primary,body.games-page .classic-panel){background-image:none}
 }
+
+/* Clickable Christmas tree beside the brand: a sibling link (never nested inside the brand link). */
+.christmas-brand-group{display:inline-flex;align-items:center;gap:.35rem;min-width:0}
+html[data-holiday-theme='christmas'] .christmas-tree-link{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--xmas-gold);border-radius:50%;color:#ff6b7a;background:radial-gradient(circle at 35% 30%,rgba(255,200,87,.28),rgba(20,64,42,.9));box-shadow:0 0 10px rgba(255,200,87,.35);text-decoration:none;cursor:pointer;transition:transform 140ms ease,box-shadow 140ms ease}
+html[data-holiday-theme='christmas'] .christmas-tree-link .holiday-mark{width:24px;height:24px}
+html[data-holiday-theme='christmas'] .christmas-tree-link:hover{box-shadow:0 0 16px rgba(255,200,87,.6)}
+html[data-holiday-theme='christmas'] .christmas-tree-link:active{transform:scale(.92);box-shadow:0 0 18px rgba(255,200,87,.75)}
+html[data-holiday-theme='christmas'] .christmas-tree-link:focus-visible{outline:2px solid var(--xmas-teal);outline-offset:2px}
+@media(max-width:380px){html[data-holiday-theme='christmas'] .christmas-tree-link{width:40px;height:40px}html[data-holiday-theme='christmas'] .christmas-tree-link .holiday-mark{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){html[data-holiday-theme='christmas'] .christmas-tree-link{transition:none}html[data-holiday-theme='christmas'] .christmas-tree-link:active{transform:none}}
+@media(forced-colors:active){html[data-holiday-theme='christmas'] .christmas-tree-link{border-color:CanvasText;color:CanvasText;background:Canvas;box-shadow:none}}

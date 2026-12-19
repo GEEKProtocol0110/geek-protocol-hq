@@ -52,7 +52,14 @@ const mount = async ({ pathname = '/', hostname, search = '', quiz = false, play
       setAttribute(name, value) { this.attributes.set(name, String(value)); },
       getAttribute(name) { return this.attributes.get(name) ?? null; },
       append(...kids) { for (const kid of kids) { kid.parent = this; this.children.push(kid); } },
-      remove() { if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this); this.parent = null; }
+      remove() { if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this); this.parent = null; },
+      replaceWith(...nodes) {
+        if (!this.parent) return;
+        const siblings = this.parent.children, index = siblings.indexOf(this);
+        for (const node of nodes) { if (node.parent) node.remove(); node.parent = this.parent; }
+        siblings.splice(index, 1, ...nodes);
+        this.parent = null;
+      }
     };
     elements.push(el);
     return el;
@@ -98,6 +105,10 @@ const mount = async ({ pathname = '/', hostname, search = '', quiz = false, play
     greetings: () => queryAll('.holiday-greeting'),
     ornaments: () => queryAll('.holiday-atmosphere'),
     marks: () => queryAll('.holiday-brand-mark'),
+    treeLinks: () => queryAll('.christmas-tree-link'),
+    brandSiblings: () => brand.parent ? brand.parent.children.map(child => child.className) : [],
+    headerKids: () => header.children.map(child => child.className),
+    nestedLinks: () => queryAll('a a').length,
     lights: () => queryAll('.christmas-lights'),
     async again() { timers.filter(timer => timer.delay === 60_000 && !timer.cleared).at(-1).fn(); await new Promise(resolve => setTimeout(resolve, 0)); }
   };
@@ -146,7 +157,7 @@ test('christmas renders falling snow instead of edge motifs plus one string of l
   assert.equal(page.ornaments()[0].children.length, 24);
   assert.equal(page.lights().length, 1);
   assert.equal(page.lights()[0].getAttribute('aria-hidden'), 'true');
-  assert.equal(page.marks().length, 1);
+  assert.equal(page.treeLinks().length, 1);
   await page.again();
   assert.equal(page.ornaments().length, 1);
   assert.equal(page.lights().length, 1);
@@ -219,4 +230,36 @@ test('an unknown or injected ?holiday value is ignored on preview hosts', async 
   }
   const fallback = await mount({ hostname: 'localhost', search: '?holiday=bogus', payload: { ok: true, theme: { id: 'halloween' } } });
   assert.equal(fallback.dataset(), 'halloween');
+});
+
+test('christmas turns the header tree into a clickable sibling link to /christmas/, removed again when the theme clears', async () => {
+  const page = await mount();
+  const links = page.treeLinks();
+  assert.equal(links.length, 1);
+  assert.equal(links[0].tagName, 'A');
+  assert.equal(links[0].getAttribute('href'), '/christmas/');
+  assert.equal(links[0].getAttribute('aria-label'), 'Open the Night Before Christmas, Geek Style');
+  assert.equal(links[0].children[0].getAttribute('data-mark'), 'tree');
+  assert.deepEqual(page.brandSiblings(), ['brand', 'christmas-tree-link']);
+  assert.equal(page.marks().length, 0);
+  assert.equal(page.nestedLinks(), 0);
+  await page.again();
+  assert.equal(page.treeLinks().length, 1);
+  const other = await mount({ payload: { ok: true, theme: { id: 'halloween' } } });
+  assert.equal(other.treeLinks().length, 0);
+  assert.equal(other.marks().length, 1);
+  const story = await mount({ pathname: '/christmas/' });
+  assert.equal(story.treeLinks().length, 0);
+  assert.equal(story.marks().length, 1);
+});
+
+test('on an allowed preview host the tree link keeps ?holiday=christmas, while production never adds it', async () => {
+  for (const hostname of ['localhost', 'preview.vercel.app']) {
+    const page = await mount({ hostname, search: '?holiday=christmas', payload: { ok: true, theme: null } });
+    assert.equal(page.treeLinks()[0]?.getAttribute('href'), '/christmas/?holiday=christmas', hostname);
+  }
+  const plain = await mount({ hostname: 'localhost' });
+  assert.equal(plain.treeLinks()[0]?.getAttribute('href'), '/christmas/');
+  const live = await mount({ hostname: 'www.geekprotocol.xyz', search: '?holiday=christmas' });
+  assert.equal(live.treeLinks()[0]?.getAttribute('href'), '/christmas/');
 });
