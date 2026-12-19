@@ -1,0 +1,62 @@
+/* Geek Protocol lightweight motion: GPU-composited transform/opacity only.
+   Loaded on the homepage, Study and game pages. Everything is gated behind
+   html.gp-motion (added by /assets/motion.js before paint) and
+   prefers-reduced-motion: no-preference, so content is visible by default. */
+:root { --gp-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance: above-the-fold hero, staggered ~50ms per item. */
+  html.gp-motion .gp-enter { animation: gp-rise 460ms var(--gp-ease) backwards; animation-delay: calc(var(--gp-i, 0) * 50ms); }
+  html.gp-motion .hero-visual.gp-enter { animation-name: gp-rise-soft; animation-duration: 520ms; animation-delay: 120ms; }
+
+  /* Scroll reveal: below-the-fold sections/cards. Only hidden while gp-motion is on. */
+  html.gp-motion .gp-reveal:not(.gp-in) { opacity: 0; transform: translate3d(0, 14px, 0); }
+  html.gp-motion .gp-reveal { transition: opacity 440ms var(--gp-ease), transform 440ms var(--gp-ease), border-color .16s, box-shadow .16s; transition-delay: calc(var(--gp-i, 0) * 55ms), calc(var(--gp-i, 0) * 55ms), 0s, 0s; }
+  html.gp-motion .gp-reveal.gp-in { opacity: 1; transform: none; }
+  /* Failsafe / focus: show instantly. */
+  html.gp-motion-done .gp-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html.gp-motion-done .gp-enter { animation: none !important; }
+
+  /* Study topic cards, including cards rendered after the catalog fetch. */
+  html.gp-motion .study-topics .study-topic.gp-stagger { animation: gp-rise 420ms var(--gp-ease) backwards; animation-delay: calc(var(--gp-i, 0) * 45ms); }
+  /* Study question, options and feedback appear with a short crisp fade. */
+  html.gp-motion .study-practice .study-question, html.gp-motion .study-options > button { animation: gp-rise 320ms var(--gp-ease) backwards; }
+  html.gp-motion .study-options > button:nth-child(2) { animation-delay: 40ms; }
+  html.gp-motion .study-options > button:nth-child(3) { animation-delay: 80ms; }
+  html.gp-motion .study-options > button:nth-child(4) { animation-delay: 120ms; }
+  html.gp-motion .study-practice .study-feedback:not([hidden]), html.gp-motion .study-practice .study-summary:not([hidden]), html.gp-motion .study-browse .study-lesson:not([hidden]) { animation: gp-rise 340ms var(--gp-ease) backwards; }
+
+  /* Tactile hover/press feedback on primary CTAs and cards. */
+  html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .home-launchpad > a, .welcome-cards > a, .game-card, .game-open, .hub-filters button) {
+    transition: transform 180ms var(--gp-ease), border-color .16s, box-shadow .16s, background-color .16s, color .16s;
+  }
+  body.games-page :is(.classic-toolbar, .play-controls, .arena-actions, .brain-session-head) button:not(:disabled),
+  body.games-page #start:not(:disabled) {
+    transition: transform 160ms var(--gp-ease), border-color .16s, box-shadow .16s, background-color .16s, color .16s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body :is(.button, .study-button):hover:not(:disabled) { transform: translate3d(0, -1px, 0); }
+    body :is(.study-topic, .home-launchpad > a, .welcome-cards > a):hover { transform: translate3d(0, -2px, 0); }
+    body .study-options button:hover:not(:disabled) { transform: translate3d(2px, 0, 0); }
+  }
+  html body :is(.button, .study-button, .study-topic, .home-quick-play a, .game-open, .hub-filters button):active:not(:disabled) { transform: translate3d(0, 0, 0) scale(.975); transition-duration: 80ms; }
+  body .study-options button:active:not(:disabled) { transform: scale(.99); transition-duration: 80ms; }
+  body :is(.home-launchpad > a, .welcome-cards > a, .game-card):active { transform: translate3d(0, 0, 0) scale(.99); transition-duration: 80ms; }
+  body.games-page :is(.classic-toolbar, .play-controls, .arena-actions, .brain-session-head) button:active:not(:disabled),
+  body.games-page #start:active:not(:disabled) { transform: scale(.96); transition-duration: 70ms; }
+}
+
+@keyframes gp-rise { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes gp-rise-soft { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* Reduced motion: no animation or transition, everything immediately visible. */
+@media (prefers-reduced-motion: reduce) {
+  .gp-enter, .gp-reveal, .gp-stagger,
+  .study-practice .study-question, .study-options > button, .study-practice .study-feedback, .study-practice .study-summary, .study-browse .study-lesson {
+    animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important;
+  }
+  html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .home-launchpad > a, .welcome-cards > a, .game-card, .game-open, .hub-filters button),
+  body.games-page :is(.classic-toolbar, .play-controls, .arena-actions, .brain-session-head) button {
+    transition: none !important; transform: none !important;
+  }
+}
