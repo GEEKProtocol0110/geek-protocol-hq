@@ -185,3 +185,12 @@ html[data-holiday-theme='christmas'] .christmas-tree-link:focus-visible{outline:
 @media(max-width:380px){html[data-holiday-theme='christmas'] .christmas-tree-link{width:40px;height:40px}html[data-holiday-theme='christmas'] .christmas-tree-link .holiday-mark{width:21px;height:21px}}
 @media(prefers-reduced-motion:reduce){html[data-holiday-theme='christmas'] .christmas-tree-link{transition:none}html[data-holiday-theme='christmas'] .christmas-tree-link:active{transform:none}}
 @media(forced-colors:active){html[data-holiday-theme='christmas'] .christmas-tree-link{border-color:CanvasText;color:CanvasText;background:Canvas;box-shadow:none}}
+
+/* Super bright pulsing star on the tip of the clickable Christmas tree in the header. Pure CSS pseudo-element, no inline styles. */
+html[data-holiday-theme='christmas'] .christmas-tree-link{position:relative;overflow:visible}
+html[data-holiday-theme='christmas'] .christmas-tree-link::before{content:'';position:absolute;left:50%;top:7px;width:13px;height:13px;margin-left:-6.5px;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,#ffffff 0 22%,#fff6d2 40%,#ffd766 62%,rgba(255,200,87,.0) 78%);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 3px #fff8dc) drop-shadow(0 0 7px rgba(255,214,110,.95)) drop-shadow(0 0 12px rgba(255,200,87,.75));opacity:1;transform:scale(1)}
+@media(max-width:380px){html[data-holiday-theme='christmas'] .christmas-tree-link::before{top:6px;width:12px;height:12px;margin-left:-6px}}
+@media(prefers-reduced-motion:no-preference){html[data-holiday-theme='christmas'] .christmas-tree-link::before{animation:xmas-star-pulse 1.6s ease-in-out infinite;will-change:transform,opacity,filter}}
+@keyframes xmas-star-pulse{0%,100%{transform:scale(.82);opacity:.7;filter:drop-shadow(0 0 2px #fff8dc) drop-shadow(0 0 4px rgba(255,214,110,.7)) drop-shadow(0 0 7px rgba(255,200,87,.45))}50%{transform:scale(1.28);opacity:1;filter:drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px rgba(255,226,140,1)) drop-shadow(0 0 18px rgba(255,200,87,.95))}}
+@media(prefers-reduced-motion:reduce){html[data-holiday-theme='christmas'] .christmas-tree-link::before{animation:none;transform:scale(1);opacity:1}}
+@media(forced-colors:active){html[data-holiday-theme='christmas'] .christmas-tree-link::before{display:none}}
