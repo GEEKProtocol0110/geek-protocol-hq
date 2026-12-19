@@ -114,3 +114,21 @@ body.christmas-story-page .site-footer{border-top:1px solid rgba(255,200,87,.35)
 body.christmas-story-page .site-header .brand>span{white-space:nowrap}
 @media(max-width:420px){body.christmas-story-page .site-header .brand>span{font-size:.72rem;letter-spacing:.04em}body.christmas-story-page .christmas-header-nav{gap:.1rem}body.christmas-story-page .christmas-header-nav a{padding:0 .5rem}}
 @media(max-width:420px){body.christmas-story-page .christmas-header-nav{display:none}}
+
+/* Page 12 invitation to Book II, and Book II itself (the classic 1823 original). */
+.classic-invite{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed rgba(255,200,87,.4);text-align:center}
+.classic-invite-note{margin:0 0 .6rem;color:#dff6ff;font-size:.92rem}
+.classic-open,.classic-back{min-height:46px}
+.book-ready:not(.classic-mode) .classic-book{display:none}
+.book-ready.classic-mode [data-book]{display:none}
+.classic-book{margin-top:1.4rem}
+.book-ready .classic-book{margin-top:0}
+.classic-head{margin:0 0 1rem;padding:1rem;text-align:center;border:1px solid rgba(255,200,87,.5);border-radius:18px;background:radial-gradient(ellipse at 50% 0,rgba(255,200,87,.14),transparent 70%),rgba(9,28,20,.9);box-shadow:inset 0 1px 0 rgba(235,248,255,.35)}
+#classic-title{margin:.2rem 0 .3rem;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.4rem,5vw,2rem);color:var(--xmas-cream)}
+#classic-title:focus{outline:none}
+.classic-credit{margin:0 0 .8rem;color:var(--xmas-gold);font-style:italic;font-size:.92rem}
+.classic-spread+.classic-spread{margin-top:1.4rem}
+.book-ready .classic-spread+.classic-spread{margin-top:0}
+.classic-stanza{font-size:clamp(.98rem,3.6vw,1.12rem)}
+.classic-end-back{margin-top:1.2rem;text-align:center}
+.classic-dots[hidden],.book-dots[hidden]{display:none}

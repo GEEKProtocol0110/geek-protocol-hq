@@ -21,6 +21,7 @@
   let current = 0;
   let maxReached = 0;
   let busy = false;
+  let classicActive = false;
 
   const completed = () => { try { return Boolean(localStorage.getItem(STORE_KEY)); } catch { return false; } };
   const saveComplete = () => { try { if (!localStorage.getItem(STORE_KEY)) localStorage.setItem(STORE_KEY, '1'); } catch { /* private browsing: the keepsake still shows for this visit */ } };
@@ -104,11 +105,12 @@
   render(current, false);
 
   document.querySelector('[data-book-open]')?.addEventListener('click', () => go(1));
-  prev.addEventListener('click', () => go(current - 1));
-  next.addEventListener('click', () => go(current + 1));
+  prev.addEventListener('click', () => { if (!classicActive) go(current - 1); });
+  next.addEventListener('click', () => { if (!classicActive) go(current + 1); });
   dots.forEach((dot, i) => dot.addEventListener('click', () => { if (i <= maxReached) go(i); }));
 
   document.addEventListener('keydown', event => {
+    if (classicActive) return;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -118,6 +120,7 @@
 
   let startX = 0, startY = 0, tracking = false;
   book.addEventListener('touchstart', event => {
+    if (classicActive) return;
     if (event.touches.length !== 1) { tracking = false; return; }
     startX = event.touches[0].clientX; startY = event.touches[0].clientY; tracking = true;
   }, { passive: true });
@@ -140,4 +143,128 @@
       window.setTimeout(() => { copyButton.textContent = 'Copy keepsake note'; }, 1800);
     }
   });
+
+  // ---- Book II: the classic 1823 original (7 spreads, freely flippable once the Geek edition is finished) ----
+  const classicBook = document.querySelector('[data-classic-book]');
+  const classicSpreads = classicBook ? [...classicBook.querySelectorAll('[data-classic-spread]')] : [];
+  const classicDotsWrap = document.querySelector('[data-classic-dots]');
+  const geekDotsWrap = document.querySelector('[data-geek-dots]');
+  const classicDots = [...document.querySelectorAll('[data-classic-dot]')];
+  const classicLast = classicSpreads.length;
+  let classicCurrent = 1;
+  let classicBusy = false;
+
+  const setHash = hash => history.replaceState(null, '', location.pathname + location.search + hash);
+  const scrollToBook = () => {
+    const top = (classicActive ? classicBook : book).getBoundingClientRect().top + window.scrollY - 84;
+    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  };
+
+  const renderClassic = (index, focus) => {
+    classicSpreads.forEach((spread, i) => {
+      spread.hidden = i + 1 !== index;
+      spread.classList.remove('turn-forward', 'turn-back');
+    });
+    classicDots.forEach((dot, i) => {
+      if (i + 1 === index) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+    prev.disabled = index === 1;
+    next.disabled = index === classicLast;
+    indicator.textContent = 'Classic · Page ' + index + ' of ' + classicLast;
+    if (focus) {
+      const target = classicSpreads[index - 1].querySelector('.classic-stanza');
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    }
+  };
+
+  const goClassic = (index, focus = true) => {
+    index = Math.max(1, Math.min(classicLast, index));
+    if (index === classicCurrent || classicBusy) return;
+    const forward = index > classicCurrent;
+    const outgoing = classicSpreads[classicCurrent - 1];
+    const finish = () => {
+      classicCurrent = index;
+      renderClassic(classicCurrent, focus);
+      classicBusy = false;
+      setHash('#classic-' + classicCurrent);
+      scrollToBook();
+    };
+    if (reduceMotion.matches) { finish(); return; }
+    classicBusy = true;
+    outgoing.classList.add(forward ? 'turn-out-forward' : 'turn-out-back');
+    window.setTimeout(() => {
+      outgoing.classList.remove('turn-out-forward', 'turn-out-back');
+      finish();
+      const incoming = classicSpreads[classicCurrent - 1];
+      incoming.classList.add(forward ? 'turn-forward' : 'turn-back');
+      window.setTimeout(() => incoming.classList.remove('turn-forward', 'turn-back'), 520);
+    }, 220);
+  };
+
+  const showClassic = (index = 1, updateHash = true) => {
+    if (!classicBook || classicActive || busy) return;
+    classicActive = true;
+    document.body.classList.add('classic-mode');
+    classicCurrent = Math.max(1, Math.min(classicLast, index));
+    renderClassic(classicCurrent, false);
+    if (geekDotsWrap) geekDotsWrap.hidden = true;
+    if (classicDotsWrap) classicDotsWrap.hidden = false;
+    if (hint) hint.textContent = 'Swipe or use ← → arrow keys to turn the pages.';
+    if (updateHash) setHash('#classic-' + classicCurrent);
+    scrollToBook();
+    const title = document.getElementById('classic-title');
+    if (title) title.focus({ preventScroll: true });
+  };
+
+  const showGeek = (updateHash = true) => {
+    if (!classicActive) return;
+    classicActive = false;
+    document.body.classList.remove('classic-mode');
+    current = last;
+    maxReached = Math.max(maxReached, last);
+    render(current, false);
+    if (geekDotsWrap) geekDotsWrap.hidden = false;
+    if (classicDotsWrap) classicDotsWrap.hidden = true;
+    if (hint) hint.textContent = 'Swipe or use ← → arrow keys to turn the pages. Pages unlock as you read.';
+    if (updateHash) setHash('#page-' + last);
+    scrollToBook();
+    const button = document.querySelector('[data-classic-open]');
+    if (button) button.focus({ preventScroll: true });
+  };
+
+  if (classicBook) {
+    document.querySelectorAll('[data-classic-open]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); showClassic(1); }));
+    document.querySelectorAll('[data-classic-back]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); showGeek(); }));
+    classicDots.forEach((dot, i) => dot.addEventListener('click', () => { if (classicActive) goClassic(i + 1); }));
+    prev.addEventListener('click', () => { if (classicActive) goClassic(classicCurrent - 1); });
+    next.addEventListener('click', () => { if (classicActive) goClassic(classicCurrent + 1); });
+    document.addEventListener('keydown', event => {
+      if (!classicActive || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const tag = event.target && event.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); goClassic(classicCurrent + 1); }
+      else if (event.key === 'ArrowLeft') { event.preventDefault(); goClassic(classicCurrent - 1); }
+    });
+    let cStartX = 0, cStartY = 0, cTracking = false;
+    classicBook.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) { cTracking = false; return; }
+      cStartX = event.touches[0].clientX; cStartY = event.touches[0].clientY; cTracking = true;
+    }, { passive: true });
+    classicBook.addEventListener('touchend', event => {
+      if (!cTracking || !classicActive) return;
+      cTracking = false;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - cStartX, dy = touch.clientY - cStartY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      goClassic(dx < 0 ? classicCurrent + 1 : classicCurrent - 1, false);
+    }, { passive: true });
+    // Deep link: #classic-N opens Book II only for readers who finished the Geek edition.
+    const deep = /^#classic-([1-7])$/.exec(location.hash || '');
+    if (deep && completed()) {
+      current = last;
+      render(current, false);
+      showClassic(Number(deep[1]), false);
+    }
+  }
 })();
