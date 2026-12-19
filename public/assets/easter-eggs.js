@@ -63,7 +63,9 @@ export const initGridDiscovery = () => {
     ['giga', 'GIGA left a note: “Even a giant adventure starts with one small question.”'],
     ['ace', 'A.C.E. left a note: “A good question is a power-up for your brain.”'],
     ['sudo', 'Nice try, space coder. Curiosity needs no administrator privileges.'],
-    ['clear', 'Signal cleared. Curiosity stays.']
+    ['clear', 'Signal cleared. Curiosity stays.'],
+    ['christmas', '🎄 Merry Christmas from Geek Protocol! ✦ Warm lights on the Grid, snow on the blockDAG, and a little curiosity under every tree. Happy holidays, Geek.'],
+    ['merry', '🎄 Merry Christmas from Geek Protocol! ✦ Warm lights on the Grid, snow on the blockDAG, and a little curiosity under every tree. Happy holidays, Geek.']
   ]);
   const run = command => {
     const key = command.trim().toLowerCase().replace(/^\//, '');

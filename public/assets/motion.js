@@ -110,3 +110,8 @@
   if (reduce.addEventListener) reduce.addEventListener('change', onChange);
   else if (reduce.addListener) reduce.addListener(onChange);
 })();
+
+// Game pages (/games/<game>/) do not load site.js, so start the holiday theme here for the Christmas header chrome.
+if (/^\/games\/[^/]+\//.test(location.pathname)) {
+  import('/assets/holiday-theme.js').then(function (module) { module.initHolidayTheme(); }).catch(function () {});
+}

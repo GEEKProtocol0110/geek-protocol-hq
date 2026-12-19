@@ -1,0 +1,123 @@
+/* Christmas overhaul styles. Loaded only while the Christmas theme is active. */
+/* ===== Christmas overhaul: string lights, falling snow, cozy palette, festive Stray signal =====
+   Everything below is scoped to [data-holiday-theme='christmas']; other holidays keep their existing look.
+   Pure CSS classes and :nth-child only (no inline styles), GPU-composited motion, reduced-motion safe. */
+html[data-holiday-theme='christmas']{--xmas-ruby:#d7263d;--xmas-gold:#ffc857;--xmas-pine:#2fbf71;--xmas-teal:#49eacb;--xmas-cream:#fff4dc}
+html[data-holiday-theme='christmas'] body{background-color:#06140f;background-image:radial-gradient(ellipse at 12% 0%,rgba(215,38,61,.20),transparent 55%),radial-gradient(ellipse at 90% 12%,rgba(47,191,113,.22),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(255,200,87,.10),transparent 60%),linear-gradient(180deg,#071a13 0%,#04100c 60%,#06140f 100%);background-size:auto;background-repeat:no-repeat;background-attachment:scroll}
+html[data-holiday-theme='christmas'] :is(.site-header,.game-header,.games-header){position:relative;border-bottom-color:transparent;background-image:linear-gradient(180deg,rgba(10,36,26,.92),rgba(6,20,15,.92))}
+/* Replace the flat striped fringe with the bulb string. */
+html[data-holiday-theme='christmas'] :is(.site-header,.game-header)::after{content:none}
+html[data-holiday-theme='christmas'] body>header:not(.site-header):not(.game-header){border-image:none}
+
+/* String lights: a wire with hanging glass bulbs that sag between anchor points. */
+.christmas-lights{position:absolute;top:100%;left:0;right:0;height:34px;pointer-events:none;z-index:3;display:flex;justify-content:space-around;align-items:flex-start;padding:0 2px;overflow:visible}
+.christmas-lights::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;background:radial-gradient(ellipse 50% 100% at 50% 0%,transparent 62%,#1d3b2c 64% 78%,transparent 80%) 0 0/12.5% 9px repeat-x;opacity:.9}
+.christmas-lights span{position:relative;flex:none;width:9px;height:13px;margin-top:5px;border-radius:45% 45% 50% 50%/38% 38% 62% 62%;background:radial-gradient(circle at 35% 30%,#fff8e6 0 12%,var(--bulb,#ffc857) 45%,color-mix(in srgb,var(--bulb,#ffc857) 60%,#000) 100%);box-shadow:0 0 6px 1px var(--bulb,#ffc857),0 0 16px 4px color-mix(in srgb,var(--bulb,#ffc857) 55%,transparent)}
+.christmas-lights span::before{content:'';position:absolute;left:50%;top:-4px;width:5px;height:4px;margin-left:-2.5px;border-radius:1px;background:#2a3a30}
+.christmas-lights span:nth-child(4n+1){--bulb:var(--xmas-ruby)}
+.christmas-lights span:nth-child(4n+2){--bulb:var(--xmas-gold)}
+.christmas-lights span:nth-child(4n+3){--bulb:var(--xmas-pine)}
+.christmas-lights span:nth-child(4n+4){--bulb:var(--xmas-teal)}
+/* Sag of the wire: bulbs dip toward the middle of each swag. */
+.christmas-lights span:nth-child(6n+2),.christmas-lights span:nth-child(6n+6){margin-top:8px}
+.christmas-lights span:nth-child(6n+3),.christmas-lights span:nth-child(6n+5){margin-top:11px}
+.christmas-lights span:nth-child(6n+4){margin-top:12px}
+@media(max-width:650px){.christmas-lights span:nth-child(n+17){display:none}.christmas-lights::before{background-size:16.66% 9px}}
+
+/* Greeting banner: a festive pill instead of the flat strip. */
+html[data-holiday-theme='christmas'] .holiday-greeting{top:calc(100% + 30px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2rem);padding:.38rem 1.1rem .38rem .9rem;border-radius:999px;border:1px solid rgba(255,200,87,.55);color:var(--xmas-cream);background:linear-gradient(135deg,rgba(122,22,36,.92),rgba(14,56,38,.94));box-shadow:0 0 0 1px rgba(255,244,220,.08) inset,0 6px 22px rgba(215,38,61,.28),0 0 18px rgba(255,200,87,.18);font-weight:700}
+html[data-holiday-theme='christmas'] .holiday-greeting::before{content:'🎄 ';margin-right:.15rem}
+html[data-holiday-theme='christmas'] .holiday-greeting::after{content:' ❄';margin-left:.2rem;color:#dff6ff}
+html[data-holiday-theme='christmas'] .holiday-brand-mark{border-color:var(--xmas-gold);color:#ff6b7a;background:radial-gradient(circle at 35% 30%,rgba(255,200,87,.28),rgba(20,64,42,.9));box-shadow:0 0 10px rgba(255,200,87,.35)}
+
+/* Falling snow: multi-depth flakes drifting across the viewport. */
+.holiday-atmosphere.holiday-snow{inset:0;z-index:2;display:block;opacity:1;padding:0;overflow:hidden;color:#fff}
+.holiday-snow span{position:absolute;top:-6vh;display:block;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(223,246,255,.75) 55%,transparent 72%);opacity:.8;will-change:transform}
+.holiday-snow span:nth-child(3n+1){width:5px;height:5px;opacity:.55}
+.holiday-snow span:nth-child(3n+2){width:8px;height:8px;opacity:.75}
+.holiday-snow span:nth-child(3n){width:12px;height:12px;opacity:.9;box-shadow:0 0 8px rgba(223,246,255,.6)}
+.holiday-snow span:nth-child(1){left:3%}
+.holiday-snow span:nth-child(2){left:9%}
+.holiday-snow span:nth-child(3){left:14%}
+.holiday-snow span:nth-child(4){left:19%}
+.holiday-snow span:nth-child(5){left:24%}
+.holiday-snow span:nth-child(6){left:29%}
+.holiday-snow span:nth-child(7){left:34%}
+.holiday-snow span:nth-child(8){left:38%}
+.holiday-snow span:nth-child(9){left:43%}
+.holiday-snow span:nth-child(10){left:48%}
+.holiday-snow span:nth-child(11){left:53%}
+.holiday-snow span:nth-child(12){left:58%}
+.holiday-snow span:nth-child(13){left:62%}
+.holiday-snow span:nth-child(14){left:67%}
+.holiday-snow span:nth-child(15){left:72%}
+.holiday-snow span:nth-child(16){left:76%}
+.holiday-snow span:nth-child(17){left:81%}
+.holiday-snow span:nth-child(18){left:85%}
+.holiday-snow span:nth-child(19){left:89%}
+.holiday-snow span:nth-child(20){left:92%}
+.holiday-snow span:nth-child(21){left:95%}
+.holiday-snow span:nth-child(22){left:97%}
+.holiday-snow span:nth-child(23){left:6%}
+.holiday-snow span:nth-child(24){left:70%}
+
+/* Frosted cards, featured panels and festive buttons. */
+html[data-holiday-theme='christmas'] :is(.giga-guide,.welcome-cards>a,.welcome-panel,.home-launchpad>a,.game-card,.study-topic,.games-signal,.games-beyond){border-color:rgba(255,200,87,.42);background-image:linear-gradient(160deg,rgba(255,244,220,.05),rgba(255,244,220,0) 40%),radial-gradient(ellipse at top left,rgba(215,38,61,.16),transparent 70%),radial-gradient(ellipse at bottom right,rgba(47,191,113,.18),transparent 72%);box-shadow:0 1px 0 rgba(255,244,220,.10) inset,0 0 0 1px rgba(47,191,113,.10),0 10px 30px rgba(0,0,0,.28)}
+html[data-holiday-theme='christmas'] :is(.welcome-cards>a,.home-launchpad>a,.game-card){position:relative}
+html[data-holiday-theme='christmas'] :is(.welcome-cards>a,.home-launchpad>a,.game-card)::after{content:'❄';position:absolute;top:.45rem;right:.7rem;font-size:.95rem;line-height:1;color:rgba(223,246,255,.55);pointer-events:none}
+html[data-holiday-theme='christmas'] :is(.button-primary,.study-button.primary){background:linear-gradient(135deg,#ffe29a,#f2b544 55%,#e8a33a);color:#2a1406;border-color:#ffd98a;box-shadow:0 0 0 1px rgba(215,38,61,.35),0 6px 22px rgba(255,200,87,.28)}
+html[data-holiday-theme='christmas'] :is(.button-secondary,.study-button:not(.primary):not(.quiet)){border-color:rgba(255,107,122,.55)}
+html[data-holiday-theme='christmas'] .site-footer{border-top:1px solid rgba(255,200,87,.35);background-image:linear-gradient(180deg,rgba(47,191,113,.08),rgba(215,38,61,.06))}
+html[data-holiday-theme='christmas'] .games-footer{border-top-color:rgba(255,200,87,.35)}
+
+/* Festive Stray signal. */
+html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] summary{position:relative;border-color:rgba(255,200,87,.6);color:var(--xmas-cream);background:linear-gradient(135deg,rgba(122,22,36,.55),rgba(14,56,38,.7));box-shadow:0 0 14px rgba(255,200,87,.22)}
+html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] .grid-terminal{border-color:rgba(255,200,87,.45);background-image:radial-gradient(ellipse at top left,rgba(215,38,61,.14),transparent 70%),radial-gradient(ellipse at bottom right,rgba(47,191,113,.16),transparent 70%)}
+html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] .grid-terminal-title{color:var(--xmas-gold)}
+
+@media(prefers-reduced-motion:no-preference){
+.christmas-lights span{animation:xmas-twinkle 2.6s ease-in-out infinite}
+.christmas-lights span:nth-child(3n+1){animation-delay:-.4s;animation-duration:2.2s}
+.christmas-lights span:nth-child(3n+2){animation-delay:-1.3s;animation-duration:3.1s}
+.christmas-lights span:nth-child(3n){animation-delay:-2s;animation-duration:2.7s}
+.holiday-snow span{animation:xmas-fall linear infinite}
+.holiday-snow span:nth-child(3n+1){animation-duration:16s}
+.holiday-snow span:nth-child(3n+2){animation-duration:12s}
+.holiday-snow span:nth-child(3n){animation-duration:9s}
+.holiday-snow span:nth-child(1){animation-delay:-2s}
+.holiday-snow span:nth-child(2){animation-delay:-7s}
+.holiday-snow span:nth-child(3){animation-delay:-1s}
+.holiday-snow span:nth-child(4){animation-delay:-11s}
+.holiday-snow span:nth-child(5){animation-delay:-4s}
+.holiday-snow span:nth-child(6){animation-delay:-6s}
+.holiday-snow span:nth-child(7){animation-delay:-9s}
+.holiday-snow span:nth-child(8){animation-delay:-3s}
+.holiday-snow span:nth-child(9){animation-delay:-5s}
+.holiday-snow span:nth-child(10){animation-delay:-13s}
+.holiday-snow span:nth-child(11){animation-delay:-8s}
+.holiday-snow span:nth-child(12){animation-delay:-2.5s}
+.holiday-snow span:nth-child(13){animation-delay:-10s}
+.holiday-snow span:nth-child(14){animation-delay:-1.5s}
+.holiday-snow span:nth-child(15){animation-delay:-6.5s}
+.holiday-snow span:nth-child(16){animation-delay:-4.5s}
+.holiday-snow span:nth-child(17){animation-delay:-12s}
+.holiday-snow span:nth-child(18){animation-delay:-3.5s}
+.holiday-snow span:nth-child(19){animation-delay:-7.5s}
+.holiday-snow span:nth-child(20){animation-delay:-5.5s}
+.holiday-snow span:nth-child(21){animation-delay:-9.5s}
+.holiday-snow span:nth-child(22){animation-delay:-.5s}
+.holiday-snow span:nth-child(23){animation-delay:-14s}
+.holiday-snow span:nth-child(24){animation-delay:-8.5s}
+.holiday-snow span:nth-child(even){animation-name:xmas-fall-left}
+html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] summary::before{content:'';position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 15% 50%,#ffc857 0 2px,transparent 3px),radial-gradient(circle at 50% 0,#d7263d 0 2px,transparent 3px),radial-gradient(circle at 85% 50%,#49eacb 0 2px,transparent 3px);animation:xmas-twinkle 2.4s ease-in-out infinite}
+}
+@keyframes xmas-twinkle{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.55;filter:brightness(.8)}}
+@keyframes xmas-fall{0%{transform:translate3d(0,-6vh,0)}50%{transform:translate3d(18px,52vh,0)}100%{transform:translate3d(-8px,112vh,0)}}
+@keyframes xmas-fall-left{0%{transform:translate3d(0,-6vh,0)}50%{transform:translate3d(-20px,52vh,0)}100%{transform:translate3d(10px,112vh,0)}}
+/* Reduced motion: static bulbs at full glow, no falling snow. */
+@media(prefers-reduced-motion:reduce){.christmas-lights span,.holiday-snow span,html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] summary::before{animation:none!important}.holiday-atmosphere.holiday-snow{display:none}}
+body.is-playing .holiday-snow,body:has([data-screen="quiz"].active) .holiday-snow,body:has([data-practice]:not([hidden])) .holiday-snow{display:none}
+@media(forced-colors:active){.christmas-lights,.holiday-snow{display:none}}
+/* The Kaspa matrix backdrop paints the page background on <html>; tint it to winter pine while Christmas is active. */
+html.kaspa-matrix-on[data-holiday-theme='christmas']{background-color:#06140f;background-image:radial-gradient(ellipse at 12% 0%,rgba(215,38,61,.22),transparent 55%),radial-gradient(ellipse at 90% 12%,rgba(47,191,113,.24),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(255,200,87,.10),transparent 60%),linear-gradient(180deg,#071a13 0%,#04100c 60%,#06140f 100%)}
+html[data-holiday-theme='christmas'] .kaspa-space{background-color:rgba(6,20,15,.55);background-image:radial-gradient(ellipse at 12% 0%,rgba(215,38,61,.22),transparent 55%),radial-gradient(ellipse at 90% 12%,rgba(47,191,113,.24),transparent 60%),linear-gradient(180deg,#071a13 0%,#04100c 60%,#06140f 100%)}
