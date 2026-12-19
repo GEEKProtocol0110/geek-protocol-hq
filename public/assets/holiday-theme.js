@@ -109,9 +109,18 @@ export const initHolidayTheme = ({ fetchImpl = globalThis.fetch } = {}) => {
     }
     announce();
   };
+  // Preview-only override: ?holiday=<id> is honoured only on local and Vercel preview hosts, never on production.
+  const previewHoliday = () => {
+    const host = String(location.hostname || '').toLowerCase();
+    if (!(host === 'localhost' || host === '127.0.0.1' || host.endsWith('.vercel.app'))) return null;
+    const id = new URLSearchParams(location.search || '').get('holiday');
+    return id ? holidayById(id) : null;
+  };
   const refresh = async () => {
     clearTimeout(timer);
     if (stopped || document.hidden || active) return;
+    const preview = previewHoliday();
+    if (preview) { apply(preview.id); return; }
     const version = generation, controller = new AbortController(); active = controller;
     const timeout = setTimeout(() => controller.abort(), 5000); lastRead = Date.now();
     try {

@@ -43,7 +43,7 @@ const matches = (el, selector) => {
   return true;
 };
 
-const mount = async ({ pathname = '/', quiz = false, playing = false, payload = { ok: true, theme: { id: 'christmas' } }, fail = false } = {}) => {
+const mount = async ({ pathname = '/', hostname, search = '', quiz = false, playing = false, payload = { ok: true, theme: { id: 'christmas' } }, fail = false } = {}) => {
   const elements = [];
   const make = tag => {
     const el = {
@@ -82,7 +82,7 @@ const mount = async ({ pathname = '/', quiz = false, playing = false, payload = 
     return { ok: payload.ok !== false, json: async () => payload };
   };
   const context = {
-    document, holidayById, location: { pathname }, Event, AbortController, Promise, Date,
+    document, holidayById, location: { pathname, hostname, search }, Event, URLSearchParams, AbortController, Promise, Date,
     window: { addEventListener() {} },
     setTimeout(fn, delay) { const id = timers.length + 1; timers.push({ id, fn, delay, cleared: false }); return id; },
     clearTimeout(id) { const timer = timers.find(item => item.id === id); if (timer) timer.cleared = true; },
@@ -184,4 +184,39 @@ test('the christmas stylesheet is a separate file, scoped to christmas, with red
   assert.equal(asset.subarray(8, 12).toString(), 'WEBP');
   const motion = readFileSync(new URL('../public/assets/motion.js', import.meta.url), 'utf8');
   assert.match(motion, /import\('\/assets\/holiday-theme\.js'\)/);
+});
+
+test('a preview host applies ?holiday=christmas even when /api/appearance/ returns no theme or fails', async () => {
+  for (const hostname of ['geek-protocol-hq-git-feat-christ-9fe42f-geek-protocols-projects.vercel.app', 'PREVIEW.VERCEL.APP', 'localhost', '127.0.0.1']) {
+    for (const options of [{ payload: { ok: true, theme: null } }, { fail: true }]) {
+      const page = await mount({ hostname, search: '?holiday=christmas', ...options });
+      assert.equal(page.dataset(), 'christmas', hostname);
+      assert.equal(page.lights().length, 1, hostname);
+      assert.equal(page.calls(), 0, hostname);
+    }
+  }
+  const board = await mount({ pathname: '/games/chess/', hostname: 'localhost', search: '?holiday=christmas', payload: { ok: true, theme: null } });
+  assert.equal(board.dataset(), 'christmas');
+  assert.equal(board.lights().length, 1);
+  assert.equal(board.ornaments().length, 0);
+});
+
+test('production hosts ignore ?holiday=christmas and stay controlled by /api/appearance/', async () => {
+  for (const hostname of ['geekprotocol.xyz', 'www.geekprotocol.xyz', 'vercel.app', 'evilvercel.app', 'preview.vercel.app.example.com']) {
+    const off = await mount({ hostname, search: '?holiday=christmas', payload: { ok: true, theme: null } });
+    assert.equal(off.dataset(), undefined, hostname);
+    assert.equal(off.lights().length, 0, hostname);
+    const on = await mount({ hostname, search: '?holiday=christmas', payload: { ok: true, theme: { id: 'halloween' } } });
+    assert.equal(on.dataset(), 'halloween', hostname);
+  }
+});
+
+test('an unknown or injected ?holiday value is ignored on preview hosts', async () => {
+  for (const search of ['?holiday=bogus', '?holiday=', '?holiday=christmas%22%3E', '?holiday=%3Cscript%3E', '?holiday=url(https://evil.example)', '?holiday=CHRISTMAS', '?other=christmas']) {
+    const page = await mount({ hostname: 'localhost', search, payload: { ok: true, theme: null } });
+    assert.equal(page.dataset(), undefined, search);
+    assert.equal(page.lights().length, 0, search);
+  }
+  const fallback = await mount({ hostname: 'localhost', search: '?holiday=bogus', payload: { ok: true, theme: { id: 'halloween' } } });
+  assert.equal(fallback.dataset(), 'halloween');
 });
