@@ -98,6 +98,7 @@ const mount = async ({ pathname = '/', quiz = false, playing = false, payload = 
     greetings: () => queryAll('.holiday-greeting'),
     ornaments: () => queryAll('.holiday-atmosphere'),
     marks: () => queryAll('.holiday-brand-mark'),
+    lights: () => queryAll('.christmas-lights'),
     async again() { timers.filter(timer => timer.delay === 60_000 && !timer.cleared).at(-1).fn(); await new Promise(resolve => setTimeout(resolve, 0)); }
   };
 };
@@ -113,9 +114,9 @@ test('an unknown id, a null theme, or a failed read leaves the standard page', a
 });
 
 test('a catalog holiday renders one greeting and twelve catalog motifs, and a repeat read does not duplicate them', async () => {
-  const page = await mount();
-  const holiday = holidayById('christmas');
-  assert.equal(page.dataset(), 'christmas');
+  const page = await mount({ payload: { ok: true, theme: { id: 'halloween' } } });
+  const holiday = holidayById('halloween');
+  assert.equal(page.dataset(), 'halloween');
   assert.equal(page.greetings().length, 1);
   assert.equal(page.greetings()[0].textContent, holiday.greeting);
   assert.equal(page.greetings()[0].getAttribute('aria-hidden'), null);
@@ -126,14 +127,33 @@ test('a catalog holiday renders one greeting and twelve catalog motifs, and a re
   assert.equal(page.marks().length, 1);
   assert.equal(page.marks()[0].getAttribute('aria-hidden'), 'true');
   assert.equal(page.marks()[0].children[0].getAttribute('data-mark'), holiday.marks[0]);
+  assert.equal(page.lights().length, 0);
   await page.again();
   assert.equal(page.calls(), 2);
   assert.equal(page.greetings().length, 1);
   assert.equal(page.ornaments().length, 1);
 });
 
+test('christmas renders falling snow instead of edge motifs plus one string of lights, without duplicating on repeat reads', async () => {
+  const page = await mount();
+  const holiday = holidayById('christmas');
+  assert.equal(page.dataset(), 'christmas');
+  assert.equal(page.greetings().length, 1);
+  assert.equal(page.greetings()[0].textContent, holiday.greeting);
+  assert.equal(page.ornaments().length, 1);
+  assert.ok(page.ornaments()[0].className.split(/\s+/).includes('holiday-snow'));
+  assert.equal(page.ornaments()[0].getAttribute('aria-hidden'), 'true');
+  assert.equal(page.ornaments()[0].children.length, 24);
+  assert.equal(page.lights().length, 1);
+  assert.equal(page.lights()[0].getAttribute('aria-hidden'), 'true');
+  assert.equal(page.marks().length, 1);
+  await page.again();
+  assert.equal(page.ornaments().length, 1);
+  assert.equal(page.lights().length, 1);
+});
+
 test('individual game routes and an active quiz do not receive edge ornaments', async () => {
-  const board = await mount({ pathname: '/games/chess/' });
+  const board = await mount({ pathname: '/games/chess/', payload: { ok: true, theme: { id: 'halloween' } } });
   assert.equal(board.dataset(), undefined);
   assert.equal(board.ornaments().length, 0);
   assert.equal(board.greetings().length, 0);
@@ -143,4 +163,25 @@ test('individual game routes and an active quiz do not receive edge ornaments', 
   assert.equal(quiz.greetings().length, 1);
   const playing = await mount({ playing: true });
   assert.equal(playing.ornaments().length, 0);
+});
+
+test('christmas decorates an individual game route header only, with no snow or greeting over the board', async () => {
+  const board = await mount({ pathname: '/games/chess/' });
+  assert.equal(board.dataset(), 'christmas');
+  assert.equal(board.lights().length, 1);
+  assert.equal(board.ornaments().length, 0);
+  assert.equal(board.greetings().length, 0);
+});
+
+test('the christmas stylesheet is a separate file, scoped to christmas, with reduced-motion and active-play guards', () => {
+  const css = readFileSync(new URL('../public/assets/holiday-christmas.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /url\(|@import|https?:/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+  assert.match(css, /\.holiday-snow\{display:none\}/);
+  assert.match(css, /body\.is-playing \.holiday-snow/);
+  assert.match(css, /data-practice/);
+  const asset = readFileSync(new URL('../public/assets/giga-kaspa-map-christmas-v1.webp', import.meta.url));
+  assert.equal(asset.subarray(8, 12).toString(), 'WEBP');
+  const motion = readFileSync(new URL('../public/assets/motion.js', import.meta.url), 'utf8');
+  assert.match(motion, /import\('\/assets\/holiday-theme\.js'\)/);
 });
