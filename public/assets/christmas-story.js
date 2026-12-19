@@ -70,6 +70,9 @@
     }
   };
 
+  // On desktop the whole spread can fit on screen: never scroll away from the top (which would tuck the header
+  // under the viewport) when the Prev / dots / Next bar is already fully visible.
+  const fitsOnScreen = () => window.scrollY === 0 && controls.getBoundingClientRect().bottom <= window.innerHeight;
   const go = (index, focus = true) => {
     index = Math.max(0, Math.min(last, index));
     if (index === current || busy) return;
@@ -84,7 +87,7 @@
       const base = location.pathname + location.search;
       history.replaceState(null, '', current === 0 ? base : base + '#page-' + current);
       const top = book.getBoundingClientRect().top + window.scrollY - 84;
-      if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      if (window.scrollY > top && !fitsOnScreen()) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     };
     if (reduceMotion.matches) { finish(); return; }
     busy = true;
@@ -157,7 +160,7 @@
   const setHash = hash => history.replaceState(null, '', location.pathname + location.search + hash);
   const scrollToBook = () => {
     const top = (classicActive ? classicBook : book).getBoundingClientRect().top + window.scrollY - 84;
-    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    if (window.scrollY > top && !fitsOnScreen()) window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
   };
 
   const renderClassic = (index, focus) => {

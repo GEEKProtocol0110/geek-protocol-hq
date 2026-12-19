@@ -83,6 +83,8 @@ body:not(.book-ready) .book-open{display:none}
 @media(prefers-reduced-motion:no-preference){
 .keepsake-burst.is-bursting span{animation:keepsake-spark 1.5s ease-out both}
 .keepsake.is-unlocked .keepsake-crest{animation:keepsake-glow 3.2s ease-in-out infinite}
+.keepsake-crest::after{content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 5px rgba(73,234,203,.4),0 0 38px rgba(255,200,87,.7),0 0 56px rgba(73,234,203,.4);opacity:0}
+.keepsake.is-unlocked .keepsake-crest::after{animation:keepsake-glow 3.2s ease-in-out infinite;will-change:opacity}
 .keepsake-burst.is-bursting span:nth-child(1){--dx:-120px;--dy:-70px}
 .keepsake-burst.is-bursting span:nth-child(2){--dx:-80px;--dy:-110px}
 .keepsake-burst.is-bursting span:nth-child(3){--dx:-30px;--dy:-130px}
@@ -97,7 +99,7 @@ body:not(.book-ready) .book-open{display:none}
 .keepsake-burst.is-bursting span:nth-child(12){--dx:-140px;--dy:5px}
 }
 @keyframes keepsake-spark{0%{opacity:0;transform:translate3d(0,0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx,0),var(--dy,-80px),0) scale(1)}}
-@keyframes keepsake-glow{0%,100%{box-shadow:0 0 0 4px rgba(73,234,203,.25),0 0 26px rgba(255,200,87,.45),0 0 40px rgba(73,234,203,.25)}50%{box-shadow:0 0 0 5px rgba(73,234,203,.4),0 0 38px rgba(255,200,87,.7),0 0 56px rgba(73,234,203,.4)}}
+@keyframes keepsake-glow{0%,100%{opacity:.45}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.keepsake-burst{display:none}.book-dot::before{transition:none}}
 
 body.christmas-story-page .site-footer{border-top:1px solid rgba(255,200,87,.35)}
@@ -132,3 +134,105 @@ body.christmas-story-page .site-header .brand>span{white-space:nowrap}
 .classic-stanza{font-size:clamp(.98rem,3.6vw,1.12rem)}
 .classic-end-back{margin-top:1.2rem;text-align:center}
 .classic-dots[hidden],.book-dots[hidden]{display:none}
+
+@media(prefers-reduced-motion:reduce){.keepsake-crest::after{animation:none!important}}
+
+/* ===== Desktop / laptop fit: on wide screens each spread opens like a book (illustration left, verse right) and
+   sizes itself to the viewport height, so the Prev / dots / Next bar stays visible without scrolling. ===== */
+@media(min-width:960px){
+.christmas-main{max-width:1180px;padding-top:clamp(64px,9vh,100px);padding-bottom:1.5rem}
+.book-ready .book-page{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:clamp(1rem,2.4vw,2rem);align-items:center}
+.book-ready .book-page .page-art{margin:0;width:100%;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px)}
+.book-ready .book-cover .cover-frame{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:clamp(1rem,2.4vw,2rem);align-items:center}
+.book-ready .book-cover .cover-art{grid-row:1/span 5;margin:0;width:100%;max-width:none}
+.book-ready .book-cover .cover-art img{max-height:calc(100vh - 280px);max-height:calc(100dvh - 280px);width:auto;max-width:100%;margin:0 auto}
+.book-controls{margin-top:.7rem}
+.book-hint{margin-top:.4rem}
+/* Classic head: one slim storybook band instead of a tall stacked panel. */
+.book-ready .classic-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.15rem 1.1rem;margin:0 0 .7rem;padding:.45rem 1rem}
+.book-ready .classic-head .section-kicker{margin:0}
+.book-ready #classic-title{margin:0;font-size:clamp(1.25rem,2vw,1.6rem)}
+.book-ready .classic-credit{margin:0}
+/* Page 12: compact keepsake badge so the reward, Book II invite and links fit beside the illustration. */
+.book-ready #page-12 .christmas-stanza{line-height:1.5}
+.book-ready #page-12 .keepsake{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.9rem;align-items:center;margin-top:.7rem;padding:.7rem .9rem;text-align:left}
+.book-ready #page-12 .keepsake-crest{grid-row:1/span 6;width:76px;height:76px;margin:0}
+.book-ready #page-12 .keepsake-crest-tree{font-size:1.8rem}
+.book-ready #page-12 .keepsake .section-kicker,.book-ready #page-12 #keepsake-title,.book-ready #page-12 .keepsake-note,.book-ready #page-12 .keepsake-status,.book-ready #page-12 .keepsake-secret{grid-column:2}
+.book-ready #page-12 #keepsake-title{margin:.1rem 0 .25rem;font-size:1.15rem}
+.book-ready #page-12 .keepsake-note{margin:0 0 .45rem;font-size:.88rem;line-height:1.4}
+.book-ready #page-12 .keepsake-copy{grid-column:2;justify-self:start;min-height:44px}
+.book-ready #page-12 .keepsake-status{margin:.2rem 0 0}
+.book-ready #page-12 .keepsake-status:empty{display:none}
+.book-ready #page-12 .keepsake-secret{margin:.45rem 0 0;padding:.4rem .6rem;font-size:.84rem;line-height:1.4}
+.book-ready #page-12 .keepsake-burst span{top:50%}
+.book-ready #page-12 .classic-invite{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem .8rem;margin-top:.6rem;padding-top:.6rem}
+.book-ready #page-12 .classic-invite-note{margin:0}
+.book-ready #page-12 .christmas-bottom-nav,.book-ready .classic-spread .christmas-bottom-nav{margin-top:.6rem}
+.book-ready .classic-end-back{margin-top:.6rem}
+}
+@media(min-width:960px) and (max-height:800px){
+.christmas-main{padding-top:60px}
+.book-spread{padding:.9rem 1.1rem}
+.book-ready .book-page .page-art{max-height:calc(100vh - 270px);max-height:calc(100dvh - 270px)}
+.christmas-stanza{line-height:1.55}
+.classic-stanza{font-size:1rem;line-height:1.45}
+}
+/* Short laptop screens: tighten Page 12 and the Classic head so the Prev / dots / Next bar fits above the fold. */
+@media(min-width:960px) and (max-height:960px){
+.book-ready #page-12 .page-number{margin-bottom:.2rem}
+.book-ready #page-12 .christmas-stanza{font-size:1rem;line-height:1.42}
+.book-ready #page-12 .keepsake{margin-top:.5rem;padding:.5rem .8rem;row-gap:.1rem}
+.book-ready #page-12 .keepsake-crest{width:64px;height:64px}
+.book-ready #page-12 .keepsake-crest-tree{font-size:1.5rem}
+.book-ready #page-12 .keepsake-note{margin:0 0 .3rem;font-size:.84rem;line-height:1.35}
+.book-ready #page-12 .keepsake-copy{min-height:44px;padding-block:.3rem}
+.book-ready #page-12 .keepsake-secret{margin:.3rem 0 0;padding:.3rem .55rem;font-size:.8rem;line-height:1.35}
+.book-ready #page-12 .classic-invite{flex-wrap:nowrap;margin-top:.45rem;padding-top:.45rem}
+.book-ready #page-12 .christmas-bottom-nav{margin-top:.45rem}
+.book-ready #page-12 .christmas-bottom-nav .button,.book-ready #page-12 .classic-open{min-height:44px}
+.book-ready .classic-head{margin-bottom:.5rem;padding:.3rem .9rem}
+}
+/* Page 12 on laptops: the keepsake copy button shares a row with the secret-signal note, and the Book II button stays on one line. */
+@media(min-width:960px) and (max-height:960px){
+.book-ready #page-12 .page-text{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6rem;align-items:center}
+.book-ready #page-12 .page-text>.page-number,.book-ready #page-12 .page-text>.christmas-stanza,.book-ready #page-12 .page-text>.classic-invite{grid-column:1/-1}
+.book-ready #page-12 .keepsake{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr)}
+.book-ready #page-12 .keepsake-crest{grid-row:1/span 4}
+.book-ready #page-12 .keepsake .section-kicker,.book-ready #page-12 #keepsake-title,.book-ready #page-12 .keepsake-note{grid-column:2/-1}
+.book-ready #page-12 .keepsake-copy{grid-column:2;grid-row:4;justify-self:start;white-space:nowrap}
+.book-ready #page-12 .keepsake-status{grid-column:2/-1}
+.book-ready #page-12 .keepsake-secret{grid-column:3;grid-row:4}
+.book-ready #page-12 .classic-open{white-space:nowrap}
+.book-ready #page-12 .classic-invite-note{white-space:nowrap}
+.christmas-main{padding-top:52px}
+.book-controls{margin-top:.45rem}
+}
+/* Page 12 on short laptops: the text column's children join the spread grid, so the Book II invite and the
+   Home / Study / Games links share one full-width row under the illustration and the keepsake. */
+@media(min-width:960px) and (max-height:820px){
+.book-ready #page-12{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;align-items:center}
+.book-ready #page-12 .page-text{display:contents}
+.book-ready #page-12 .page-art{grid-column:1;grid-row:1/span 4;align-self:center}
+.book-ready #page-12 .page-text>.page-number{grid-column:2;grid-row:1;align-self:end}
+.book-ready #page-12 .page-text>.christmas-stanza{grid-column:2;grid-row:2}
+.book-ready #page-12 .keepsake{grid-column:2;grid-row:3}
+.book-ready #page-12 .classic-invite{grid-column:1/-1;grid-row:6;justify-content:flex-end;margin-top:.5rem;padding-top:.5rem}
+.book-ready #page-12 .christmas-bottom-nav{grid-column:1/-1;grid-row:6;justify-self:start;align-self:center;margin-top:.5rem;padding-top:.5rem}
+}
+@media(min-width:960px) and (max-height:820px){
+.book-ready .classic-head{flex-wrap:nowrap;min-height:52px;margin-bottom:.45rem;padding:.15rem .9rem}
+.book-ready .classic-head .classic-back{min-height:44px}
+.book-ready #page-12 .keepsake{padding-block:.4rem}
+.book-ready #page-12 .classic-invite,.book-ready #page-12 .christmas-bottom-nav{margin-top:.4rem;padding-top:.4rem}
+}
+@media(min-width:960px) and (max-height:820px){
+.book-ready #page-12 .keepsake{margin-top:.35rem}
+.book-ready #page-12{padding-block:.7rem}
+}
+@media(min-width:1100px) and (max-height:820px){
+.book-ready .classic-head .section-kicker,.book-ready .classic-head #classic-title,.book-ready .classic-head .classic-credit,.book-ready .classic-head .classic-back{white-space:nowrap}
+}
+@media(min-width:960px) and (max-height:820px){.book-ready .classic-book+.book-controls,.book-ready.classic-mode .book-controls{margin-top:.25rem}}
+/* The slim one-line Classic band drops the small "Book II" kicker so the credit and Back button are never pushed off the edge. */
+@media(min-width:1100px) and (max-height:820px){.book-ready .classic-head .section-kicker{display:none}}
