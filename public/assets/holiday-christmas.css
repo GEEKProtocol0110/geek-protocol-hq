@@ -31,11 +31,11 @@ html[data-holiday-theme='christmas'] .holiday-greeting::after{content:' ❄';mar
 html[data-holiday-theme='christmas'] .holiday-brand-mark{border-color:var(--xmas-gold);color:#ff6b7a;background:radial-gradient(circle at 35% 30%,rgba(255,200,87,.28),rgba(20,64,42,.9));box-shadow:0 0 10px rgba(255,200,87,.35)}
 
 /* Falling snow: multi-depth flakes drifting across the viewport. */
-.holiday-atmosphere.holiday-snow{inset:0;z-index:2;display:block;opacity:1;padding:0;overflow:hidden;color:#fff}
+.holiday-atmosphere.holiday-snow{inset:0;z-index:2;display:block;opacity:1;padding:0;overflow:hidden;color:#fff;pointer-events:none;contain:strict}
 .holiday-snow span{position:absolute;top:-6vh;display:block;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,rgba(223,246,255,.75) 55%,transparent 72%);opacity:.8;will-change:transform}
 .holiday-snow span:nth-child(3n+1){width:5px;height:5px;opacity:.55}
 .holiday-snow span:nth-child(3n+2){width:8px;height:8px;opacity:.75}
-.holiday-snow span:nth-child(3n){width:12px;height:12px;opacity:.9;box-shadow:0 0 8px rgba(223,246,255,.6)}
+.holiday-snow span:nth-child(3n){width:12px;height:12px;opacity:.9}
 .holiday-snow span:nth-child(1){left:3%}
 .holiday-snow span:nth-child(2){left:9%}
 .holiday-snow span:nth-child(3){left:14%}
@@ -111,7 +111,7 @@ html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] .grid-
 .holiday-snow span:nth-child(even){animation-name:xmas-fall-left}
 html[data-holiday-theme='christmas'] .grid-discovery[data-grid-discovery] summary::before{content:'';position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 15% 50%,#ffc857 0 2px,transparent 3px),radial-gradient(circle at 50% 0,#d7263d 0 2px,transparent 3px),radial-gradient(circle at 85% 50%,#49eacb 0 2px,transparent 3px);animation:xmas-twinkle 2.4s ease-in-out infinite}
 }
-@keyframes xmas-twinkle{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.55;filter:brightness(.8)}}
+@keyframes xmas-twinkle{0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes xmas-fall{0%{transform:translate3d(0,-6vh,0)}50%{transform:translate3d(18px,52vh,0)}100%{transform:translate3d(-8px,112vh,0)}}
 @keyframes xmas-fall-left{0%{transform:translate3d(0,-6vh,0)}50%{transform:translate3d(-20px,52vh,0)}100%{transform:translate3d(10px,112vh,0)}}
 /* Reduced motion: static bulbs at full glow, no falling snow. */
@@ -188,9 +188,39 @@ html[data-holiday-theme='christmas'] .christmas-tree-link:focus-visible{outline:
 
 /* Super bright pulsing star on the tip of the clickable Christmas tree in the header. Pure CSS pseudo-element, no inline styles. */
 html[data-holiday-theme='christmas'] .christmas-tree-link{position:relative;overflow:visible}
-html[data-holiday-theme='christmas'] .christmas-tree-link::before{content:'';position:absolute;left:50%;top:7px;width:13px;height:13px;margin-left:-6.5px;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,#ffffff 0 22%,#fff6d2 40%,#ffd766 62%,rgba(255,200,87,.0) 78%);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 3px #fff8dc) drop-shadow(0 0 7px rgba(255,214,110,.95)) drop-shadow(0 0 12px rgba(255,200,87,.75));opacity:1;transform:scale(1)}
+html[data-holiday-theme='christmas'] .christmas-tree-link::before{content:'';position:absolute;left:50%;top:7px;width:13px;height:13px;margin-left:-6.5px;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,#ffffff 0 22%,#fff6d2 40%,#ffd766 62%,rgba(255,200,87,.0) 78%);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:1;transform:scale(1)}
 @media(max-width:380px){html[data-holiday-theme='christmas'] .christmas-tree-link::before{top:6px;width:12px;height:12px;margin-left:-6px}}
-@media(prefers-reduced-motion:no-preference){html[data-holiday-theme='christmas'] .christmas-tree-link::before{animation:xmas-star-pulse 1.6s ease-in-out infinite;will-change:transform,opacity,filter}}
-@keyframes xmas-star-pulse{0%,100%{transform:scale(.82);opacity:.7;filter:drop-shadow(0 0 2px #fff8dc) drop-shadow(0 0 4px rgba(255,214,110,.7)) drop-shadow(0 0 7px rgba(255,200,87,.45))}50%{transform:scale(1.28);opacity:1;filter:drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px rgba(255,226,140,1)) drop-shadow(0 0 18px rgba(255,200,87,.95))}}
+@media(prefers-reduced-motion:no-preference){html[data-holiday-theme='christmas'] .christmas-tree-link::before{animation:xmas-star-pulse 1.6s ease-in-out infinite;will-change:transform,opacity}}
+@keyframes xmas-star-pulse{0%,100%{transform:scale(.82);opacity:.7}50%{transform:scale(1.28);opacity:1}}
 @media(prefers-reduced-motion:reduce){html[data-holiday-theme='christmas'] .christmas-tree-link::before{animation:none;transform:scale(1);opacity:1}}
 @media(forced-colors:active){html[data-holiday-theme='christmas'] .christmas-tree-link::before{display:none}}
+
+/* ===== Performance: GPU-composited Christmas motion (no live backdrop blur over the falling snow, no animated filters or shadows) ===== */
+/* The header sits over the falling snow; a live backdrop blur there is re-computed on every snow frame on Windows Chrome/Edge. */
+html[data-holiday-theme='christmas'] .site-header,html[data-holiday-theme='christmas'] body.welcome-page .site-header,body.christmas-story-page .site-header{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#081c14}
+/* Bulb glow lives on a static pseudo-element; the twinkle animates only that glow's opacity (composited), never box-shadow or filter. */
+.christmas-lights span{box-shadow:none}
+.christmas-lights span::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 6px 1px var(--bulb,#ffc857),0 0 16px 4px color-mix(in srgb,var(--bulb,#ffc857) 55%,transparent);opacity:1}
+@media(prefers-reduced-motion:no-preference){.christmas-lights span{animation:none}.christmas-lights span::after{animation:xmas-twinkle 2.6s ease-in-out infinite;will-change:opacity}
+.christmas-lights span:nth-child(3n+1)::after{animation-delay:-.4s;animation-duration:2.2s}
+.christmas-lights span:nth-child(3n+2)::after{animation-delay:-1.3s;animation-duration:3.1s}
+.christmas-lights span:nth-child(3n)::after{animation-delay:-2s;animation-duration:2.7s}}
+@media(prefers-reduced-motion:reduce){.christmas-lights span::after{animation:none!important}}
+/* Star halo: static radial glow behind the star whose opacity and scale pulse with it (transform + opacity only). */
+html[data-holiday-theme='christmas'] .christmas-tree-link::after{content:'';position:absolute;left:50%;top:1px;width:26px;height:26px;margin-left:-13px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,#fffbe8 0 14%,rgba(255,226,140,.85) 32%,rgba(255,200,87,.45) 52%,rgba(255,200,87,0) 72%);opacity:.9;transform:scale(1)}
+@media(prefers-reduced-motion:no-preference){html[data-holiday-theme='christmas'] .christmas-tree-link::after{animation:xmas-star-halo 1.6s ease-in-out infinite;will-change:transform,opacity}}
+@keyframes xmas-star-halo{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.25);opacity:1}}
+@media(prefers-reduced-motion:reduce){html[data-holiday-theme='christmas'] .christmas-tree-link::after{animation:none;transform:scale(1);opacity:.9}}
+@media(forced-colors:active){html[data-holiday-theme='christmas'] .christmas-tree-link::after,.christmas-lights span::after{display:none}}
+/* Primary CTA glow pulse: a static glow on a pseudo-element whose opacity pulses, instead of repainting box-shadow every frame. */
+@media(prefers-reduced-motion:no-preference){
+html[data-holiday-theme='christmas'].gp-motion :is(.home-onboarding .hero-actions .button-primary,.study-main .study-button.primary,.arcade-hub .games-hero .button-primary,body.games-page #start){animation:none;box-shadow:0 0 0 1px rgba(215,38,61,.35),0 6px 22px rgba(255,200,87,.28)}
+html[data-holiday-theme='christmas'].gp-motion :is(.home-onboarding .hero-actions .button-primary,.study-main .study-button.primary,.arcade-hub .games-hero .button-primary,body.games-page #start)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;box-shadow:0 0 0 3px rgba(255,226,154,.45),0 0 24px rgba(255,200,87,.6);opacity:0;animation:xmas-cta-glow 3.2s ease-in-out infinite;will-change:opacity}
+}
+@keyframes xmas-cta-glow{0%,100%{opacity:0}50%{opacity:1}}
+/* Stray signal beacon: keep its gentle pulse as an opacity pulse on its existing ring, with no animated box-shadow or border repaint. */
+@media(prefers-reduced-motion:no-preference){
+html[data-holiday-theme='christmas'] .grid-discovery summary{animation:none;box-shadow:0 0 0 2px #80e6e833,0 0 16px #80e6e855}
+html[data-holiday-theme='christmas'] .grid-discovery summary::after{animation:xmas-beacon 3.6s ease-in-out infinite}
+}
+@keyframes xmas-beacon{0%,100%{opacity:.15}50%{opacity:.85}}

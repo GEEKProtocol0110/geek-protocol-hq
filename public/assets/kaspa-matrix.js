@@ -186,7 +186,9 @@ export const initKaspaMatrix = () => {
   const small = () => (window.innerWidth || 0) < 700;
   const fps = () => (small() || saveData ? 20 : 24);
   const playing = () => body.classList.contains('is-playing') || Boolean(document.querySelector('[data-screen="quiz"].active'));
-  const canMove = () => enabled() && !quiet && !reduced.matches && !forced.matches && !saveData && !document.hidden && !playing() && Boolean(ctx);
+  // Christmas theme: the falling code rain is paused and hidden; the falling snow is a pure CSS overlay instead (no JS position loop).
+  const christmas = () => root.dataset.holidayTheme === 'christmas' || body.classList.contains('christmas-story-page');
+  const canMove = () => enabled() && !christmas() && !quiet && !reduced.matches && !forced.matches && !saveData && !document.hidden && !playing() && Boolean(ctx);
 
   const newColumn = (x, scatter) => {
     const word = Math.random() < 0.16 ? pick(words) : '';
@@ -301,7 +303,7 @@ export const initKaspaMatrix = () => {
   };
   let playPoll = 0, mode = '';
   function sync() {
-    const on = enabled() && !forced.matches;
+    const on = enabled() && !forced.matches && !christmas();
     root.classList.toggle('kaspa-matrix-on', on);
     space.hidden = !on; layer.hidden = !on; slices.hidden = !on;
     const dim = quiet || playing();
@@ -320,6 +322,7 @@ export const initKaspaMatrix = () => {
 
   document.addEventListener('geek:matrix-toggle', event => set(typeof event?.detail?.on === 'boolean' ? event.detail.on : !enabled()));
   document.addEventListener('visibilitychange', sync);
+  document.addEventListener('geek:holiday-change', sync);
   reduced.addEventListener?.('change', sync); forced.addEventListener?.('change', sync);
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 200); }, { passive: true });
   window.addEventListener('pagehide', () => { if (frame) cancelAnimationFrame(frame); frame = 0; });
