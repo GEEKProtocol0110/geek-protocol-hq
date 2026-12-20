@@ -224,3 +224,7 @@ html[data-holiday-theme='christmas'] .grid-discovery summary{animation:none;box-
 html[data-holiday-theme='christmas'] .grid-discovery summary::after{animation:xmas-beacon 3.6s ease-in-out infinite}
 }
 @keyframes xmas-beacon{0%,100%{opacity:.15}50%{opacity:.85}}
+
+/* Homepage hero under Christmas: the matrix backdrop (which normally swaps the hero's solid #0c1317 fill for a soft scrim)
+   is paused, so the solid fill showed as a sharp-edged dark rectangle on wide screens. Let the winter-pine background show through. */
+html[data-holiday-theme='christmas'] .home-onboarding .home-main .hero{background-color:transparent;background-image:none}

@@ -120,3 +120,7 @@
  .home-onboarding .home-quick-play a{flex:1 1 auto;min-height:48px}
 }
 @media(forced-colors:active){.home-onboarding .home-giga-link:focus-visible{outline-color:Highlight}}
+
+/* Wide desktop: the hero is capped at 1280px, so the viewport-based side padding from welcome.css
+   (sized for a full-width hero) squeezed the two hero columns. Use a fixed, comfortable inset instead. */
+@media(min-width:851px){.home-onboarding .home-main .hero{padding-left:clamp(40px,5vw,80px);padding-right:clamp(40px,5vw,80px)}}
