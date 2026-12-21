@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="./assets/styles.css" /><link rel="stylesheet" href="./assets/space.css">
     <script defer src="./assets/site.js"></script>
     <script defer src="./assets/giga.js"></script>
-  <link rel="stylesheet" href="./assets/giga.css" /><script defer src="/assets/analytics.js"></script><link rel="stylesheet" href="/assets/welcome.css" /><link rel="stylesheet" href="/assets/home.css" /><script defer src="/assets/welcome.js"></script><link rel="stylesheet" href="/assets/motion.css"><link rel="stylesheet" href="/assets/site-finish.css"></head>
+  <link rel="stylesheet" href="./assets/giga.css" /><script defer src="/assets/analytics.js"></script><link rel="stylesheet" href="/assets/welcome.css" /><link rel="stylesheet" href="/assets/home.css" /><script defer src="/assets/welcome.js"></script><link rel="stylesheet" href="/assets/motion.css"><link rel="stylesheet" href="/assets/vendor/lenis.css"><link rel="stylesheet" href="/assets/agency-motion.css"><link rel="stylesheet" href="/assets/vendor/swiper-lean.min.css"><script defer src="/assets/vendor/lenis.min.js"></script><script defer src="/assets/vendor/swiper-lean.min.js"></script><script defer src="/assets/vendor/typed.min.js"></script><script defer src="/assets/agency-motion.js"></script><link rel="stylesheet" href="/assets/site-finish.css"></head>
   <body class="welcome-page home-onboarding">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -53,7 +53,7 @@
     <main id="main" class="home-main">
       <section class="hero" id="top" aria-labelledby="home-title">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="live-dot"></span> Curiosity is your way in</div>
+          <div class="eyebrow"><span class="live-dot"></span> <span data-gp-typed>Curiosity is your way in</span></div>
           <h1 id="home-title">Your first steps<br /><em class="home-kaspa-line"><span>into</span> <span class="home-kaspa-word">Kaspa.</span><img src="/assets/kaspa-widget-mark.svg" alt="" width="64" height="64" aria-hidden="true" /></em></h1>
           <p class="hero-lede">A Kaspa onboarding ecosystem built for <strong>Proof of Learning.</strong> Learn one idea, try it out, and build your understanding.</p>
           <div class="hero-actions">
@@ -72,6 +72,31 @@
         <a href="/games/"><span class="launch-number">02 // CHALLENGE</span><h2>Make your next move.</h2><p>Chess, Battle Geek, Tower of Geek and more. Play a solo puzzle or find a friend in the lounge.</p><span class="launch-link">Play Games →</span></a>
         <a href="/news/"><span class="launch-number">03 // EXPLORE</span><h2>Follow your curiosity.</h2><p>Browse Geek News and market feeds, then discover what the Kaspa community is building.</p><span class="launch-link">Visit Geek News →</span></a>
       </section>
+
+      <section class="gp-showcase" aria-labelledby="showcase-title" aria-roledescription="carousel">
+<div class="gp-showcase-head">
+<div>
+<p class="section-kicker">Featured // Swipe to explore</p>
+<h2 id="showcase-title">Pick your next adventure.</h2>
+<p>Swipe, tap the arrows or use the arrow keys to browse featured lessons, games and tools.</p>
+</div>
+<div class="gp-showcase-nav">
+<button type="button" data-gp-showcase-prev aria-label="Previous featured card"><span aria-hidden="true">&#8592;</span></button>
+<button type="button" data-gp-showcase-next aria-label="Next featured card"><span aria-hidden="true">&#8594;</span></button>
+</div>
+</div>
+<div class="swiper gp-showcase-swiper" data-gp-showcase role="group" aria-label="Featured lessons, games and tools">
+<div class="swiper-wrapper">
+<div class="swiper-slide"><a class="gp-showcase-card" href="/study/?topic=origins&amp;level=foundations"><span class="gp-showcase-icon" aria-hidden="true">&#10022;</span><span class="gp-showcase-tag">Study</span><h3>Kaspa origins</h3><p>Start with where Kaspa came from and how its blockDAG works, one short lesson at a time.</p><b>Open the lesson &#8594;</b></a></div>
+<div class="swiper-slide"><a class="gp-showcase-card" href="/games/chess/"><span class="gp-showcase-icon" aria-hidden="true">&#9822;</span><span class="gp-showcase-tag">Games</span><h3>Geek Chess</h3><p>Play A.C.E. or a friend on one device, with legal move hints, board flipping and practice undo.</p><b>Play Chess &#8594;</b></a></div>
+<div class="swiper-slide"><a class="gp-showcase-card" href="/memory/"><span class="gp-showcase-icon" aria-hidden="true">&#9638;</span><span class="gp-showcase-tag">Games</span><h3>Memory Grid</h3><p>Pair Kaspa words with their meanings. No timer, just a calm matching challenge.</p><b>Try Memory Grid &#8594;</b></a></div>
+<div class="swiper-slide"><a class="gp-showcase-card" href="/play/?mode=daily&amp;category=kaspa#timed-games"><span class="gp-showcase-icon" aria-hidden="true">&#9673;</span><span class="gp-showcase-tag">Quiz</span><h3>Daily Signal</h3><p>Five timed quiz questions about Kaspa. Free, and no wallet needed to play.</p><b>Play today&rsquo;s quiz &#8594;</b></a></div>
+<div class="swiper-slide"><a class="gp-showcase-card" href="/quest/"><span class="gp-showcase-icon" aria-hidden="true">&#10070;</span><span class="gp-showcase-tag">Adventure</span><h3>Quiz Quest</h3><p>Follow a story with GIGA and answer questions to move through each chapter.</p><b>Begin Quiz Quest &#8594;</b></a></div>
+<div class="swiper-slide"><a class="gp-showcase-card" href="/tools/kaspa-widget/"><span class="gp-showcase-icon" aria-hidden="true">&#9637;</span><span class="gp-showcase-tag">Tools</span><h3>Kaspa Live Widget</h3><p>KAS price and network readings behind neon glass, ready for your home screen.</p><b>Get the widget &#8594;</b></a></div>
+</div>
+</div>
+<div class="gp-showcase-foot"><div class="swiper-pagination gp-showcase-pagination" data-gp-showcase-pagination></div></div>
+</section>
 
       <nav class="home-project-documents" aria-label="Project facts, documents and contributors">
         <span>Explore the project</span>

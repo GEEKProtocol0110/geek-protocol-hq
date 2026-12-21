@@ -1,0 +1,74 @@
+/* Geek Protocol agency motion layer: view transitions, Lenis, Swiper showcase, Typed.js cursor.
+   Self-hosted only (CSP style-src 'self'). GPU-composited transform/opacity only. */
+
+/* ---------- 1. App-like cross-document page transitions ---------- */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  ::view-transition-old(root) { animation: gp-vt-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: gp-vt-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes gp-vt-out { to { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.995); } }
+@keyframes gp-vt-in { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.995); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- 2. Lenis (desktop fine pointer only; class set by agency-motion.js) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- 3. Featured showcase carousel (Swiper) ---------- */
+.gp-showcase { margin: clamp(1.5rem, 3vw, 2.5rem) 0; min-width: 0; }
+.gp-showcase-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+.gp-showcase-head .section-kicker { margin-bottom: .35rem; }
+.gp-showcase-head h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.gp-showcase-head p { margin: .4rem 0 0; color: #b9c7cc; }
+.gp-showcase-nav { display: flex; gap: .5rem; }
+.gp-showcase-nav button { display: inline-grid; place-items: center; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(112, 230, 220, .45); background: rgba(14, 29, 38, .85); color: #e8f6f4; font-size: 1.2rem; cursor: pointer; }
+.gp-showcase-nav button:hover { border-color: #70e6dc; }
+.gp-showcase-nav button:focus-visible { outline: 3px solid #f6c643; outline-offset: 2px; }
+.gp-showcase-nav button.swiper-button-disabled { opacity: .4; cursor: default; }
+.gp-showcase-nav button.swiper-button-lock { display: none; }
+
+.gp-showcase .swiper { overflow: hidden; padding: 4px 2px 8px; }
+/* No-JS / pre-init fallback: native horizontal scroll with snap, all cards reachable. */
+.gp-showcase .swiper:not(.swiper-initialized) { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.gp-showcase .swiper:not(.swiper-initialized) .swiper-wrapper { display: flex; gap: 14px; }
+.gp-showcase .swiper:not(.swiper-initialized) .swiper-slide { flex: 0 0 84%; scroll-snap-align: start; }
+@media (min-width: 640px) { .gp-showcase .swiper:not(.swiper-initialized) .swiper-slide { flex-basis: 46%; } }
+@media (min-width: 1024px) { .gp-showcase .swiper:not(.swiper-initialized) .swiper-slide { flex-basis: calc((100% - 36px) / 3); } }
+.gp-showcase .swiper:not(.swiper-initialized) ~ .gp-showcase-foot .gp-showcase-pagination { display: none; }
+.gp-showcase:not(:has(.swiper-initialized)) .gp-showcase-nav { display: none; }
+
+.gp-showcase .swiper-slide { height: auto; display: flex; }
+.gp-showcase-card { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; width: 100%; min-height: 100%; padding: 1.35rem 1.35rem 1.25rem; border: 1px solid rgba(113, 153, 150, .35); border-radius: 18px; background: linear-gradient(160deg, rgba(26, 43, 50, .92), rgba(12, 22, 28, .94)); color: #eff5f6; text-decoration: none; }
+.gp-showcase-card:hover { border-color: #70e6dc; }
+.gp-showcase-card:focus-visible { outline: 3px solid #f6c643; outline-offset: 2px; }
+.gp-showcase-card .gp-showcase-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: rgba(246, 198, 67, .1); color: #f6c643; font-size: 1.5rem; }
+.gp-showcase-card .gp-showcase-tag { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #70e6dc; }
+.gp-showcase-card h3 { margin: 0; font-size: 1.2rem; line-height: 1.3; color: #f4f8f9; }
+.gp-showcase-card p { margin: 0 0 .5rem; font-size: .95rem; line-height: 1.6; color: #b9c7cc; }
+.gp-showcase-card b { margin-top: auto; color: #f6c643; font-size: .9rem; }
+
+.gp-showcase-foot { display: flex; justify-content: center; margin-top: .5rem; }
+.gp-showcase .gp-showcase-pagination { position: static !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; width: auto; }
+.gp-showcase-pagination .swiper-pagination-bullet { position: relative; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0 !important; transform: none; border-radius: 50%; background: transparent; opacity: 1; }
+.gp-showcase-pagination .swiper-pagination-bullet::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #8aa3a8; transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color .16s; }
+.gp-showcase-pagination .swiper-pagination-bullet-active::before { background: #f6c643; transform: scale(1.35); }
+.gp-showcase-pagination .swiper-pagination-bullet:focus-visible { outline: 3px solid #f6c643; outline-offset: -6px; }
+
+html[data-holiday-theme='christmas'] .gp-showcase-card { border-color: rgba(255, 200, 87, .42); background-image: linear-gradient(160deg, rgba(255, 244, 220, .05), rgba(255, 244, 220, 0) 40%), radial-gradient(ellipse at top left, rgba(215, 38, 61, .16), transparent 70%), radial-gradient(ellipse at bottom right, rgba(47, 191, 113, .18), transparent 72%), linear-gradient(160deg, rgba(20, 40, 34, .94), rgba(10, 24, 22, .96)); }
+html[data-holiday-theme='christmas'] .gp-showcase-nav button { border-color: rgba(255, 200, 87, .55); }
+
+/* ---------- 4. Typed.js cursor (autoInsertCss: false, styled here) ---------- */
+.typed-cursor { display: inline-block; margin-left: 1px; color: #70e6dc; opacity: 1; }
+.typed-cursor.typed-cursor--blink { animation: gp-typed-blink .7s infinite; }
+@keyframes gp-typed-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+/* Reserve the eyebrow line so typing never shifts layout. */
+.home-onboarding .hero-copy .eyebrow [data-gp-typed] { display: inline-block; min-height: 1em; }
+@media (prefers-reduced-motion: reduce) { .typed-cursor { display: none; animation: none; } }
