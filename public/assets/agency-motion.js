@@ -106,7 +106,12 @@
         cursorChar: '▍',
         loop: false,
         autoInsertCss: false,
-        contentType: 'text'
+        contentType: 'text',
+        onComplete: function (self) {
+          // Typing finished: stop and hide the blinking cursor via a class (no inline styles, CSP clean).
+          var cursor = (self && self.cursor) || (el.parentNode && el.parentNode.querySelector('.typed-cursor'));
+          if (cursor) cursor.classList.add('is-typed-done');
+        }
       });
       el.setAttribute('data-gp-typed-active', '');
       // Screen readers keep the full static phrase.

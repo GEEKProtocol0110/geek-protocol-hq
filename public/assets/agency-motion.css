@@ -13,6 +13,7 @@
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .gp-showcase-pagination .swiper-pagination-bullet::before { transition: none; }
 }
 
 /* ---------- 2. Lenis (desktop fine pointer only; class set by agency-motion.js) ---------- */
@@ -68,6 +69,8 @@ html[data-holiday-theme='christmas'] .gp-showcase-nav button { border-color: rgb
 /* ---------- 4. Typed.js cursor (autoInsertCss: false, styled here) ---------- */
 .typed-cursor { display: inline-block; margin-left: 1px; color: #70e6dc; opacity: 1; }
 .typed-cursor.typed-cursor--blink { animation: gp-typed-blink .7s infinite; }
+/* WCAG 2.2.2: stop the blinking cursor once typing completes (class set by agency-motion.js onComplete). */
+.typed-cursor.is-typed-done { display: none; animation: none; }
 @keyframes gp-typed-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 /* Reserve the eyebrow line so typing never shifts layout. */
 .home-onboarding .hero-copy .eyebrow [data-gp-typed] { display: inline-block; min-height: 1em; }
