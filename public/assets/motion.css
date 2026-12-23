@@ -19,11 +19,11 @@
 
   /* ---------- Scroll reveals: 32px rise + scale, 600ms, ~85ms stagger ---------- */
   html.gp-motion .gp-reveal:not(.gp-in) { opacity: 0; transform: translate3d(0, 32px, 0) scale(.97); }
-  html.gp-motion .gp-reveal { transition: opacity 600ms var(--gp-ease), transform 600ms var(--gp-ease), border-color .16s, box-shadow .16s; }
-  html.gp-motion .gp-reveal:nth-child(2) { transition-delay: 85ms, 85ms, 0s, 0s; }
-  html.gp-motion .gp-reveal:nth-child(3) { transition-delay: 170ms, 170ms, 0s, 0s; }
-  html.gp-motion .gp-reveal:nth-child(4) { transition-delay: 255ms, 255ms, 0s, 0s; }
-  html.gp-motion .gp-reveal:nth-child(n+5) { transition-delay: 340ms, 340ms, 0s, 0s; }
+  html.gp-motion .gp-reveal { transition: opacity 600ms var(--gp-ease), transform 600ms var(--gp-ease), border-color .16s; }
+  html.gp-motion .gp-reveal:nth-child(2) { transition-delay: 85ms, 85ms, 0s; }
+  html.gp-motion .gp-reveal:nth-child(3) { transition-delay: 170ms, 170ms, 0s; }
+  html.gp-motion .gp-reveal:nth-child(4) { transition-delay: 255ms, 255ms, 0s; }
+  html.gp-motion .gp-reveal:nth-child(n+5) { transition-delay: 340ms, 340ms, 0s; }
   html.gp-motion .gp-reveal.gp-in { opacity: 1; transform: none; }
   /* Failsafe / focus: show instantly. */
   html.gp-motion-done .gp-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -64,9 +64,14 @@
   html.gp-motion .arcade-hub .hub-board-scene::before { inset: 12%; }
 
   /* Breathing teal glow + sheen sweep on primary CTAs. */
+  /* Glow pulse = static glow painted once on ::before, pulsed with opacity (no per-frame box-shadow repaint). */
   html.gp-motion :is(.home-onboarding .hero-actions .button-primary, .study-main .study-button.primary, .arcade-hub .games-hero .button-primary, body.games-page #start) {
     position: relative; overflow: hidden; isolation: isolate;
-    animation: gp-cta-glow 3.2s ease-in-out infinite;
+  }
+  html.gp-motion :is(.home-onboarding .hero-actions .button-primary, .study-main .study-button.primary, .arcade-hub .games-hero .button-primary, body.games-page #start)::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+    box-shadow: inset 0 0 0 3px rgba(112, 230, 220, .28), 0 0 26px rgba(112, 230, 220, .55);
+    opacity: 0; animation: gp-cta-glow 3.2s ease-in-out infinite; will-change: opacity;
   }
   html.gp-motion :is(.home-onboarding .hero-actions .button-primary, .study-main .study-button.primary, .arcade-hub .games-hero .button-primary, body.games-page #start)::after {
     content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; z-index: 1;
@@ -77,11 +82,11 @@
 
   /* ---------- Tactile hover/press feedback ---------- */
   html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .home-launchpad > a, .welcome-cards > a, .game-card, .game-open, .hub-filters button) {
-    transition: transform 220ms var(--gp-spring), border-color .16s, box-shadow .16s, background-color .16s, color .16s;
+    transition: transform 260ms var(--gp-spring), border-color .16s, background-color .16s, color .16s;
   }
   body.games-page :is(.classic-toolbar, .play-controls, .arena-actions, .brain-session-head) button:not(:disabled),
   body.games-page #start:not(:disabled) {
-    transition: transform 220ms var(--gp-spring), border-color .16s, box-shadow .16s, background-color .16s, color .16s;
+    transition: transform 260ms var(--gp-spring), border-color .16s, background-color .16s, color .16s;
   }
   @media (hover: hover) and (pointer: fine) {
     body :is(.button, .study-button):hover:not(:disabled) { transform: translate3d(0, -2px, 0); }
@@ -98,6 +103,17 @@
     box-shadow: 0 0 0 2px rgba(112, 230, 220, .55), 0 0 22px rgba(112, 230, 220, .45);
     transition-duration: 90ms;
   }
+  /* ---------- Agency tactile springs: hover lift + crisp press, transform only ---------- */
+  html body :is(.gp-showcase-card, .gp-showcase-nav button, .home-launchpad > a, .welcome-cards > a, .game-card) { transition: transform 280ms var(--gp-spring), border-color .16s, background-color .16s; }
+  @media (hover: hover) and (pointer: fine) {
+    body :is(.gp-showcase-card):hover { transform: translate3d(0, -4px, 0); }
+    body :is(.gp-showcase-nav button, .hub-filters button, .home-quick-play a):hover:not(:disabled) { transform: translate3d(0, -2px, 0) scale(1.03); }
+    body :is(.button, .study-button):hover:not(:disabled) { transform: translate3d(0, -2px, 0) scale(1.015); }
+  }
+  html body :is(.gp-showcase-card, .gp-showcase-nav button, .gp-showcase-pagination .swiper-pagination-bullet):active { transform: translate3d(0, 0, 0) scale(.95); transition-duration: 80ms; transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .game-open, .hub-filters button):active:not(:disabled),
+  body :is(.home-launchpad > a, .welcome-cards > a, .game-card):active { transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+
 }
 
 @keyframes gp-rise { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.96); } to { opacity: 1; transform: none; } }
@@ -105,7 +121,7 @@
 @keyframes gp-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
 @keyframes gp-float-board { 0%, 100% { transform: perspective(800px) rotateX(22deg) rotate(-11deg) translate3d(0, 0, 0); } 50% { transform: perspective(800px) rotateX(22deg) rotate(-11deg) translate3d(0, -9px, 0); } }
 @keyframes gp-breathe { 0%, 100% { opacity: .3; transform: scale(.94); } 50% { opacity: .85; transform: scale(1.06); } }
-@keyframes gp-cta-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(112, 230, 220, 0), 0 0 0 rgba(112, 230, 220, 0); } 50% { box-shadow: 0 0 0 3px rgba(112, 230, 220, .28), 0 0 26px rgba(112, 230, 220, .55); } }
+@keyframes gp-cta-glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes gp-sheen { 0% { transform: translate3d(-160%, 0, 0) skewX(-18deg); } 45%, 100% { transform: translate3d(340%, 0, 0) skewX(-18deg); } }
 
 /* Reduced motion: no animation or transition, everything immediately visible. */
@@ -117,7 +133,7 @@
     animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important;
   }
   .arcade-hub .hub-board-scene .hub-chessboard { transform: perspective(800px) rotateX(22deg) rotate(-11deg) !important; }
-  html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .home-launchpad > a, .welcome-cards > a, .game-card, .game-open, .hub-filters button),
+  html body :is(.button, .study-button, .study-topic, .study-options button, .home-quick-play a, .home-launchpad > a, .welcome-cards > a, .game-card, .game-open, .hub-filters button, .gp-showcase-card, .gp-showcase-nav button),
   body.games-page :is(.classic-toolbar, .play-controls, .arena-actions, .brain-session-head) button {
     transition: none !important; transform: none !important;
   }
