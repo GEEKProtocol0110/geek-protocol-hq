@@ -21,7 +21,7 @@
     'arcade-hub': ['.hub-intro > *', '.games-hero .hero-copy > *', '.games-hero .hub-board-scene']
   };
   var REVEAL = {
-    'home-onboarding': ['.home-launchpad > a', '.home-project-documents', '.home-first-steps', '.home-main > .welcome-panel', '.welcome-cards > a'],
+    'home-onboarding': ['.home-launchpad > a', '.gp-showcase', '.home-project-documents', '.home-first-steps', '.home-main > .welcome-panel', '.welcome-cards > a'],
     'study': ['.learning-progress', '.study-browse > .study-section-head'],
     'arcade-hub': ['.hub-ace-desk', '.hub-library-heading', '.game-section-head', '.game-card', '.games-beyond']
   };
