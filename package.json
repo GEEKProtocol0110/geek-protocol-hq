@@ -55,8 +55,8 @@
   },
   "dependencies": {
     "@dfns/kaspa-wasm": "0.14.1",
-    "@simplewebauthn/server": "14.2.0",
-    "ai": "7.1.4",
+    "@simplewebauthn/server": "14.2.1",
+    "ai": "7.1.14",
     "web-push": "4.0.0"
   }
 }
