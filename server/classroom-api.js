@@ -33,6 +33,7 @@ const ERRORS = {
   CLASSROOM_NOT_FOUND: [404, 'That class was not found or has been deleted.'],
   CLASSROOM_CODE_INVALID: [404, 'That class code is not active. Ask your teacher for the current code.'],
   CLASSROOM_CODE_UNAVAILABLE: [503, 'Could not generate a class code right now. Please try again.'],
+  CLASSROOM_CHANGED: [409, 'This class changed while your action was running. Refresh and try again.'],
   CLASSROOM_CLOSED: [409, 'This class is closed and no longer accepts changes or new learners.'],
   CLASSROOM_SELF_JOIN: [409, 'You cannot join your own class as a learner.'],
   CLASSROOM_FULL: [409, 'This class has reached its learner limit.'],
@@ -86,7 +87,7 @@ export default async function handler(req, res) {
 
     const session = await requireSession(req);
     const playerId = playerIdFor(session);
-    await rateLimit('classroom-write', playerId, 40, 60);
+    await rateLimit('classroom-write', playerId, 120, 60);
     const body = parseBody(req);
     const action = body.action;
 

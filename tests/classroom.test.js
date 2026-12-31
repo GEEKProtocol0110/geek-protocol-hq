@@ -11,6 +11,8 @@ import { studyBank } from '../server/study-curriculum.js';
 import { generateRoomCode } from '../server/room-code.js';
 import {
   CLASSROOM_CLOSED_TTL,
+  CLASSROOM_MAX_APPROVED,
+  CLASSROOM_MAX_PENDING,
   classroomCodeKey,
   classroomCodePattern,
   classroomKey,
@@ -419,4 +421,65 @@ test('classroom UI follows strict CSP, safe DOM rendering, and copy boundaries',
     assert.doesNotMatch(allPublic, forbidden, `Forbidden copy in public classroom files: ${forbidden}`);
   }
   assert.doesNotMatch(serverCode, /qql9hrch/i);
+});
+
+test('concurrent joins lose no learners and atomically enforce pending and approved caps', async () => {
+  const teacher = await createPasskeyTeacher('Teacher Race', '198.51.100.60');
+  const created = await callPost(teacher.cookie, { action: 'create', name: 'Concurrent Lab' });
+  assert.equal(created.statusCode, 201);
+  const { id: classId, code } = created.body.classroom;
+
+  // 1. Fire 20 concurrent joins from distinct learners/IPs and verify zero are lost
+  const wave1 = await Promise.all(
+    Array.from({ length: 20 }, (_, i) => createGuestSession(`Student ${i + 1}`, `198.51.101.${i + 1}`))
+  );
+  const joinResults1 = await Promise.all(
+    wave1.map((learner, i) =>
+      callPost(
+        learner.cookie,
+        { action: 'join', code, nickname: `Seat ${i + 1}`, ageConfirmed: true },
+        { 'x-forwarded-for': `198.51.101.${i + 1}` }
+      )
+    )
+  );
+  for (const res of joinResults1) assert.equal(res.statusCode, 200);
+
+  const dashAfterWave1 = await callGet(teacher.cookie, { classId });
+  assert.equal(dashAfterWave1.statusCode, 200);
+  assert.equal(dashAfterWave1.body.dashboard.pending.length, 20);
+
+  // 2. Fire 50 more concurrent joins (total 70 > CLASSROOM_MAX_PENDING=60) and verify exact pending cap holds
+  const wave2 = await Promise.all(
+    Array.from({ length: 50 }, (_, i) => createGuestSession(`Extra ${i + 1}`, `198.51.102.${i + 1}`))
+  );
+  const joinResults2 = await Promise.all(
+    wave2.map((learner, i) =>
+      callPost(
+        learner.cookie,
+        { action: 'join', code, nickname: `Wait ${i + 1}`, ageConfirmed: true },
+        { 'x-forwarded-for': `198.51.102.${i + 1}` }
+      )
+    )
+  );
+  const okCount = joinResults2.filter(r => r.statusCode === 200).length;
+  const fullCount = joinResults2.filter(r => r.statusCode === 409 && r.body.code === 'CLASSROOM_PENDING_FULL').length;
+  assert.equal(okCount, CLASSROOM_MAX_PENDING - 20);
+  assert.equal(fullCount, 50 - (CLASSROOM_MAX_PENDING - 20));
+
+  const dashAtPendingCap = await callGet(teacher.cookie, { classId });
+  assert.equal(dashAtPendingCap.body.dashboard.pending.length, CLASSROOM_MAX_PENDING);
+
+  // 3. Concurrently approve 45 pending learners (> CLASSROOM_MAX_APPROVED=40) and verify exact approved cap holds
+  const pendingIds = dashAtPendingCap.body.dashboard.pending.slice(0, 45).map(p => p.learnerId);
+  const approveResults = await Promise.all(
+    pendingIds.map(learnerId => callPost(teacher.cookie, { action: 'approve', classId, learnerId }))
+  );
+  const approvedOk = approveResults.filter(r => r.statusCode === 200).length;
+  const approvedFull = approveResults.filter(r => r.statusCode === 409 && r.body.code === 'CLASSROOM_FULL').length;
+  assert.equal(approvedOk, CLASSROOM_MAX_APPROVED);
+  assert.equal(approvedFull, 45 - CLASSROOM_MAX_APPROVED);
+
+  const dashAtApprovedCap = await callGet(teacher.cookie, { classId });
+  assert.equal(dashAtApprovedCap.body.dashboard.learners.length, CLASSROOM_MAX_APPROVED);
+  assert.equal(dashAtApprovedCap.body.dashboard.pending.length, CLASSROOM_MAX_PENDING - CLASSROOM_MAX_APPROVED);
 });

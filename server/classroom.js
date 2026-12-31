@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { careerChallengeState, careerTiers } from './career-challenges.js';
+import { guardedEval } from './deletion-guard.js';
 import { loadProfile } from './profile.js';
 import { deriveProgression } from './progression.js';
 import { parseStoredJson, pipeline, redis } from './redis.js';
@@ -35,6 +36,256 @@ const URL_PATTERN = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|xyz|gg
 const PHONE_PATTERN = /(?:\d[^\d]*){7,}/;
 const BLOCKED_WORDS = /\b(?:fuck|shit|bitch|asshole|cunt|nigger|faggot|retard|slut|whore|porn|nude|nudes)\b/i;
 
+const LUA_NOW = `
+local clock = redis.call('TIME')
+local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
+`;
+
+const LUA_NORMALIZE_MEMBERS = `
+local function normalizeMembers(cls)
+  if type(cls.members) ~= 'table' then
+    cls.members = {}
+    return cls.members
+  end
+  local map = {}
+  for k, v in pairs(cls.members) do
+    if type(k) == 'string' and type(v) == 'table' then
+      map[k] = v
+    end
+  end
+  cls.members = map
+  return map
+end
+`;
+
+// Atomic class creation: enforces teacher class cap and claims join code in one transaction.
+export const CLASSROOM_CREATE_LUA = `
+-- geek-classroom-create-v1
+${LUA_NOW}
+local classId, teacherId, name, code = ARGV[1], ARGV[2], ARGV[3], ARGV[4]
+local activities = cjson.decode(ARGV[5])
+local openTtl, codeTtl, maxTeacher = tonumber(ARGV[6]), tonumber(ARGV[7]), tonumber(ARGV[8])
+local existing = redis.call('SMEMBERS', KEYS[3])
+local activeCount = 0
+for _, id in ipairs(existing) do
+  if redis.call('EXISTS', 'geek:classroom:' .. id) == 1 then
+    activeCount = activeCount + 1
+  else
+    redis.call('SREM', KEYS[3], id)
+  end
+end
+if activeCount >= maxTeacher then return 'CLASSROOM_TEACHER_LIMIT' end
+if not redis.call('SET', KEYS[2], classId, 'NX', 'EX', codeTtl) then return 'CLASSROOM_CODE_COLLISION' end
+local cls = {
+  schema = 1,
+  id = classId,
+  name = name,
+  teacherId = teacherId,
+  code = code,
+  status = 'open',
+  activities = activities,
+  createdAt = now,
+  updatedAt = now,
+  closedAt = cjson.null,
+  members = {}
+}
+local encoded = cjson.encode(cls)
+redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
+redis.call('SADD', KEYS[3], classId)
+redis.call('EXPIRE', KEYS[3], openTtl)
+return encoded
+`;
+
+// Atomic learner join: validates status/code, enforces approved, pending, and learner-class caps.
+export const CLASSROOM_JOIN_LUA = `
+-- geek-classroom-join-v1
+${LUA_NOW}
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+if cls.schema ~= 1 or cls.status ~= 'open' or cls.code ~= ARGV[1] then return 'CLASSROOM_CODE_INVALID' end
+local learnerId, nickname = ARGV[2], ARGV[3]
+if cls.teacherId == learnerId then return 'CLASSROOM_SELF_JOIN' end
+local openTtl = tonumber(ARGV[4])
+local maxApproved, maxPending, maxLearner = tonumber(ARGV[5]), tonumber(ARGV[6]), tonumber(ARGV[7])
+local members = normalizeMembers(cls)
+local existing = members[learnerId]
+if not existing then
+  local learnerSet = redis.call('SMEMBERS', KEYS[2])
+  local liveCount = 0
+  for _, cid in ipairs(learnerSet) do
+    if redis.call('EXISTS', 'geek:classroom:' .. cid) == 1 then
+      liveCount = liveCount + 1
+    else
+      redis.call('SREM', KEYS[2], cid)
+    end
+  end
+  if liveCount >= maxLearner then return 'CLASSROOM_LEARNER_LIMIT' end
+  local approvedCount, pendingCount = 0, 0
+  for _, m in pairs(members) do
+    if m.status == 'approved' then approvedCount = approvedCount + 1
+    elseif m.status == 'pending' then pendingCount = pendingCount + 1 end
+  end
+  if approvedCount >= maxApproved then return 'CLASSROOM_FULL' end
+  if pendingCount >= maxPending then return 'CLASSROOM_PENDING_FULL' end
+end
+members[learnerId] = {
+  nickname = nickname,
+  status = (existing and existing.status == 'approved') and 'approved' or 'pending',
+  requestedAt = (existing and existing.requestedAt) or now,
+  approvedAt = (existing and existing.approvedAt ~= nil and existing.approvedAt ~= cjson.null) and existing.approvedAt or cjson.null
+}
+cls.updatedAt = now
+local encoded = cjson.encode(cls)
+redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
+redis.call('SADD', KEYS[2], cls.id)
+redis.call('EXPIRE', KEYS[2], openTtl)
+return encoded
+`;
+
+// Atomic teacher review (approve / deny / remove): enforces ownership and approved cap.
+export const CLASSROOM_REVIEW_LUA = `
+-- geek-classroom-review-v1
+${LUA_NOW}
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+local teacherId, learnerId, decision = ARGV[1], ARGV[2], ARGV[3]
+local openTtl, closedTtl, maxApproved = tonumber(ARGV[4]), tonumber(ARGV[5]), tonumber(ARGV[6])
+if cls.teacherId ~= teacherId then return 'CLASSROOM_FORBIDDEN' end
+local members = normalizeMembers(cls)
+local member = members[learnerId]
+if not member then return 'CLASSROOM_MEMBER_NOT_FOUND' end
+if decision == 'approve' then
+  if cls.status ~= 'open' then return 'CLASSROOM_CLOSED' end
+  if member.status ~= 'approved' then
+    local approvedCount = 0
+    for _, m in pairs(members) do
+      if m.status == 'approved' then approvedCount = approvedCount + 1 end
+    end
+    if approvedCount >= maxApproved then return 'CLASSROOM_FULL' end
+  end
+  members[learnerId] = {
+    nickname = member.nickname,
+    status = 'approved',
+    requestedAt = member.requestedAt,
+    approvedAt = (member.approvedAt ~= nil and member.approvedAt ~= cjson.null) and member.approvedAt or now
+  }
+  cls.updatedAt = now
+  redis.call('SET', KEYS[1], cjson.encode(cls), 'EX', openTtl)
+  return 'OK'
+end
+members[learnerId] = nil
+cls.updatedAt = now
+local ttl = cls.status == 'closed' and closedTtl or openTtl
+redis.call('SET', KEYS[1], cjson.encode(cls), 'EX', ttl)
+redis.call('SREM', KEYS[2], cls.id)
+return 'OK'
+`;
+
+// Atomic learner leave: removes only this learner without clobbering concurrent writes.
+export const CLASSROOM_LEAVE_LUA = `
+-- geek-classroom-leave-v1
+${LUA_NOW}
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+local learnerId = ARGV[1]
+local openTtl, closedTtl = tonumber(ARGV[2]), tonumber(ARGV[3])
+local members = normalizeMembers(cls)
+if members[learnerId] ~= nil then
+  members[learnerId] = nil
+  cls.updatedAt = now
+  local ttl = cls.status == 'closed' and closedTtl or openTtl
+  redis.call('SET', KEYS[1], cjson.encode(cls), 'EX', ttl)
+end
+redis.call('SREM', KEYS[2], cls.id)
+return 'OK'
+`;
+
+// Atomic join-code rotation with CAS on expectedOldCode so the old code key is always removed.
+export const CLASSROOM_ROTATE_LUA = `
+-- geek-classroom-rotate-v1
+${LUA_NOW}
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+local teacherId, expectedOldCode, newCode = ARGV[1], ARGV[2], ARGV[3]
+local openTtl, codeTtl = tonumber(ARGV[4]), tonumber(ARGV[5])
+if cls.teacherId ~= teacherId then return 'CLASSROOM_FORBIDDEN' end
+if cls.status ~= 'open' then return 'CLASSROOM_CLOSED' end
+if (cls.code or '') ~= expectedOldCode then return 'CLASSROOM_CODE_CHANGED' end
+if not redis.call('SET', KEYS[2], cls.id, 'NX', 'EX', codeTtl) then return 'CLASSROOM_CODE_COLLISION' end
+if expectedOldCode ~= '' and expectedOldCode ~= newCode then
+  redis.call('DEL', KEYS[3])
+end
+normalizeMembers(cls)
+cls.code = newCode
+cls.updatedAt = now
+local encoded = cjson.encode(cls)
+redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
+return encoded
+`;
+
+// Atomic class close with CAS on expectedOldCode so active join code is revoked cleanly.
+export const CLASSROOM_CLOSE_LUA = `
+-- geek-classroom-close-v1
+${LUA_NOW}
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+local teacherId, expectedOldCode = ARGV[1], ARGV[2]
+local closedTtl = tonumber(ARGV[3])
+if cls.teacherId ~= teacherId then return 'CLASSROOM_FORBIDDEN' end
+if (cls.code or '') ~= expectedOldCode then return 'CLASSROOM_CODE_CHANGED' end
+if expectedOldCode ~= '' then
+  redis.call('DEL', KEYS[2])
+end
+normalizeMembers(cls)
+cls.status = 'closed'
+cls.code = ''
+cls.closedAt = (cls.closedAt ~= nil and cls.closedAt ~= cjson.null) and cls.closedAt or now
+cls.updatedAt = now
+local encoded = cjson.encode(cls)
+redis.call('SET', KEYS[1], encoded, 'EX', closedTtl)
+return encoded
+`;
+
+// Atomic class delete with CAS on code and member set so zero Redis keys are orphaned.
+export const CLASSROOM_DELETE_LUA = `
+-- geek-classroom-delete-v1
+${LUA_NORMALIZE_MEMBERS}
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'CLASSROOM_NOT_FOUND' end
+local cls = cjson.decode(raw)
+local teacherId, expectedCode = ARGV[1], ARGV[2]
+local expectedMembers = cjson.decode(ARGV[3])
+if cls.teacherId ~= teacherId then return 'CLASSROOM_FORBIDDEN' end
+if (cls.code or '') ~= expectedCode then return 'CLASSROOM_CHANGED' end
+local expectedSet = {}
+for _, id in ipairs(expectedMembers) do expectedSet[id] = true end
+local members = normalizeMembers(cls)
+for id, _ in pairs(members) do
+  if not expectedSet[id] then return 'CLASSROOM_CHANGED' end
+end
+redis.call('DEL', KEYS[1])
+redis.call('SREM', KEYS[2], cls.id)
+local nextKey = 3
+if expectedCode ~= '' then
+  redis.call('DEL', KEYS[nextKey])
+  nextKey = nextKey + 1
+end
+for i = nextKey, #KEYS do
+  redis.call('SREM', KEYS[i], cls.id)
+end
+return 'OK'
+`;
+
 export const cleanClassroomText = (value, maxLength) => {
   if (typeof value !== 'string') return '';
   return value.replace(/[<>\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
@@ -65,6 +316,9 @@ export const requirePasskeyTeacher = (session) => {
   return playerIdFor(session);
 };
 
+const membersOf = (cls) =>
+  cls && cls.members && typeof cls.members === 'object' && !Array.isArray(cls.members) ? cls.members : {};
+
 const loadClassroom = async (classId) => {
   if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
   const cls = parseStoredJson(await redis('GET', classroomKey(classId)));
@@ -72,75 +326,62 @@ const loadClassroom = async (classId) => {
   return cls;
 };
 
-const saveClassroom = async (cls, ttl = cls.status === 'closed' ? CLASSROOM_CLOSED_TTL : CLASSROOM_TTL) => {
-  await redis('SET', classroomKey(cls.id), JSON.stringify(cls), 'EX', ttl);
-};
-
-const claimJoinCode = async (classId) => {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const code = generateRoomCode('CLASS', 6);
-    const ok = await redis('SET', classroomCodeKey(code), classId, 'NX', 'EX', CLASSROOM_CODE_TTL);
-    if (ok === 'OK') return code;
-  }
-  throw new Error('CLASSROOM_CODE_UNAVAILABLE');
-};
-
 const activeMembersOf = (cls, status) =>
-  Object.entries(cls.members || {}).filter(([, m]) => m && m.status === status);
+  Object.entries(membersOf(cls)).filter(([, m]) => m && m.status === status);
+
+const parseLuaClassroom = (result) => {
+  if (typeof result !== 'string') throw new Error('REDIS_UNAVAILABLE');
+  if (result.startsWith('CLASSROOM_')) throw new Error(result);
+  const parsed = parseStoredJson(result);
+  if (!parsed || parsed.schema !== 1) throw new Error('REDIS_UNAVAILABLE');
+  return parsed;
+};
 
 export const createClassroom = async (session, body = {}) => {
   const teacherId = requirePasskeyTeacher(session);
   const name = validateNickname(body.name, { maxLength: 36, code: 'CLASSROOM_NAME_INVALID' });
   const activities = validateActivities(body.activities);
-  const existingIds = (await redis('SMEMBERS', teacherClassesKey(teacherId))) || [];
-  let activeCount = 0;
-  if (Array.isArray(existingIds) && existingIds.length) {
-    const existing = await pipeline(existingIds.map(id => ['GET', classroomKey(id)]));
-    for (let i = 0; i < existingIds.length; i++) {
-      const item = parseStoredJson(existing[i]);
-      if (item) activeCount++;
-      else await redis('SREM', teacherClassesKey(teacherId), existingIds[i]);
-    }
-  }
-  if (activeCount >= CLASSROOM_MAX_TEACHER_CLASSES) throw new Error('CLASSROOM_TEACHER_LIMIT');
-
   const id = randomBytes(12).toString('hex');
-  const code = await claimJoinCode(id);
-  const now = Date.now();
-  const cls = {
-    schema: 1,
-    id,
-    name,
-    teacherId,
-    code,
-    status: 'open',
-    activities,
-    createdAt: now,
-    updatedAt: now,
-    closedAt: null,
-    members: {}
-  };
-  await pipeline([
-    ['SET', classroomKey(id), JSON.stringify(cls), 'EX', CLASSROOM_TTL],
-    ['SADD', teacherClassesKey(teacherId), id],
-    ['EXPIRE', teacherClassesKey(teacherId), CLASSROOM_TTL]
-  ]);
-  return teacherClassSummary(cls);
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const code = generateRoomCode('CLASS', 6);
+    const result = await guardedEval(
+      CLASSROOM_CREATE_LUA,
+      [classroomKey(id), classroomCodeKey(code), teacherClassesKey(teacherId)],
+      [id, teacherId, name, code, JSON.stringify(activities), CLASSROOM_TTL, CLASSROOM_CODE_TTL, CLASSROOM_MAX_TEACHER_CLASSES],
+      teacherId
+    );
+    if (result === 'CLASSROOM_CODE_COLLISION') continue;
+    const cls = parseLuaClassroom(result);
+    return teacherClassSummary(cls);
+  }
+  throw new Error('CLASSROOM_CODE_UNAVAILABLE');
 };
 
 export const rotateClassroomCode = async (session, classId) => {
   const teacherId = requirePasskeyTeacher(session);
-  const cls = await loadClassroom(classId);
-  if (cls.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
-  if (cls.status !== 'open') throw new Error('CLASSROOM_CLOSED');
-  const oldCode = cls.code;
-  const newCode = await claimJoinCode(cls.id);
-  cls.code = newCode;
-  cls.updatedAt = Date.now();
-  const ops = [['SET', classroomKey(cls.id), JSON.stringify(cls), 'EX', CLASSROOM_TTL]];
-  if (oldCode && oldCode !== newCode) ops.push(['DEL', classroomCodeKey(oldCode)]);
-  await pipeline(ops);
-  return { id: cls.id, code: cls.code, joinPath: `/classroom/?join=${cls.code}`, updatedAt: cls.updatedAt };
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const current = await loadClassroom(classId);
+    if (current.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
+    if (current.status !== 'open') throw new Error('CLASSROOM_CLOSED');
+    const expectedOldCode = String(current.code || '');
+    const newCode = generateRoomCode('CLASS', 6);
+    const keys = [classroomKey(classId), classroomCodeKey(newCode)];
+    if (expectedOldCode) keys.push(classroomCodeKey(expectedOldCode));
+
+    const result = await guardedEval(
+      CLASSROOM_ROTATE_LUA,
+      keys,
+      [teacherId, expectedOldCode, newCode, CLASSROOM_TTL, CLASSROOM_CODE_TTL],
+      teacherId
+    );
+    if (result === 'CLASSROOM_CODE_COLLISION' || result === 'CLASSROOM_CODE_CHANGED') continue;
+    const cls = parseLuaClassroom(result);
+    return { id: cls.id, code: cls.code, joinPath: `/classroom/?join=${cls.code}`, updatedAt: cls.updatedAt };
+  }
+  throw new Error('CLASSROOM_CODE_UNAVAILABLE');
 };
 
 export const joinClassroom = async (session, body = {}) => {
@@ -152,120 +393,93 @@ export const joinClassroom = async (session, body = {}) => {
 
   const classId = await redis('GET', classroomCodeKey(code));
   if (!classId || !classroomIdPattern.test(String(classId))) throw new Error('CLASSROOM_CODE_INVALID');
-  const cls = await loadClassroom(String(classId));
-  if (cls.status !== 'open' || cls.code !== code) throw new Error('CLASSROOM_CODE_INVALID');
-  if (cls.teacherId === learnerId) throw new Error('CLASSROOM_SELF_JOIN');
 
-  const existingMember = cls.members?.[learnerId];
-  if (!existingMember) {
-    const learnerSet = (await redis('SMEMBERS', learnerClassesKey(learnerId))) || [];
-    if (Array.isArray(learnerSet) && learnerSet.length >= CLASSROOM_MAX_LEARNER_CLASSES) {
-      let liveCount = 0;
-      const records = await pipeline(learnerSet.map(id => ['GET', classroomKey(id)]));
-      for (let i = 0; i < learnerSet.length; i++) {
-        if (parseStoredJson(records[i])) liveCount++;
-        else await redis('SREM', learnerClassesKey(learnerId), learnerSet[i]);
-      }
-      if (liveCount >= CLASSROOM_MAX_LEARNER_CLASSES) throw new Error('CLASSROOM_LEARNER_LIMIT');
-    }
-    if (activeMembersOf(cls, 'approved').length >= CLASSROOM_MAX_APPROVED) throw new Error('CLASSROOM_FULL');
-    if (activeMembersOf(cls, 'pending').length >= CLASSROOM_MAX_PENDING) throw new Error('CLASSROOM_PENDING_FULL');
-  }
-
-  const now = Date.now();
-  cls.members ||= {};
-  cls.members[learnerId] = {
-    nickname,
-    status: existingMember?.status === 'approved' ? 'approved' : 'pending',
-    requestedAt: existingMember?.requestedAt || now,
-    approvedAt: existingMember?.approvedAt || null
-  };
-  cls.updatedAt = now;
-
-  await pipeline([
-    ['SET', classroomKey(cls.id), JSON.stringify(cls), 'EX', CLASSROOM_TTL],
-    ['SADD', learnerClassesKey(learnerId), cls.id],
-    ['EXPIRE', learnerClassesKey(learnerId), CLASSROOM_TTL]
-  ]);
+  const result = await guardedEval(
+    CLASSROOM_JOIN_LUA,
+    [classroomKey(String(classId)), learnerClassesKey(learnerId)],
+    [code, learnerId, nickname, CLASSROOM_TTL, CLASSROOM_MAX_APPROVED, CLASSROOM_MAX_PENDING, CLASSROOM_MAX_LEARNER_CLASSES],
+    learnerId
+  );
+  const cls = parseLuaClassroom(result);
   return learnerClassView(cls, learnerId);
 };
 
 export const leaveClassroom = async (session, classId) => {
   const learnerId = playerIdFor(session);
-  const cls = await loadClassroom(classId);
-  if (cls.members && Object.hasOwn(cls.members, learnerId)) {
-    delete cls.members[learnerId];
-    cls.updatedAt = Date.now();
-    await saveClassroom(cls);
-  }
-  await redis('SREM', learnerClassesKey(learnerId), cls.id);
-  return { id: cls.id, left: true };
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
+  const result = await guardedEval(
+    CLASSROOM_LEAVE_LUA,
+    [classroomKey(classId), learnerClassesKey(learnerId)],
+    [learnerId, CLASSROOM_TTL, CLASSROOM_CLOSED_TTL],
+    learnerId
+  );
+  if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
+  return { id: classId, left: true };
 };
 
 export const reviewLearner = async (session, classId, learnerId, decision) => {
   const teacherId = requirePasskeyTeacher(session);
   if (typeof learnerId !== 'string' || !learnerId || learnerId.length > 64) throw new Error('INVALID_REQUEST');
-  const cls = await loadClassroom(classId);
-  if (cls.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
-  const member = cls.members?.[learnerId];
-  if (!member) throw new Error('CLASSROOM_MEMBER_NOT_FOUND');
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
 
-  const now = Date.now();
-  if (decision === 'approve') {
-    if (cls.status !== 'open') throw new Error('CLASSROOM_CLOSED');
-    if (member.status !== 'approved' && activeMembersOf(cls, 'approved').length >= CLASSROOM_MAX_APPROVED) {
-      throw new Error('CLASSROOM_FULL');
-    }
-    cls.members[learnerId] = {
-      nickname: member.nickname,
-      status: 'approved',
-      requestedAt: member.requestedAt,
-      approvedAt: member.approvedAt || now
-    };
-    cls.updatedAt = now;
-    await saveClassroom(cls);
-    return { id: cls.id, learnerId, status: 'approved' };
-  }
-
-  delete cls.members[learnerId];
-  cls.updatedAt = now;
-  await pipeline([
-    ['SET', classroomKey(cls.id), JSON.stringify(cls), 'EX', cls.status === 'closed' ? CLASSROOM_CLOSED_TTL : CLASSROOM_TTL],
-    ['SREM', learnerClassesKey(learnerId), cls.id]
-  ]);
-  return { id: cls.id, learnerId, status: decision === 'deny' ? 'denied' : 'removed' };
+  const result = await guardedEval(
+    CLASSROOM_REVIEW_LUA,
+    [classroomKey(classId), learnerClassesKey(learnerId)],
+    [teacherId, learnerId, decision, CLASSROOM_TTL, CLASSROOM_CLOSED_TTL, CLASSROOM_MAX_APPROVED],
+    teacherId
+  );
+  if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
+  return { id: classId, learnerId, status: decision === 'approve' ? 'approved' : decision === 'deny' ? 'denied' : 'removed' };
 };
 
 export const closeClassroom = async (session, classId) => {
   const teacherId = requirePasskeyTeacher(session);
-  const cls = await loadClassroom(classId);
-  if (cls.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
-  const oldCode = cls.code;
-  const now = Date.now();
-  cls.status = 'closed';
-  cls.code = '';
-  cls.closedAt = cls.closedAt || now;
-  cls.updatedAt = now;
-  const ops = [['SET', classroomKey(cls.id), JSON.stringify(cls), 'EX', CLASSROOM_CLOSED_TTL]];
-  if (oldCode) ops.push(['DEL', classroomCodeKey(oldCode)]);
-  await pipeline(ops);
-  return teacherClassSummary(cls);
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const current = await loadClassroom(classId);
+    if (current.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
+    const expectedOldCode = String(current.code || '');
+    const keys = [classroomKey(classId)];
+    if (expectedOldCode) keys.push(classroomCodeKey(expectedOldCode));
+
+    const result = await guardedEval(
+      CLASSROOM_CLOSE_LUA,
+      keys,
+      [teacherId, expectedOldCode, CLASSROOM_CLOSED_TTL],
+      teacherId
+    );
+    if (result === 'CLASSROOM_CODE_CHANGED') continue;
+    const cls = parseLuaClassroom(result);
+    return teacherClassSummary(cls);
+  }
+  throw new Error('CLASSROOM_CHANGED');
 };
 
 export const deleteClassroom = async (session, classId) => {
   const teacherId = requirePasskeyTeacher(session);
-  const cls = await loadClassroom(classId);
-  if (cls.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
-  const ops = [
-    ['DEL', classroomKey(cls.id)],
-    ['SREM', teacherClassesKey(teacherId), cls.id]
-  ];
-  if (cls.code) ops.push(['DEL', classroomCodeKey(cls.code)]);
-  for (const memberId of Object.keys(cls.members || {})) {
-    ops.push(['SREM', learnerClassesKey(memberId), cls.id]);
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const current = await loadClassroom(classId);
+    if (current.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
+    const expectedCode = String(current.code || '');
+    const memberIds = Object.keys(membersOf(current));
+    const keys = [classroomKey(classId), teacherClassesKey(teacherId)];
+    if (expectedCode) keys.push(classroomCodeKey(expectedCode));
+    for (const memberId of memberIds) keys.push(learnerClassesKey(memberId));
+
+    const result = await guardedEval(
+      CLASSROOM_DELETE_LUA,
+      keys,
+      [teacherId, expectedCode, JSON.stringify(memberIds)],
+      teacherId
+    );
+    if (result === 'CLASSROOM_CHANGED') continue;
+    if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
+    return { id: classId, deleted: true };
   }
-  await pipeline(ops);
-  return { id: cls.id, deleted: true };
+  throw new Error('CLASSROOM_CHANGED');
 };
 
 const teacherClassSummary = (cls) => ({
@@ -282,7 +496,7 @@ const teacherClassSummary = (cls) => ({
 });
 
 const learnerClassView = (cls, learnerId) => {
-  const member = cls.members?.[learnerId];
+  const member = membersOf(cls)[learnerId];
   return {
     id: cls.id,
     name: cls.name,
@@ -434,7 +648,8 @@ export const listMyClassrooms = async (session) => {
     const records = await pipeline(learnerIds.map(cid => ['GET', classroomKey(cid)]));
     for (let i = 0; i < learnerIds.length; i++) {
       const cls = parseStoredJson(records[i]);
-      if (cls && cls.members && Object.hasOwn(cls.members, id)) {
+      const members = membersOf(cls);
+      if (cls && Object.hasOwn(members, id)) {
         learnerClasses.push(learnerClassView(cls, id));
       }
     }
