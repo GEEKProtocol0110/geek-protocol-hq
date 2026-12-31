@@ -25,6 +25,7 @@ import { questChapters } from '../public/quest/assets/chapter.js';
 import { challengeConfigs, challengePeriod } from './challenge-periods.js';
 
 import { deletedPlayerKey } from './deletion-guard.js';
+import { learnerClassesKey, purgeDeletedAccountClassrooms, teacherClassesKey } from './classroom.js';
 
 export { deletedPlayerKey };
 export const DELETION_CONFIRMATION = 'DELETE';
@@ -51,6 +52,8 @@ export const ownedPlayerKeys = (playerId, sessionId, now = Date.now()) => [
   `geek:cce:contributor:${playerId}:stats`,
   `geek:daily:${playerId}:${new Date(now).toISOString().slice(0, 10)}`,
   `geek:ranked:active:${sessionId}`,
+  teacherClassesKey(playerId),
+  learnerClassesKey(playerId),
   ...questChapters.map(chapter => questKey(playerId, chapter.id))
 ];
 
@@ -101,6 +104,12 @@ export const deleteAccount = async (res, session, body = {}) => {
   if (walletVersion || account) await consumePasskeyGrant(session, body.token, walletVersion);
 
   const now = Date.now();
+  const [rawTeacherClasses, rawLearnerClasses] = await Promise.all([
+    redis('SMEMBERS', teacherClassesKey(playerId)),
+    redis('SMEMBERS', learnerClassesKey(playerId))
+  ]);
+  const teacherClassIds = Array.isArray(rawTeacherClasses) ? rawTeacherClasses : [];
+  const learnerClassIds = Array.isArray(rawLearnerClasses) ? rawLearnerClasses : [];
   const owned = ownedPlayerKeys(playerId, session.id, now);
   const bound = [
     ...(account?.credentials || []).map(credential => credentialKey(credential.id)),
@@ -121,6 +130,7 @@ export const deleteAccount = async (res, session, body = {}) => {
     passkeyRaw || '', identityRaw || '', owned.length, bound.length, boards.length);
   if (result === 'DELETED') throw new Error('SESSION_REQUIRED');
   if (result !== 'OK') throw new Error('ACCOUNT_DELETE_CHANGED');
+  await purgeDeletedAccountClassrooms(playerId, teacherClassIds, learnerClassIds);
   res.setHeader('Set-Cookie', 'geek_session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
   return { deleted: true };
 };

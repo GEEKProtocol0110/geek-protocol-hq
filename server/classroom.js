@@ -31,6 +31,7 @@ export const learnerClassesKey = learnerId => `geek:classroom:learner:${learnerI
 
 export const classroomCodePattern = roomCodePattern('CLASS', 6);
 export const classroomIdPattern = /^[a-f0-9]{24}$/;
+export const memberIdPattern = /^[a-f0-9]{24}$/;
 
 const URL_PATTERN = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|xyz|gg|me|co|edu|gov|tv|app|dev|ai)\b)/i;
 const PHONE_PATTERN = /(?:\d[^\d]*){7,}/;
@@ -41,7 +42,7 @@ local clock = redis.call('TIME')
 local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
 `;
 
-const LUA_NORMALIZE_MEMBERS = `
+const LUA_NORMALIZE_MAPS = `
 local function normalizeMembers(cls)
   if type(cls.members) ~= 'table' then
     cls.members = {}
@@ -56,22 +57,50 @@ local function normalizeMembers(cls)
   cls.members = map
   return map
 end
+
+local function normalizeMemberIndex(cls)
+  if type(cls.memberIndex) ~= 'table' then
+    cls.memberIndex = {}
+    return cls.memberIndex
+  end
+  local map = {}
+  for k, v in pairs(cls.memberIndex) do
+    if type(k) == 'string' and type(v) == 'string' then
+      map[k] = v
+    end
+  end
+  cls.memberIndex = map
+  return map
+end
+
+local function setsEqual(current, expected)
+  if #current ~= #expected then return false end
+  local expectedSet = {}
+  for _, id in ipairs(expected) do expectedSet[id] = true end
+  for _, id in ipairs(current) do
+    if not expectedSet[id] then return false end
+  end
+  return true
+end
 `;
 
-// Atomic class creation: enforces teacher class cap and claims join code in one transaction.
+// Atomic class creation: all checked classroom keys are declared in KEYS[4..3+#expectedIds].
 export const CLASSROOM_CREATE_LUA = `
--- geek-classroom-create-v1
+-- geek-classroom-create-v2
 ${LUA_NOW}
+${LUA_NORMALIZE_MAPS}
 local classId, teacherId, name, code = ARGV[1], ARGV[2], ARGV[3], ARGV[4]
 local activities = cjson.decode(ARGV[5])
 local openTtl, codeTtl, maxTeacher = tonumber(ARGV[6]), tonumber(ARGV[7]), tonumber(ARGV[8])
-local existing = redis.call('SMEMBERS', KEYS[3])
+local expectedIds = cjson.decode(ARGV[9])
+local currentIds = redis.call('SMEMBERS', KEYS[3])
+if not setsEqual(currentIds, expectedIds) then return 'CLASSROOM_CHANGED' end
 local activeCount = 0
-for _, id in ipairs(existing) do
-  if redis.call('EXISTS', 'geek:classroom:' .. id) == 1 then
+for idx, cid in ipairs(expectedIds) do
+  if redis.call('EXISTS', KEYS[3 + idx]) == 1 then
     activeCount = activeCount + 1
   else
-    redis.call('SREM', KEYS[3], id)
+    redis.call('SREM', KEYS[3], cid)
   end
 end
 if activeCount >= maxTeacher then return 'CLASSROOM_TEACHER_LIMIT' end
@@ -82,12 +111,14 @@ local cls = {
   name = name,
   teacherId = teacherId,
   code = code,
+  codeExpiresAt = now + codeTtl * 1000,
   status = 'open',
   activities = activities,
   createdAt = now,
   updatedAt = now,
   closedAt = cjson.null,
-  members = {}
+  members = {},
+  memberIndex = {}
 }
 local encoded = cjson.encode(cls)
 redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
@@ -96,26 +127,29 @@ redis.call('EXPIRE', KEYS[3], openTtl)
 return encoded
 `;
 
-// Atomic learner join: validates status/code, enforces approved, pending, and learner-class caps.
+// Atomic learner join: all checked classroom keys are declared in KEYS[3..2+#expectedIds].
 export const CLASSROOM_JOIN_LUA = `
--- geek-classroom-join-v1
+-- geek-classroom-join-v2
 ${LUA_NOW}
-${LUA_NORMALIZE_MEMBERS}
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
 if cls.schema ~= 1 or cls.status ~= 'open' or cls.code ~= ARGV[1] then return 'CLASSROOM_CODE_INVALID' end
-local learnerId, nickname = ARGV[2], ARGV[3]
+local learnerId, nickname, newMemberId = ARGV[2], ARGV[3], ARGV[4]
 if cls.teacherId == learnerId then return 'CLASSROOM_SELF_JOIN' end
-local openTtl = tonumber(ARGV[4])
-local maxApproved, maxPending, maxLearner = tonumber(ARGV[5]), tonumber(ARGV[6]), tonumber(ARGV[7])
+local openTtl = tonumber(ARGV[5])
+local maxApproved, maxPending, maxLearner = tonumber(ARGV[6]), tonumber(ARGV[7]), tonumber(ARGV[8])
+local expectedIds = cjson.decode(ARGV[9])
 local members = normalizeMembers(cls)
+local memberIndex = normalizeMemberIndex(cls)
 local existing = members[learnerId]
 if not existing then
-  local learnerSet = redis.call('SMEMBERS', KEYS[2])
+  local currentIds = redis.call('SMEMBERS', KEYS[2])
+  if not setsEqual(currentIds, expectedIds) then return 'CLASSROOM_CHANGED' end
   local liveCount = 0
-  for _, cid in ipairs(learnerSet) do
-    if redis.call('EXISTS', 'geek:classroom:' .. cid) == 1 then
+  for idx, cid in ipairs(expectedIds) do
+    if redis.call('EXISTS', KEYS[2 + idx]) == 1 then
       liveCount = liveCount + 1
     else
       redis.call('SREM', KEYS[2], cid)
@@ -130,12 +164,17 @@ if not existing then
   if approvedCount >= maxApproved then return 'CLASSROOM_FULL' end
   if pendingCount >= maxPending then return 'CLASSROOM_PENDING_FULL' end
 end
+local memberId = (existing and type(existing.memberId) == 'string' and existing.memberId ~= '') and existing.memberId or newMemberId
+local isApproved = existing and existing.status == 'approved'
+local finalNickname = isApproved and existing.nickname or nickname
 members[learnerId] = {
-  nickname = nickname,
-  status = (existing and existing.status == 'approved') and 'approved' or 'pending',
+  memberId = memberId,
+  nickname = finalNickname,
+  status = isApproved and 'approved' or 'pending',
   requestedAt = (existing and existing.requestedAt) or now,
   approvedAt = (existing and existing.approvedAt ~= nil and existing.approvedAt ~= cjson.null) and existing.approvedAt or cjson.null
 }
+memberIndex[memberId] = learnerId
 cls.updatedAt = now
 local encoded = cjson.encode(cls)
 redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
@@ -144,20 +183,28 @@ redis.call('EXPIRE', KEYS[2], openTtl)
 return encoded
 `;
 
-// Atomic teacher review (approve / deny / remove): enforces ownership and approved cap.
+// Atomic teacher review (approve / deny / remove): resolves opaque memberId -> learnerId inside Lua.
 export const CLASSROOM_REVIEW_LUA = `
--- geek-classroom-review-v1
+-- geek-classroom-review-v2
 ${LUA_NOW}
-${LUA_NORMALIZE_MEMBERS}
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
-local teacherId, learnerId, decision = ARGV[1], ARGV[2], ARGV[3]
-local openTtl, closedTtl, maxApproved = tonumber(ARGV[4]), tonumber(ARGV[5]), tonumber(ARGV[6])
+local teacherId, memberId, expectedLearnerId, decision = ARGV[1], ARGV[2], ARGV[3], ARGV[4]
+local openTtl, closedTtl, maxApproved = tonumber(ARGV[5]), tonumber(ARGV[6]), tonumber(ARGV[7])
 if cls.teacherId ~= teacherId then return 'CLASSROOM_FORBIDDEN' end
 local members = normalizeMembers(cls)
+local memberIndex = normalizeMemberIndex(cls)
+local learnerId = memberIndex[memberId]
+if not learnerId then
+  for lid, m in pairs(members) do
+    if m.memberId == memberId then learnerId = lid break end
+  end
+end
+if not learnerId or not members[learnerId] then return 'CLASSROOM_MEMBER_NOT_FOUND' end
+if learnerId ~= expectedLearnerId then return 'CLASSROOM_CHANGED' end
 local member = members[learnerId]
-if not member then return 'CLASSROOM_MEMBER_NOT_FOUND' end
 if decision == 'approve' then
   if cls.status ~= 'open' then return 'CLASSROOM_CLOSED' end
   if member.status ~= 'approved' then
@@ -168,16 +215,19 @@ if decision == 'approve' then
     if approvedCount >= maxApproved then return 'CLASSROOM_FULL' end
   end
   members[learnerId] = {
+    memberId = memberId,
     nickname = member.nickname,
     status = 'approved',
     requestedAt = member.requestedAt,
     approvedAt = (member.approvedAt ~= nil and member.approvedAt ~= cjson.null) and member.approvedAt or now
   }
+  memberIndex[memberId] = learnerId
   cls.updatedAt = now
   redis.call('SET', KEYS[1], cjson.encode(cls), 'EX', openTtl)
   return 'OK'
 end
 members[learnerId] = nil
+memberIndex[memberId] = nil
 cls.updatedAt = now
 local ttl = cls.status == 'closed' and closedTtl or openTtl
 redis.call('SET', KEYS[1], cjson.encode(cls), 'EX', ttl)
@@ -185,18 +235,23 @@ redis.call('SREM', KEYS[2], cls.id)
 return 'OK'
 `;
 
-// Atomic learner leave: removes only this learner without clobbering concurrent writes.
+// Atomic learner leave: removes member and memberIndex entry without clobbering concurrent writes.
 export const CLASSROOM_LEAVE_LUA = `
--- geek-classroom-leave-v1
+-- geek-classroom-leave-v2
 ${LUA_NOW}
-${LUA_NORMALIZE_MEMBERS}
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
 local learnerId = ARGV[1]
 local openTtl, closedTtl = tonumber(ARGV[2]), tonumber(ARGV[3])
 local members = normalizeMembers(cls)
-if members[learnerId] ~= nil then
+local memberIndex = normalizeMemberIndex(cls)
+local member = members[learnerId]
+if member ~= nil then
+  if type(member.memberId) == 'string' and member.memberId ~= '' then
+    memberIndex[member.memberId] = nil
+  end
   members[learnerId] = nil
   cls.updatedAt = now
   local ttl = cls.status == 'closed' and closedTtl or openTtl
@@ -206,11 +261,11 @@ redis.call('SREM', KEYS[2], cls.id)
 return 'OK'
 `;
 
-// Atomic join-code rotation with CAS on expectedOldCode so the old code key is always removed.
+// Atomic join-code rotation with CAS on expectedOldCode.
 export const CLASSROOM_ROTATE_LUA = `
--- geek-classroom-rotate-v1
+-- geek-classroom-rotate-v2
 ${LUA_NOW}
-${LUA_NORMALIZE_MEMBERS}
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
@@ -224,18 +279,20 @@ if expectedOldCode ~= '' and expectedOldCode ~= newCode then
   redis.call('DEL', KEYS[3])
 end
 normalizeMembers(cls)
+normalizeMemberIndex(cls)
 cls.code = newCode
+cls.codeExpiresAt = now + codeTtl * 1000
 cls.updatedAt = now
 local encoded = cjson.encode(cls)
 redis.call('SET', KEYS[1], encoded, 'EX', openTtl)
 return encoded
 `;
 
-// Atomic class close with CAS on expectedOldCode so active join code is revoked cleanly.
+// Atomic class close with CAS on expectedOldCode.
 export const CLASSROOM_CLOSE_LUA = `
--- geek-classroom-close-v1
+-- geek-classroom-close-v2
 ${LUA_NOW}
-${LUA_NORMALIZE_MEMBERS}
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
@@ -247,8 +304,10 @@ if expectedOldCode ~= '' then
   redis.call('DEL', KEYS[2])
 end
 normalizeMembers(cls)
+normalizeMemberIndex(cls)
 cls.status = 'closed'
 cls.code = ''
+cls.codeExpiresAt = cjson.null
 cls.closedAt = (cls.closedAt ~= nil and cls.closedAt ~= cjson.null) and cls.closedAt or now
 cls.updatedAt = now
 local encoded = cjson.encode(cls)
@@ -256,10 +315,10 @@ redis.call('SET', KEYS[1], encoded, 'EX', closedTtl)
 return encoded
 `;
 
-// Atomic class delete with CAS on code and member set so zero Redis keys are orphaned.
+// Atomic class delete with CAS on code and member set; loop bounded to expectedMembers only.
 export const CLASSROOM_DELETE_LUA = `
--- geek-classroom-delete-v1
-${LUA_NORMALIZE_MEMBERS}
+-- geek-classroom-delete-v2
+${LUA_NORMALIZE_MAPS}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 'CLASSROOM_NOT_FOUND' end
 local cls = cjson.decode(raw)
@@ -280,15 +339,20 @@ if expectedCode ~= '' then
   redis.call('DEL', KEYS[nextKey])
   nextKey = nextKey + 1
 end
-for i = nextKey, #KEYS do
+for i = nextKey, nextKey + #expectedMembers - 1 do
   redis.call('SREM', KEYS[i], cls.id)
 end
 return 'OK'
 `;
 
+// Strip ASCII controls, angle brackets, soft hyphen, zero-width chars, BiDi controls, and BOM.
 export const cleanClassroomText = (value, maxLength) => {
   if (typeof value !== 'string') return '';
-  return value.replace(/[<>\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+  return value
+    .replace(/[<>\u0000-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 };
 
 export const validateNickname = (value, { maxLength = 24, code = 'CLASSROOM_NICKNAME_INVALID' } = {}) => {
@@ -319,6 +383,9 @@ export const requirePasskeyTeacher = (session) => {
 const membersOf = (cls) =>
   cls && cls.members && typeof cls.members === 'object' && !Array.isArray(cls.members) ? cls.members : {};
 
+const memberIndexOf = (cls) =>
+  cls && cls.memberIndex && typeof cls.memberIndex === 'object' && !Array.isArray(cls.memberIndex) ? cls.memberIndex : {};
+
 const loadClassroom = async (classId) => {
   if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
   const cls = parseStoredJson(await redis('GET', classroomKey(classId)));
@@ -337,6 +404,11 @@ const parseLuaClassroom = (result) => {
   return parsed;
 };
 
+const readIdSet = async (key) => {
+  const raw = await redis('SMEMBERS', key);
+  return Array.isArray(raw) ? [...new Set(raw.map(v => String(v || '')).filter(Boolean))] : [];
+};
+
 export const createClassroom = async (session, body = {}) => {
   const teacherId = requirePasskeyTeacher(session);
   const name = validateNickname(body.name, { maxLength: 36, code: 'CLASSROOM_NAME_INVALID' });
@@ -344,16 +416,18 @@ export const createClassroom = async (session, body = {}) => {
   const id = randomBytes(12).toString('hex');
 
   for (let attempt = 0; attempt < 6; attempt++) {
+    const existingIds = await readIdSet(teacherClassesKey(teacherId));
     const code = generateRoomCode('CLASS', 6);
+    const keys = [classroomKey(id), classroomCodeKey(code), teacherClassesKey(teacherId), ...existingIds.map(classroomKey)];
     const result = await guardedEval(
       CLASSROOM_CREATE_LUA,
-      [classroomKey(id), classroomCodeKey(code), teacherClassesKey(teacherId)],
-      [id, teacherId, name, code, JSON.stringify(activities), CLASSROOM_TTL, CLASSROOM_CODE_TTL, CLASSROOM_MAX_TEACHER_CLASSES],
+      keys,
+      [id, teacherId, name, code, JSON.stringify(activities), CLASSROOM_TTL, CLASSROOM_CODE_TTL, CLASSROOM_MAX_TEACHER_CLASSES, JSON.stringify(existingIds)],
       teacherId
     );
-    if (result === 'CLASSROOM_CODE_COLLISION') continue;
+    if (result === 'CLASSROOM_CODE_COLLISION' || result === 'CLASSROOM_CHANGED') continue;
     const cls = parseLuaClassroom(result);
-    return teacherClassSummary(cls);
+    return teacherClassSummary(cls, true);
   }
   throw new Error('CLASSROOM_CODE_UNAVAILABLE');
 };
@@ -379,7 +453,14 @@ export const rotateClassroomCode = async (session, classId) => {
     );
     if (result === 'CLASSROOM_CODE_COLLISION' || result === 'CLASSROOM_CODE_CHANGED') continue;
     const cls = parseLuaClassroom(result);
-    return { id: cls.id, code: cls.code, joinPath: `/classroom/?join=${cls.code}`, updatedAt: cls.updatedAt };
+    return {
+      id: cls.id,
+      code: cls.code,
+      codeExpired: false,
+      codeExpiresAt: cls.codeExpiresAt || null,
+      joinPath: `/classroom/?join=${cls.code}`,
+      updatedAt: cls.updatedAt
+    };
   }
   throw new Error('CLASSROOM_CODE_UNAVAILABLE');
 };
@@ -394,14 +475,21 @@ export const joinClassroom = async (session, body = {}) => {
   const classId = await redis('GET', classroomCodeKey(code));
   if (!classId || !classroomIdPattern.test(String(classId))) throw new Error('CLASSROOM_CODE_INVALID');
 
-  const result = await guardedEval(
-    CLASSROOM_JOIN_LUA,
-    [classroomKey(String(classId)), learnerClassesKey(learnerId)],
-    [code, learnerId, nickname, CLASSROOM_TTL, CLASSROOM_MAX_APPROVED, CLASSROOM_MAX_PENDING, CLASSROOM_MAX_LEARNER_CLASSES],
-    learnerId
-  );
-  const cls = parseLuaClassroom(result);
-  return learnerClassView(cls, learnerId);
+  const newMemberId = randomBytes(12).toString('hex');
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const existingIds = await readIdSet(learnerClassesKey(learnerId));
+    const keys = [classroomKey(String(classId)), learnerClassesKey(learnerId), ...existingIds.map(classroomKey)];
+    const result = await guardedEval(
+      CLASSROOM_JOIN_LUA,
+      keys,
+      [code, learnerId, nickname, newMemberId, CLASSROOM_TTL, CLASSROOM_MAX_APPROVED, CLASSROOM_MAX_PENDING, CLASSROOM_MAX_LEARNER_CLASSES, JSON.stringify(existingIds)],
+      learnerId
+    );
+    if (result === 'CLASSROOM_CHANGED') continue;
+    const cls = parseLuaClassroom(result);
+    return learnerClassView(cls, learnerId);
+  }
+  throw new Error('CLASSROOM_CHANGED');
 };
 
 export const leaveClassroom = async (session, classId) => {
@@ -417,19 +505,34 @@ export const leaveClassroom = async (session, classId) => {
   return { id: classId, left: true };
 };
 
-export const reviewLearner = async (session, classId, learnerId, decision) => {
+export const reviewLearner = async (session, classId, memberId, decision) => {
   const teacherId = requirePasskeyTeacher(session);
-  if (typeof learnerId !== 'string' || !learnerId || learnerId.length > 64) throw new Error('INVALID_REQUEST');
+  if (!memberIdPattern.test(String(memberId || ''))) throw new Error('INVALID_REQUEST');
   if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
 
-  const result = await guardedEval(
-    CLASSROOM_REVIEW_LUA,
-    [classroomKey(classId), learnerClassesKey(learnerId)],
-    [teacherId, learnerId, decision, CLASSROOM_TTL, CLASSROOM_CLOSED_TTL, CLASSROOM_MAX_APPROVED],
-    teacherId
-  );
-  if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
-  return { id: classId, learnerId, status: decision === 'approve' ? 'approved' : decision === 'deny' ? 'denied' : 'removed' };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const current = await loadClassroom(classId);
+    if (current.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
+    const idx = memberIndexOf(current);
+    let expectedLearnerId = idx[memberId] || '';
+    if (!expectedLearnerId) {
+      for (const [lid, m] of Object.entries(membersOf(current))) {
+        if (m && m.memberId === memberId) { expectedLearnerId = lid; break; }
+      }
+    }
+    if (!expectedLearnerId) throw new Error('CLASSROOM_MEMBER_NOT_FOUND');
+
+    const result = await guardedEval(
+      CLASSROOM_REVIEW_LUA,
+      [classroomKey(classId), learnerClassesKey(expectedLearnerId)],
+      [teacherId, memberId, expectedLearnerId, decision, CLASSROOM_TTL, CLASSROOM_CLOSED_TTL, CLASSROOM_MAX_APPROVED],
+      teacherId
+    );
+    if (result === 'CLASSROOM_CHANGED') continue;
+    if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
+    return { id: classId, memberId, status: decision === 'approve' ? 'approved' : decision === 'deny' ? 'denied' : 'removed' };
+  }
+  throw new Error('CLASSROOM_CHANGED');
 };
 
 export const closeClassroom = async (session, classId) => {
@@ -451,49 +554,95 @@ export const closeClassroom = async (session, classId) => {
     );
     if (result === 'CLASSROOM_CODE_CHANGED') continue;
     const cls = parseLuaClassroom(result);
-    return teacherClassSummary(cls);
+    return teacherClassSummary(cls, false);
   }
   throw new Error('CLASSROOM_CHANGED');
 };
 
-export const deleteClassroom = async (session, classId) => {
-  const teacherId = requirePasskeyTeacher(session);
-  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
-
+const runDeleteClassroom = async (teacherId, classId, useGuard) => {
   for (let attempt = 0; attempt < 6; attempt++) {
-    const current = await loadClassroom(classId);
-    if (current.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
+    const raw = await redis('GET', classroomKey(classId));
+    const current = parseStoredJson(raw);
+    if (!current || current.schema !== 1 || current.id !== classId) {
+      if (useGuard) throw new Error('CLASSROOM_NOT_FOUND');
+      return;
+    }
+    if (current.teacherId !== teacherId) {
+      if (useGuard) throw new Error('CLASSROOM_FORBIDDEN');
+      return;
+    }
     const expectedCode = String(current.code || '');
     const memberIds = Object.keys(membersOf(current));
     const keys = [classroomKey(classId), teacherClassesKey(teacherId)];
     if (expectedCode) keys.push(classroomCodeKey(expectedCode));
     for (const memberId of memberIds) keys.push(learnerClassesKey(memberId));
+    const args = [teacherId, expectedCode, JSON.stringify(memberIds)];
 
-    const result = await guardedEval(
-      CLASSROOM_DELETE_LUA,
-      keys,
-      [teacherId, expectedCode, JSON.stringify(memberIds)],
-      teacherId
-    );
+    const result = useGuard
+      ? await guardedEval(CLASSROOM_DELETE_LUA, keys, args, teacherId)
+      : await redis('EVAL', CLASSROOM_DELETE_LUA, keys.length, ...keys, ...args);
     if (result === 'CLASSROOM_CHANGED') continue;
+    if (result === 'CLASSROOM_NOT_FOUND' && !useGuard) return;
     if (result !== 'OK') throw new Error(result || 'CLASSROOM_NOT_FOUND');
-    return { id: classId, deleted: true };
+    return;
   }
-  throw new Error('CLASSROOM_CHANGED');
+  if (useGuard) throw new Error('CLASSROOM_CHANGED');
 };
 
-const teacherClassSummary = (cls) => ({
-  id: cls.id,
-  name: cls.name,
-  status: cls.status,
-  code: cls.status === 'open' ? cls.code : '',
-  joinPath: cls.status === 'open' && cls.code ? `/classroom/?join=${cls.code}` : '',
-  activities: cls.activities || CLASSROOM_ACTIVITIES.map(a => a.id),
-  approvedCount: activeMembersOf(cls, 'approved').length,
-  pendingCount: activeMembersOf(cls, 'pending').length,
-  createdAt: cls.createdAt,
-  closedAt: cls.closedAt || null
-});
+export const deleteClassroom = async (session, classId) => {
+  const teacherId = requirePasskeyTeacher(session);
+  if (!classroomIdPattern.test(String(classId || ''))) throw new Error('CLASSROOM_NOT_FOUND');
+  await runDeleteClassroom(teacherId, classId, true);
+  return { id: classId, deleted: true };
+};
+
+// Called by account-deletion.js after a player's tombstone is committed.
+export const purgeDeletedAccountClassrooms = async (playerId, teacherClassIds = [], learnerClassIds = []) => {
+  for (const classId of teacherClassIds) {
+    if (classroomIdPattern.test(String(classId || ''))) {
+      await runDeleteClassroom(playerId, String(classId), false);
+    }
+  }
+  for (const classId of learnerClassIds) {
+    if (classroomIdPattern.test(String(classId || ''))) {
+      await redis(
+        'EVAL',
+        CLASSROOM_LEAVE_LUA,
+        2,
+        classroomKey(String(classId)),
+        learnerClassesKey(playerId),
+        playerId,
+        CLASSROOM_TTL,
+        CLASSROOM_CLOSED_TTL
+      );
+    }
+  }
+};
+
+const isCodeActive = (cls, codeExists) => {
+  if (cls.status !== 'open' || !cls.code) return false;
+  if (codeExists === false) return false;
+  if (Number.isFinite(cls.codeExpiresAt) && cls.codeExpiresAt <= Date.now()) return false;
+  return true;
+};
+
+const teacherClassSummary = (cls, codeExists = true) => {
+  const active = isCodeActive(cls, codeExists);
+  return {
+    id: cls.id,
+    name: cls.name,
+    status: cls.status,
+    code: active ? cls.code : '',
+    codeExpired: cls.status === 'open' && !active,
+    codeExpiresAt: cls.status === 'open' ? (cls.codeExpiresAt || null) : null,
+    joinPath: active ? `/classroom/?join=${cls.code}` : '',
+    activities: cls.activities || CLASSROOM_ACTIVITIES.map(a => a.id),
+    approvedCount: activeMembersOf(cls, 'approved').length,
+    pendingCount: activeMembersOf(cls, 'pending').length,
+    createdAt: cls.createdAt,
+    closedAt: cls.closedAt || null
+  };
+};
 
 const learnerClassView = (cls, learnerId) => {
   const member = membersOf(cls)[learnerId];
@@ -561,7 +710,7 @@ const buildLearnerSignal = async (learnerId, member) => {
     .map(t => ({ id: t.id, name: studyTopics.find(st => st.id === t.id)?.name || t.id, review: t.review }));
 
   return {
-    learnerId,
+    memberId: member.memberId,
     nickname: member.nickname,
     approvedAt: member.approvedAt || null,
     lastActiveAt: lastActiveAt || null,
@@ -593,8 +742,12 @@ export const teacherDashboard = async (session, classId) => {
   const cls = await loadClassroom(classId);
   if (cls.teacherId !== teacherId) throw new Error('CLASSROOM_FORBIDDEN');
 
+  const codeExists = cls.status === 'open' && cls.code
+    ? Boolean(await redis('GET', classroomCodeKey(cls.code)))
+    : false;
+
   const pending = activeMembersOf(cls, 'pending')
-    .map(([learnerId, m]) => ({ learnerId, nickname: m.nickname, requestedAt: m.requestedAt }))
+    .map(([, m]) => ({ memberId: m.memberId, nickname: m.nickname, requestedAt: m.requestedAt }))
     .sort((a, b) => a.requestedAt - b.requestedAt);
 
   const approvedEntries = activeMembersOf(cls, 'approved');
@@ -613,7 +766,7 @@ export const teacherDashboard = async (session, classId) => {
   const hardTopics = [...topicMap.values()].sort((a, b) => b.learnersStuck - a.learnersStuck || b.reviewConcepts - a.reviewConcepts);
 
   return {
-    classroom: teacherClassSummary(cls),
+    classroom: teacherClassSummary(cls, codeExists),
     pending,
     learners,
     stuckCount: learners.filter(l => l.needsLook).length,
@@ -631,20 +784,25 @@ export const listMyClassrooms = async (session) => {
   const isPasskeyTeacher = Boolean(session?.passkeyEpoch);
   const teacherClasses = [];
   if (isPasskeyTeacher) {
-    const ids = (await redis('SMEMBERS', teacherClassesKey(id))) || [];
-    if (Array.isArray(ids) && ids.length) {
+    const ids = await readIdSet(teacherClassesKey(id));
+    if (ids.length) {
       const records = await pipeline(ids.map(cid => ['GET', classroomKey(cid)]));
-      for (let i = 0; i < ids.length; i++) {
-        const cls = parseStoredJson(records[i]);
-        if (cls && cls.teacherId === id) teacherClasses.push(teacherClassSummary(cls));
+      const owned = records.map(parseStoredJson).filter(cls => cls && cls.teacherId === id);
+      const codeChecks = owned.length
+        ? await pipeline(owned.map(cls => cls.status === 'open' && cls.code ? ['EXISTS', classroomCodeKey(cls.code)] : ['EXISTS', classroomKey(cls.id)]))
+        : [];
+      for (let i = 0; i < owned.length; i++) {
+        const cls = owned[i];
+        const codeExists = cls.status === 'open' && cls.code ? Number(codeChecks[i]) === 1 : false;
+        teacherClasses.push(teacherClassSummary(cls, codeExists));
       }
     }
     teacherClasses.sort((a, b) => b.createdAt - a.createdAt);
   }
 
   const learnerClasses = [];
-  const learnerIds = (await redis('SMEMBERS', learnerClassesKey(id))) || [];
-  if (Array.isArray(learnerIds) && learnerIds.length) {
+  const learnerIds = await readIdSet(learnerClassesKey(id));
+  if (learnerIds.length) {
     const records = await pipeline(learnerIds.map(cid => ['GET', classroomKey(cid)]));
     for (let i = 0; i < learnerIds.length; i++) {
       const cls = parseStoredJson(records[i]);

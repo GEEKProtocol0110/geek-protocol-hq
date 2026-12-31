@@ -1,4 +1,5 @@
 import {
+  classroomCodePattern,
   closeClassroom,
   createClassroom,
   deleteClassroom,
@@ -20,7 +21,6 @@ import {
 import { rateLimit } from './redis.js';
 import { trustedRequestOrigin } from './request-origin.js';
 import { playerIdFor, readSession, requireSession } from './session.js';
-
 
 const assertAllowedKeys = (body, allowed) => {
   const keys = Object.keys(body || {});
@@ -58,7 +58,7 @@ export default async function handler(req, res) {
       return sendJson(res, 403, { ok: false, error: 'Open Classroom Mode on this site before making changes.' });
     }
     const contentType = String(req.headers?.['content-type'] || '');
-    if (contentType && !/^application\/json(?:\s*;|$)/i.test(contentType)) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
       return sendJson(res, 400, { ok: false, error: 'Send a JSON classroom request.' });
     }
   }
@@ -98,31 +98,50 @@ export default async function handler(req, res) {
       return sendJson(res, 201, { ok: true, classroom });
     }
     if (action === 'rotateCode') {
+      assertAllowedKeys(body, ['action', 'classId']);
       await rateLimit('classroom-rotate', playerId, 20, 3600);
       const rotated = await rotateClassroomCode(session, body.classId);
       return sendJson(res, 200, { ok: true, classroom: rotated });
     }
     if (action === 'join') {
       assertAllowedKeys(body, ['action', 'code', 'nickname', 'ageConfirmed']);
-      await rateLimit('classroom-join-ip', clientAddressFingerprint(req), 15, 600);
+      const addr = clientAddressFingerprint(req);
+      // School NAT friendly IP budget (supports a 40+ learner class on one Wi-Fi),
+      // paired with tight per-session, per-code, and invalid-code-per-IP limits.
+      await rateLimit('classroom-join-ip', addr, 60, 600);
       await rateLimit('classroom-join-session', playerId, 10, 600);
-      const membership = await joinClassroom(session, body);
-      return sendJson(res, 200, { ok: true, membership });
+      const normalizedCode = String(body.code || '').trim().toUpperCase();
+      if (classroomCodePattern.test(normalizedCode)) {
+        await rateLimit('classroom-join-code', normalizedCode, 80, 600);
+      }
+      try {
+        const membership = await joinClassroom(session, body);
+        return sendJson(res, 200, { ok: true, membership });
+      } catch (err) {
+        if (err?.message === 'CLASSROOM_CODE_INVALID') {
+          await rateLimit('classroom-join-invalid-ip', addr, 15, 600);
+        }
+        throw err;
+      }
     }
     if (action === 'leave') {
+      assertAllowedKeys(body, ['action', 'classId']);
       const result = await leaveClassroom(session, body.classId);
       return sendJson(res, 200, { ok: true, ...result });
     }
     if (action === 'approve' || action === 'deny' || action === 'removeLearner') {
+      assertAllowedKeys(body, ['action', 'classId', 'memberId']);
       const decision = action === 'approve' ? 'approve' : action === 'deny' ? 'deny' : 'remove';
-      const result = await reviewLearner(session, body.classId, body.learnerId, decision);
+      const result = await reviewLearner(session, body.classId, body.memberId, decision);
       return sendJson(res, 200, { ok: true, ...result });
     }
     if (action === 'close') {
+      assertAllowedKeys(body, ['action', 'classId']);
       const classroom = await closeClassroom(session, body.classId);
       return sendJson(res, 200, { ok: true, classroom });
     }
     if (action === 'delete') {
+      assertAllowedKeys(body, ['action', 'classId']);
       const result = await deleteClassroom(session, body.classId);
       return sendJson(res, 200, { ok: true, ...result });
     }

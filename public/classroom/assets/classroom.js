@@ -108,7 +108,7 @@ const renderTeacherClasses = () => {
     );
     const meta = el('p', {
       className: 'muted',
-      text: `${cls.approvedCount} approved · ${cls.pendingCount} pending${cls.code ? ` · Code ${cls.code}` : ''}`
+      text: `${cls.approvedCount} approved · ${cls.pendingCount} pending${cls.code ? ` · Code ${cls.code}` : cls.codeExpired ? ' · Code expired' : ''}`
     });
     const actions = el('div', { className: 'actions' });
     const openBtn = el('button', { className: 'secondary', text: 'Open dashboard', attrs: { type: 'button' } });
@@ -136,8 +136,11 @@ const renderDashboard = () => {
   const codeBox = $('[data-code-box]');
   codeBox.hidden = cls.status !== 'open';
   if (cls.status === 'open') {
-    $('[data-dash-code]').textContent = cls.code;
-    $('[data-dash-link]').value = `${location.origin}${cls.joinPath}`;
+    const expired = Boolean(cls.codeExpired || !cls.code);
+    $('[data-dash-code]').textContent = expired ? 'Expired — rotate for a new code' : cls.code;
+    $('[data-dash-link]').value = expired ? '' : `${location.origin}${cls.joinPath}`;
+    $('[data-copy-code]').disabled = expired;
+    $('[data-copy-link]').disabled = expired;
   }
 
   $('[data-stat-approved]').textContent = String(dash.learners.length);
@@ -166,9 +169,9 @@ const renderDashboard = () => {
     row.append(el('strong', { text: item.nickname }));
     const actions = el('div', { className: 'actions' });
     const approveBtn = el('button', { className: 'primary', text: 'Approve', attrs: { type: 'button' } });
-    approveBtn.addEventListener('click', () => handleReview(cls.id, item.learnerId, 'approve', item.nickname));
+    approveBtn.addEventListener('click', () => handleReview(cls.id, item.memberId, 'approve', item.nickname));
     const denyBtn = el('button', { className: 'secondary', text: 'Deny', attrs: { type: 'button' } });
-    denyBtn.addEventListener('click', () => handleReview(cls.id, item.learnerId, 'deny', item.nickname));
+    denyBtn.addEventListener('click', () => handleReview(cls.id, item.memberId, 'deny', item.nickname));
     actions.append(approveBtn, denyBtn);
     row.append(actions);
     pendingList.append(row);
@@ -212,7 +215,7 @@ const renderDashboard = () => {
 
     const actions = el('div', { className: 'actions' });
     const removeBtn = el('button', { className: 'secondary', text: 'Remove from class', attrs: { type: 'button' } });
-    removeBtn.addEventListener('click', () => handleReview(cls.id, learner.learnerId, 'removeLearner', learner.nickname));
+    removeBtn.addEventListener('click', () => handleReview(cls.id, learner.memberId, 'removeLearner', learner.nickname));
     actions.append(removeBtn);
     card.append(actions);
     learnersList.append(card);
@@ -279,9 +282,9 @@ const loadDashboard = async (classId) => {
   }
 };
 
-const handleReview = async (classId, learnerId, action, nickname) => {
+const handleReview = async (classId, memberId, action, nickname) => {
   try {
-    await apiPost({ action, classId, learnerId });
+    await apiPost({ action, classId, memberId });
     const label = action === 'approve' ? 'Approved' : action === 'deny' ? 'Denied' : 'Removed';
     setStatus(`${label} ${nickname}.`);
     await refreshOverview();
