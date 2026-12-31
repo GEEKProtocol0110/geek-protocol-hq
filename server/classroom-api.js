@@ -18,7 +18,7 @@ import {
   sendJson,
   setApiHeaders
 } from './http.js';
-import { rateLimit } from './redis.js';
+import { rateLimit, redis } from './redis.js';
 import { trustedRequestOrigin } from './request-origin.js';
 import { playerIdFor, readSession, requireSession } from './session.js';
 
@@ -114,11 +114,13 @@ export default async function handler(req, res) {
       if (classroomCodePattern.test(normalizedCode)) {
         await rateLimit('classroom-join-code', normalizedCode, 80, 600);
       }
+      const invalidCount = Number((await redis('GET', `geek:rate:classroom-join-invalid-ip:${addr}`)) || 0);
+      if (invalidCount >= 15) throw new Error('RATE_LIMITED');
       try {
         const membership = await joinClassroom(session, body);
         return sendJson(res, 200, { ok: true, membership });
       } catch (err) {
-        if (err?.message === 'CLASSROOM_CODE_INVALID') {
+        if (err?.message === 'CLASSROOM_CODE_INVALID' || err?.message === 'CLASSROOM_NOT_FOUND') {
           await rateLimit('classroom-join-invalid-ip', addr, 15, 600);
         }
         throw err;

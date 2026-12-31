@@ -32,6 +32,7 @@ import {
 
 const fixture = await redisFixture();
 const originalFetch = globalThis.fetch;
+let beforeRedisCommand = null;
 
 process.env.UPSTASH_REDIS_REST_URL = 'https://redis.classroom.test';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'synthetic-classroom-fixture';
@@ -40,6 +41,7 @@ process.env.AUDIT_LOG_SECRET = 'synthetic-classroom-audit-key-32-chars';
 globalThis.fetch = async (url, options) => {
   assert.match(String(url), /^https:\/\/redis\.classroom\.test/);
   const values = JSON.parse(options.body);
+  if (beforeRedisCommand) await beforeRedisCommand(values);
   let payload;
   if (String(url).endsWith('/multi-exec')) {
     payload = (await fixture.commands([['MULTI'], ...values, ['EXEC']])).at(-1).map(result => ({ result }));
@@ -57,6 +59,7 @@ after(async () => {
 });
 
 beforeEach(async () => {
+  beforeRedisCommand = null;
   await fixture.command('FLUSHDB');
 });
 
@@ -624,4 +627,63 @@ test('classroom UI follows strict CSP, safe DOM rendering, and copy boundaries',
   ]) {
     assert.doesNotMatch(allPublic, forbidden, `Forbidden copy in public classroom files: ${forbidden}`);
   }
+});
+
+test('account deletion still clears session cookie and succeeds if classroom cleanup fails', async () => {
+  const teacher = await createPasskeyAccount('Teacher PurgeErr', '198.51.100.75');
+  const learner = await createGuestSession('Learner PurgeErr', '198.51.100.76');
+  const cls = (await callPost(teacher.cookie, { action: 'create', name: 'Purge Fail Class' })).body.classroom;
+  assert.equal((await callPost(learner.cookie, { action: 'join', code: cls.code, nickname: 'Seat P', ageConfirmed: true }, { 'x-forwarded-for': '198.51.100.76' })).statusCode, 200);
+
+  // Simulate Redis failure specifically during post-tombstone classroom cleanup
+  beforeRedisCommand = (values) => {
+    if (values[0] === 'EVAL' && String(values[1] || '').includes('-- geek-classroom-leave-v2')) {
+      throw new Error('REDIS_UNAVAILABLE');
+    }
+  };
+
+  const delRes = response();
+  await passkeysHandler({
+    method: 'POST',
+    body: { action: 'delete-account', confirm: 'DELETE' },
+    query: {},
+    headers: { cookie: learner.cookie, host: 'www.geekprotocol.xyz', origin: 'https://www.geekprotocol.xyz', 'user-agent': 'classroom-test-agent' }
+  }, delRes);
+
+  assert.equal(delRes.statusCode, 200);
+  assert.equal(delRes.body.deleted, true);
+  assert.match(delRes.headers['Set-Cookie'], /^geek_session=; Max-Age=0;/);
+  assert.equal(await fixture.command('EXISTS', `geek:player-deleted:v1:${learner.playerId}`), 1);
+});
+
+test('invalid-code IP limiter blocks further lookups once exhausted even across rotated sessions', async () => {
+  const teacher = await createPasskeyAccount('Teacher Brute', '198.51.100.80');
+  const cls = (await callPost(teacher.cookie, { action: 'create', name: 'Protected Class' })).body.classroom;
+  const attackerIp = '198.51.100.200';
+
+  // Exhaust 15 invalid-code attempts across 3 separate guest sessions on the same IP
+  for (let s = 0; s < 3; s++) {
+    const guest = await createGuestSession(`Attacker ${s}`, attackerIp);
+    for (let i = 0; i < 5; i++) {
+      const r = await callPost(
+        guest.cookie,
+        { action: 'join', code: 'CLASS-ZZZZZZ', nickname: 'Guess', ageConfirmed: true },
+        { 'x-forwarded-for': attackerIp }
+      );
+      assert.equal(r.statusCode, 404);
+    }
+  }
+
+  // 16th attempt from a brand-new session on that IP is blocked BEFORE lookup even with the real code
+  const freshGuest = await createGuestSession('Attacker Fresh', attackerIp);
+  const blocked = await callPost(
+    freshGuest.cookie,
+    { action: 'join', code: cls.code, nickname: 'Blocked', ageConfirmed: true },
+    { 'x-forwarded-for': attackerIp }
+  );
+  assert.equal(blocked.statusCode, 429);
+
+  // Confirm no lookup/join succeeded on the real class
+  const dash = await callGet(teacher.cookie, { classId: cls.id });
+  assert.equal(dash.body.dashboard.pending.length, 0);
 });

@@ -130,7 +130,12 @@ export const deleteAccount = async (res, session, body = {}) => {
     passkeyRaw || '', identityRaw || '', owned.length, bound.length, boards.length);
   if (result === 'DELETED') throw new Error('SESSION_REQUIRED');
   if (result !== 'OK') throw new Error('ACCOUNT_DELETE_CHANGED');
-  await purgeDeletedAccountClassrooms(playerId, teacherClassIds, learnerClassIds);
-  res.setHeader('Set-Cookie', 'geek_session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
+  try {
+    await purgeDeletedAccountClassrooms(playerId, teacherClassIds, learnerClassIds);
+  } catch (error) {
+    console.error('Classroom cleanup failed after account deletion:', error?.message || 'UNKNOWN');
+  } finally {
+    res.setHeader('Set-Cookie', 'geek_session=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
+  }
   return { deleted: true };
 };
