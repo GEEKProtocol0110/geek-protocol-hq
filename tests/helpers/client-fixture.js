@@ -12,6 +12,7 @@ export const clientFixture = (fetch, extra = {}) => {
       return matches(el, selector.slice(split + 1)) && Boolean(el.closest(selector.slice(0, split)));
     }
     if (selector.startsWith('#')) return el.id === selector.slice(1);
+    if (selector.startsWith('.')) return String(el.className || '').split(/\s+/).includes(selector.slice(1));
     if (selector.startsWith('[')) {
       const [, name, value] = selector.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/) || [];
       const actual = name?.startsWith('data-') ? el.dataset[dataKey(name)] : name === 'value' ? el.value : el.attributes.get(name);

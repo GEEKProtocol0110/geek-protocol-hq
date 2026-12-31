@@ -2,7 +2,7 @@
 
 Generated from the maintained JSON by `npm run continuity:write`. Update the source record, then regenerate. [Start Here](../../START-HERE.md).
 
-Record date: 2026-12-08. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
+Record date: 2026-12-30. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-protocol-hq](https://github.com/GEEKProtocol0110/geek-protocol-hq).
 
 ## Last verified product release
 
@@ -25,9 +25,9 @@ Record date: 2026-12-08. **Public Alpha**. Canonical: [GEEKProtocol0110/geek-pro
 
 ## Current work and pickup
 
-**BANK-010: source-candidate.** Clarify manual topic filing overlaps and extend classifications from 32 to 83; first wallet topic reaches the proposed 20-concept capacity threshold with filters still off.
+**LEARN-001: source-candidate.** Suggest follow-up practice from existing private Study feedback and explain next steps.
 
-Next task: **BANK-010**. Review the version 1.1 ledger and exact-head CI; prioritize source-qualified beginner wallet concepts (current mix 3 easy, 7 medium, 10 hard) before a topic Practice candidate. MFA, private-ranked and economic holds remain separate.
+Next task: **LEARN-001**. Review the due-practice candidate and exact-head checks; retain BANK-009/BANK-010 content work, remote A.C.E. pause, pilot prerequisites and existing economic/private-ranked holds.
 
 ## Holds
 

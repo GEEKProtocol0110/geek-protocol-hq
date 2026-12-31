@@ -1,6 +1,7 @@
 import { loadQuestionBank, shuffleOptions } from './questions.js';
 import { guidedLessons } from './study-lessons.js';
 import { technologyTopics, technologyLessons } from './study-technology.js';
+import { studyReview } from './study-review.js';
 
 export const studyLevels = [
   { id: 'foundations', name: 'Foundations', tier: 'easy', description: 'Start with names, terms, and basic safety.' },
@@ -43,11 +44,14 @@ export const studyCatalog = () => catalog ||= ({
   })
 });
 
-export const pickStudyQuestions = (topicId, levelId = 'mixed', records = {}, review = false) => {
+export const pickStudyQuestions = (topicId, levelId = 'mixed', records = {}, review = false, reviewDue = false, now = Date.now()) => {
   const topic = studyTopics.find(t => t.id === topicId);
   const level = studyLevels.find(l => l.id === levelId);
-  if (!topic || !level) throw new Error('INVALID_REQUEST');
-  const pool = studyBank().filter(q => q.topic === topic.category && (review || !level.tier || q.difficulty === level.tier));
+  if (!topic || !level || (review && reviewDue)) throw new Error('INVALID_REQUEST');
+  const pool = studyBank().filter(q => q.topic === topic.category && (review || reviewDue || !level.tier || q.difficulty === level.tier));
+  if (reviewDue) return pool.filter(q => studyReview(records[q.conceptId], now).due)
+    .sort((a, b) => studyReview(records[a.conceptId], now).nextReviewAt - studyReview(records[b.conceptId], now).nextReviewAt || a.id.localeCompare(b.id))
+    .slice(0, 5).map(q => q.id);
   if (review) return pool.filter(q => records[q.conceptId]?.lastCorrect === false).sort((a, b) => records[a.conceptId].lastAnsweredAt - records[b.conceptId].lastAnsweredAt).slice(0, 5).map(q => q.id);
   // Cover unseen concepts first, then revisit mistakes, then rotate practiced ones.
   const priority = q => !records[q.conceptId] ? 0 : records[q.conceptId].lastCorrect === false ? 1 : 2;

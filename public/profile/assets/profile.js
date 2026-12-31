@@ -33,17 +33,17 @@
       setText('[data-study-review]', progress.review);
       setText('[data-study-confidence]', progress.confidence);
       $('[data-study-totals]').hidden = false;
-      setText('[data-study-note]', progress.explored ? 'Your saved practice feedback helps you choose what to revisit.' : 'Begin with one lesson and a few untimed questions. Your feedback will appear here.');
+      setText('[data-study-note]', progress.explored ? progress.next.reason || 'Your saved practice feedback helps you choose what to revisit.' : 'Begin with one lesson and a few untimed questions. Your feedback will appear here.');
       const next = $('[data-study-next]');
-      next.href = `../study/?${new URLSearchParams({ topic: progress.next.topic, ...(!progress.explored ? { level: 'foundations' } : {}), ...(progress.next.review ? { review: '1' } : {}) })}`;
-      next.textContent = progress.explored ? `${progress.next.review ? 'Review' : 'Continue'}: ${progress.next.name} →` : 'Start your first lesson →';
+      next.href = `../study/?${new URLSearchParams({ topic: progress.next.topic, ...(!progress.explored ? { level: 'foundations' } : {}), ...(progress.next.review ? { review: '1' } : progress.next.reviewDue ? { review: 'due' } : {}) })}`;
+      next.textContent = progress.explored ? `${progress.next.review ? 'Review mistakes' : progress.next.reviewDue ? 'Review due' : 'Continue'}: ${progress.next.name} →` : 'Start your first lesson →';
       next.hidden = false; button.hidden = true;
       const names = { origins: 'Where Kaspa began', blockdag: 'Blocks, graphs & agreement', mining: 'Mining & network security', emission: 'KAS & the emission schedule', wallets: 'Wallets & safe signatures', tokens: 'Tokens & indexers', ecosystem: 'Nodes & builder tools', fundamentals: 'Keys, fees & finality' };
       $('[data-study-topics]').replaceChildren(...progress.topics.map(topic => {
         const card = document.createElement('a');
-        card.href = `../study/?${new URLSearchParams({ topic: topic.id, ...(topic.review ? { review: '1' } : {}) })}`;
+        card.href = `../study/?${new URLSearchParams({ topic: topic.id, ...(topic.review ? { review: '1' } : topic.due ? { review: 'due' } : {}) })}`;
         const title = document.createElement('strong'); title.textContent = names[topic.id] || topic.id;
-        const note = document.createElement('span'); note.textContent = `${topic.explored} / ${topic.total} explored${topic.review ? ` · ${topic.review} to review` : ''}`;
+        const note = document.createElement('span'); note.textContent = `${topic.explored} / ${topic.total} explored${topic.review ? ` · ${topic.review} saved mistakes` : ''}${topic.due ? ` · ${topic.due} due` : ''}`;
         card.append(title, note); return card;
       }));
     } catch (error) {

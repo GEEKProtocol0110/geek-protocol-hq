@@ -16,7 +16,7 @@ Study is selected explicitly by `service=study` on the existing ranked function.
 
 | Action | Required input | Behavior |
 | --- | --- | --- |
-| `start` | `topic`; optional `level`, `practiceRunId`, or boolean `review` | Creates up to five level-selected questions, exact missed concepts from an owned complete run, or saved mistakes. Review and practiceRunId cannot be combined. Omitted level defaults to mixed for API compatibility |
+| `start` | `topic`; optional `level`, `practiceRunId`, boolean `review`, or boolean `reviewDue` | Creates up to five level-selected questions, exact missed concepts from an owned complete run, saved mistakes, or due practice concepts. The three review selectors are mutually exclusive. Omitted level defaults to mixed for API compatibility |
 | `progress` | No player identifier accepted | Returns only the authenticated player’s practice feedback |
 | `resume` | `runId` | Returns the current question or committed review |
 | `answer` | `runId`, `questionToken`, numeric `selectedIndex` (0–3) | Atomically commits one answer and returns feedback |
@@ -37,6 +37,16 @@ A latest incorrect answer marks **Review**. A latest correct answer marks **Prac
 Progress uses the resolved server player identity. It survives recovery for a linked player, while guest access depends on retaining the browser session. An unfinished run remains bound to its original session even when progress is available to the recovered identity. Run expiry does not delete feedback. Saved review reads only the caller’s latest mistakes and does not depend on an old run being present. Public responses expose no answer keys or last-run identifiers.
 
 The totals describe practice coverage and next steps, not a credential, validated assessment, or reward eligibility. Historical completed runs are not backfilled into the new progress records.
+
+### Suggested follow-up reviews (LEARN-001 candidate)
+
+Progress computes an optional review suggestion from the existing latest correct-answer time and separate-run streak. After one correct run, suggest another check after one day; after two, three days; after three or more, seven days. These are fixed elapsed 24-hour gaps and a provisional practice heuristic, not validated retention measures or a claim that this spacing is optimal. Incorrect, missing, invalid or future timestamps do not enter the due list. Mistakes retain their existing separate review path.
+
+No new concept-progress field or tutoring history is saved. The short-lived run record carries an additive due-review mode marker. Progress reads expose `nextReviewAt` and `due` per practiced concept, a `due` total per topic and overall, plus a plain-language `next.reason`. Existing confidence stages and counts retain their meaning. Recommendations prioritize saved mistakes, then a topic with due practice, then unvisited coverage. Ordinary level-selected practice retains unseen-first behavior.
+
+An explicit `reviewDue: true` start selects only the caller's previously correct, currently due concepts in the chosen topic, oldest suggested review first, up to five. It uses mixed difficulty so an earlier level choice cannot hide a due concept. An empty due pool returns HTTP 400 with `STUDY_REVIEW_EMPTY` and a reload-progress/ordinary-practice next step. The browser lets learners choose ordinary practice instead. Due runs carry `reviewDue: true` and use the existing session ownership, answer privacy, atomic save, retry and deletion guards. They are practice, not independent assessments. Merely starting or reading a review does not refresh progress retention; a newly committed answer reschedules its suggestion using the existing record update.
+
+Study and Progress explain the suggestion and offer a deliberate review action. A `?topic=...&review=due` link selects the lesson and focuses the available due-review control; it does not start a run, resume an unrelated browser hint or answer anything automatically. No new analytics event, model call, notification, public learner record or monetary flow is introduced. See [the candidate review record](STUDY-REVIEW-SUGGESTIONS.md).
 
 ## Browser notes and limits
 

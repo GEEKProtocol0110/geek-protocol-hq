@@ -453,3 +453,13 @@ Preserve the eight main categories, 44 topic names/local IDs and first 32 decisi
 Basis: Founder December 8 asks to continue HQ work. This is a scoped follow-up to DR-044 and the overlap findings reported by Geek Bot on #225 December 3/4; the full off-repo proposal was not available, so this wording is a maintainer candidate for review rather than a claimed independently approved rule set.
 
 Evidence: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/TOPIC-REVIEW-2026-12-08.md](../../docs/TOPIC-REVIEW-2026-12-08.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json).
+
+## DR-046: Continue individualized learning through authored Study review suggestions
+
+**implementation-choice** · 2026-12-30.
+
+Implement optional due-practice suggestions and readable next steps using existing private Study records. Use provisional one-/three-/seven-day intervals without asserting measured retention. Preserve ordinary practice, saved mistakes, no-wallet learning and existing controls. DR-034/DR-041 remote tutor pause, ACE-001 model/budget prerequisites and all economic holds remain; no pilot recruitment or production release is implied.
+
+Basis: Founder December 30 describes individualized AI/device learning as the route to worldwide adoption, shares the future-of-learning memo and asks to keep going and continue after a concrete learning blueprint. This bounded authored-Study slice is a maintainer implementation choice within that direction, not a claim of unrestricted remote-AI activation approval.
+
+Evidence: [docs/STUDY-REVIEW-SUGGESTIONS.md](../../docs/STUDY-REVIEW-SUGGESTIONS.md), [docs/STUDY-PROTOCOL.md](../../docs/STUDY-PROTOCOL.md).
