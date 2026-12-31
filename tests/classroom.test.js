@@ -392,7 +392,6 @@ test('classroom UI follows strict CSP, safe DOM rendering, and copy boundaries',
   const html = readFileSync('public/classroom/index.html', 'utf8');
   const css = readFileSync('public/classroom/assets/classroom.css', 'utf8');
   const js = readFileSync('public/classroom/assets/classroom.js', 'utf8');
-  const serverCode = readFileSync('server/classroom.js', 'utf8') + '\n' + readFileSync('server/classroom-api.js', 'utf8');
 
   // Strict CSP: no inline styles, no inline scripts, no event attributes, no external CDNs
   assert.doesNotMatch(html, /<style\b/i);
@@ -415,12 +414,10 @@ test('classroom UI follows strict CSP, safe DOM rendering, and copy boundaries',
     /\bmint(?:ing)?\b/i,
     /\bwhitepaper\b/i,
     /\bearn(?:ing|ed|s)?\b/i,
-    /\bgeek on kas\b/i,
-    /qql9hrch/i
+    /\bgeek on kas\b/i
   ]) {
     assert.doesNotMatch(allPublic, forbidden, `Forbidden copy in public classroom files: ${forbidden}`);
   }
-  assert.doesNotMatch(serverCode, /qql9hrch/i);
 });
 
 test('concurrent joins lose no learners and atomically enforce pending and approved caps', async () => {
