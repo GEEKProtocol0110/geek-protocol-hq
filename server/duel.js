@@ -5,6 +5,7 @@ import { loadProfile } from './profile.js';
 import { deriveProgression } from './progression.js';
 import { questionById, selectRoundQuestionIds, shuffleOptions } from './questions.js';
 import { redis } from './redis.js';
+import { generateRoomCode } from './room-code.js';
 import { playerIdFor } from './session.js';
 
 export const DUEL_TTL = 3600;
@@ -162,8 +163,7 @@ export const createDuel = async (session, category, opponent = 'player', difficu
   const questions = await questionsFor(category);
   const visual = await visualFor(session);
   for (let attempt = 0; attempt < 6; attempt++) {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const code = `DUEL-${[...randomBytes(6)].map(n => alphabet[n % alphabet.length]).join('')}`;
+    const code = generateRoomCode('DUEL', 6);
     const now = await redisNow();
     const duel = { code, category, opponent, ...(opponent === 'ace' ? { difficulty, acePlans: acePlans(questions, difficulty) } : {}), id: randomBytes(16).toString('hex'), generation: 1, state: 'waiting', startsAt: 0, questionMs: 15_000, questions, serverNow: now,
       players: { [playerIdFor(session)]: { ...visual, slot: 1, score: 0, correct: 0, answers: {}, ready: false, rematch: false, left: false, lastSeen: now } } };

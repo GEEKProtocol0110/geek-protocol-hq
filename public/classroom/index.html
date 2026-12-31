@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+    <!-- site-metadata:start -->
+    <title>Classroom Mode — Geek Protocol</title>
+    <meta name="description" content="Create a free HQ classroom for ages 13+, share a short join code with no student email, and review Daily Signal, Study with A.C.E. and learning-path progress." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/app/giga-apple-touch.png" />
+    <link rel="icon" type="image/png" href="/assets/geek-protocol-logo-v2.png" />
+    <link rel="canonical" href="https://www.geekprotocol.xyz/classroom/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Geek Protocol" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Classroom Mode — Geek Protocol" />
+    <meta property="og:description" content="Create a free HQ classroom for ages 13+, share a short join code with no student email, and review Daily Signal, Study with A.C.E. and learning-path progress." />
+    <meta property="og:url" content="https://www.geekprotocol.xyz/classroom/" />
+    <meta property="og:image" content="https://www.geekprotocol.xyz/assets/share-default-v1.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Geek Protocol: Your first steps into Kaspa. GIGA, the gold robot mascot, beside the Kaspa emblem." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@geekonkas" />
+    <meta name="twitter:title" content="Classroom Mode — Geek Protocol" />
+    <meta name="twitter:description" content="Create a free HQ classroom for ages 13+, share a short join code with no student email, and review Daily Signal, Study with A.C.E. and learning-path progress." />
+    <meta name="twitter:image" content="https://www.geekprotocol.xyz/assets/share-default-v1.png" />
+    <meta name="twitter:image:alt" content="Geek Protocol: Your first steps into Kaspa. GIGA, the gold robot mascot, beside the Kaspa emblem." />
+    <!-- site-metadata:end -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./assets/classroom.css" />
+  <script type="module" src="./assets/classroom.js"></script>
+  <link rel="stylesheet" href="/assets/atmosphere.css" />
+  <link rel="stylesheet" href="/assets/space.css" />
+  <script defer src="/assets/site.js"></script>
+<link rel="stylesheet" href="/assets/site-finish.css"></head>
+<body>
+  <a class="skip-link" href="#classroom-main">Skip to Classroom Mode</a>
+  <header>
+    <a class="brand" href="../"><img src="../assets/geek-protocol-logo-v2.png" width="42" height="42" alt="" />GEEK<span>// CLASSROOM</span></a>
+    <nav aria-label="Classroom navigation">
+      <a href="../study/">Study</a>
+      <a href="../play/">Play</a>
+      <a href="../challenges/">Paths</a>
+      <a href="../profile/">My HQ</a>
+    </nav>
+  </header>
+  <main id="classroom-main">
+    <section class="intro">
+      <p class="eyebrow">HQ CLASSROOM MODE · AGES 13+ · MVP</p>
+      <h1>Teach together.<br /><em>See who is stuck.</em></h1>
+      <p>Create a free class with a short join code and no student email. Review Daily Signal results, Study with A.C.E. review concepts, and learning-path tiers on one phone-friendly screen.</p>
+      <div class="rules">
+        <span>AGES 13+ ONLY</span>
+        <span>NO EMAIL REQUIRED</span>
+        <span>TEACHER APPROVAL</span>
+        <span>MINIMAL DATA</span>
+      </div>
+    </section>
+
+    <div class="mode-tabs" role="tablist" aria-label="Classroom role">
+      <button type="button" role="tab" id="tab-teacher" aria-selected="true" aria-controls="panel-teacher" data-tab="teacher">Teacher</button>
+      <button type="button" role="tab" id="tab-learner" aria-selected="false" aria-controls="panel-learner" data-tab="learner">Learner</button>
+    </div>
+
+    <p class="status-banner" role="status" aria-live="polite" data-status></p>
+
+    <section id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher" data-panel="teacher">
+      <div class="card gate-card" data-teacher-gate hidden>
+        <h2>Passkey sign-in required for teachers</h2>
+        <p>Teachers sign in with an existing Geek passkey. No email address or separate teacher account is needed.</p>
+        <div class="actions">
+          <a class="button-link primary" href="../sign-in/">Sign in with a passkey</a>
+        </div>
+      </div>
+
+      <div class="teacher-workspace" data-teacher-workspace hidden>
+        <div class="two-col">
+          <section class="card" aria-labelledby="create-class-heading">
+            <h2 id="create-class-heading">Create a class</h2>
+            <p class="muted">Use a short class nickname such as Period 3 or Tuesday Study Group. Avoid real student names or contact details.</p>
+            <form data-create-form>
+              <label>
+                Class nickname (1–36 characters)
+                <input type="text" name="name" maxlength="36" required autocomplete="off" placeholder="Period 3" />
+              </label>
+              <fieldset class="activity-picks">
+                <legend>Activities to highlight</legend>
+                <label class="check-row"><input type="checkbox" name="activities" value="daily-signal" checked /> Daily Signal</label>
+                <label class="check-row"><input type="checkbox" name="activities" value="study-ace" checked /> Study with A.C.E.</label>
+                <label class="check-row"><input type="checkbox" name="activities" value="learning-paths" checked /> Learning Paths</label>
+              </fieldset>
+              <button type="submit" class="primary">Create class</button>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="my-classes-heading">
+            <h2 id="my-classes-heading">Your classes</h2>
+            <p class="muted" data-teacher-empty>No classes yet. Create one to generate a join code.</p>
+            <div class="class-list" data-teacher-list></div>
+          </section>
+        </div>
+
+        <section class="card dashboard" data-dashboard hidden aria-labelledby="dashboard-title">
+          <div class="dash-head">
+            <div>
+              <p class="eyebrow">TEACHER DASHBOARD</p>
+              <h2 id="dashboard-title" data-dash-name></h2>
+            </div>
+            <span class="pill" data-dash-status></span>
+          </div>
+
+          <div class="code-box" data-code-box>
+            <div class="code-meta">
+              <span class="muted">Join code</span>
+              <strong class="join-code" data-dash-code></strong>
+            </div>
+            <label class="link-field">
+              Join link
+              <input type="text" readonly data-dash-link aria-label="Classroom join link" />
+            </label>
+            <div class="actions">
+              <button type="button" class="secondary" data-copy-code>Copy code</button>
+              <button type="button" class="secondary" data-copy-link>Copy link</button>
+              <button type="button" class="secondary" data-rotate-code>Rotate code</button>
+              <button type="button" class="secondary" data-refresh-dash>Refresh</button>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="stat-tile">
+              <span class="muted">Approved learners</span>
+              <strong data-stat-approved>0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="muted">Waiting approval</span>
+              <strong data-stat-pending>0</strong>
+            </div>
+            <div class="stat-tile warn">
+              <span class="muted">Needs a look</span>
+              <strong data-stat-stuck>0</strong>
+            </div>
+          </div>
+
+          <div class="dash-section" data-hard-topics-wrap hidden>
+            <h3>Topics to revisit as a class</h3>
+            <p class="muted">Study with A.C.E. topics where learners currently have concepts marked for review.</p>
+            <div class="topic-chips" data-hard-topics></div>
+          </div>
+
+          <div class="dash-section" data-pending-wrap hidden>
+            <h3>Pending join requests</h3>
+            <p class="muted">Approve only learners you recognize in your class.</p>
+            <div class="pending-list" data-pending-list></div>
+          </div>
+
+          <div class="dash-section">
+            <h3>Class progress</h3>
+            <p class="muted">Signals are shown as Needs a look rather than grades. Memory Grid is not included yet because its progress is browser-only and not stored on the server.</p>
+            <p class="muted" data-learners-empty>No approved learners yet. Share the join code and approve requests above.</p>
+            <div class="learner-grid" data-learners-list></div>
+          </div>
+
+          <div class="dash-footer">
+            <p class="muted" data-retention-note></p>
+            <div class="actions">
+              <button type="button" class="secondary" data-close-class>Close class</button>
+              <button type="button" class="danger" data-delete-class>Delete class data</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="panel-learner" role="tabpanel" aria-labelledby="tab-learner" data-panel="learner" hidden>
+      <div class="two-col">
+        <section class="card" aria-labelledby="join-class-heading">
+          <h2 id="join-class-heading">Join a class</h2>
+          <p class="muted">Join as a guest or with your Geek account. Use a nickname only — no email, real name, phone number, or links.</p>
+          <form data-join-form>
+            <label>
+              Class code
+              <input type="text" name="code" maxlength="16" required autocomplete="off" placeholder="CLASS-XXXXXX" data-join-code-input />
+            </label>
+            <label>
+              Your nickname (1–24 characters)
+              <input type="text" name="nickname" maxlength="24" required autocomplete="off" placeholder="Seat 12 or nickname" data-join-nickname-input />
+            </label>
+            <label class="check-row age-gate">
+              <input type="checkbox" name="ageConfirmed" required data-join-age-input />
+              I confirm that I am 13 or older.
+            </label>
+            <button type="submit" class="primary">Request to join</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="learner-classes-heading">
+          <h2 id="learner-classes-heading">Classes you joined</h2>
+          <p class="muted" data-learner-empty>You have not joined a class yet. Enter a code from your teacher to request access.</p>
+          <div class="class-list" data-learner-list></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="card privacy-note" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Privacy and data boundaries</h2>
+      <p>Classroom Mode stores only class nicknames, join codes, learner nicknames, join status, and links to existing HQ learning signals. It does not collect student emails, real names, birth dates, phone numbers, photos, or locations. Leaving a class removes only the class link; a learner keeps their own HQ progress.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Geek Protocol HQ · Classroom Mode (Ages 13+)</span>
+    <a href="../study/">Open Study with A.C.E.</a>
+  </footer>
+
+  <dialog data-confirm-dialog>
+    <form method="dialog">
+      <h2 data-dialog-title>Confirm action</h2>
+      <p data-dialog-copy></p>
+      <div class="actions">
+        <button type="submit" class="secondary" value="cancel">Cancel</button>
+        <button type="submit" class="danger" value="confirm" data-dialog-confirm>Confirm</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

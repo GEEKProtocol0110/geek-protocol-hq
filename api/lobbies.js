@@ -2,6 +2,7 @@ import { guardedCommand, guardedEval } from '../server/deletion-guard.js';
 import classicOnlineHandler from '../server/classic-online-api.js';
 import duelHandler from '../server/duel-api.js';
 import royaleHandler from '../server/royale-api.js';
+import classroomHandler from '../server/classroom-api.js';
 import { randomBytes } from 'node:crypto';
 import { categories, clientFingerprint, handleApiError, methodNotAllowed, parseBody, sendJson, setApiHeaders } from '../server/http.js';
 import { createMatch, loadMatch, matchView, submitMatchAnswer } from '../server/lobby-game.js';
@@ -118,6 +119,7 @@ const createRoom = async (session, body) => {
 export default async function handler(req, res) {
   if (req.query?.service === 'classic') return classicOnlineHandler(req, res);
   if (req.query?.service === 'royale') return royaleHandler(req, res);
+  if (req.query?.service === 'classroom') return classroomHandler(req, res);
   if (req.query?.service === 'duel') return duelHandler(req, res);
   setApiHeaders(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
