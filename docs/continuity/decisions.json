@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-30",
   "records": [
     {
       "id": "DR-001",
@@ -595,6 +595,19 @@
         "server/question-audit/topic-taxonomy.json"
       ],
       "recordedAt": "2026-12-08",
+      "supersedes": null
+    },
+    {
+      "id": "DR-046",
+      "status": "implementation-choice",
+      "title": "Continue individualized learning through authored Study review suggestions",
+      "decision": "Implement optional due-practice suggestions and readable next steps using existing private Study records. Use provisional one-/three-/seven-day intervals without asserting measured retention. Preserve ordinary practice, saved mistakes, no-wallet learning and existing controls. DR-034/DR-041 remote tutor pause, ACE-001 model/budget prerequisites and all economic holds remain; no pilot recruitment or production release is implied.",
+      "basis": "Founder December 30 describes individualized AI/device learning as the route to worldwide adoption, shares the future-of-learning memo and asks to keep going and continue after a concrete learning blueprint. This bounded authored-Study slice is a maintainer implementation choice within that direction, not a claim of unrestricted remote-AI activation approval.",
+      "evidence": [
+        "docs/STUDY-REVIEW-SUGGESTIONS.md",
+        "docs/STUDY-PROTOCOL.md"
+      ],
+      "recordedAt": "2026-12-30",
       "supersedes": null
     }
   ]

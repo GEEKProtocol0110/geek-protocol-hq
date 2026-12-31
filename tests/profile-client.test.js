@@ -37,6 +37,18 @@ const profilePage = async (intercept = () => undefined) => {
   return { ...ui, requests };
 };
 
+test('Progress directs due reviews to an explicit Study choice and explains why', async () => {
+  const due = { ...progress, due: 2, next: { topic: 'wallets', name: 'Wallets', reviewDue: true, reason: 'Previously correct concepts are ready for another practice check.' },
+    topics: [{ id: 'wallets', total: 10, explored: 2, review: 0, due: 2 }] };
+  const ui = await profilePage(path => path.includes('service=study') ? json({ ok: true, progress: due }) : undefined);
+  assert.equal(ui.node('[data-study-next]').href, '../study/?topic=wallets&review=due');
+  assert.match(ui.node('[data-study-next]').textContent, /Review due/);
+  assert.equal(ui.node('[data-study-note]').textContent, due.next.reason);
+  const card = ui.node('[data-study-topics]').children[0];
+  assert.equal(card.href, '../study/?topic=wallets&review=due');
+  assert.match(card.children[1].textContent, /2 due/);
+});
+
 test('a pending sticker offer blocks duplicate submits and restores controls after its receipt', async () => {
   const reply = deferred();
   const ui = await profilePage((path, options) => path === '/api/collectibles' && options.method === 'POST' ? reply.promise : undefined);

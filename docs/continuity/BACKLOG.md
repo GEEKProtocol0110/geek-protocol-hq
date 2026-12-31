@@ -117,6 +117,7 @@ P0 is the immediate product/recovery queue. Planned and proposed work is not aut
 | AUTH-008 | P1 | in-progress | Preserve unused wallet proofs when request-origin validation fails | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 | ECO-010 | P2 | in-progress | Show GEEK token holders alongside Kaspa and provide Bitcoin ranking access | Maintainer implements and verifies; founder reviews release; independent reviewer unassigned |
 | BANK-010 | P1 | in-progress | Organize topic subcategories within the existing eight-category bank | Maintainer implements and classifies; founder reviews map/release; independent editor unassigned |
+| LEARN-001 | P1 | in-progress | Suggest due practice from existing Study feedback and explain the next step | Maintainer prepares source and checks; founder reviews release; independent learning evaluator and actual-phone reviewer unassigned |
 
 ## CONT-001: Publish the continuation system
 
@@ -1808,3 +1809,18 @@ Acceptance:
 - Reject stale decisions and malformed classifications in questions:check/full CI. Record source, hosted, release and device evidence separately.
 
 Evidence/specification: [docs/QUESTION-SUBCATEGORIES.md](../../docs/QUESTION-SUBCATEGORIES.md), [docs/QUESTION-TOPIC-COVERAGE.md](../../docs/QUESTION-TOPIC-COVERAGE.md), [server/question-audit/topic-taxonomy.json](../../server/question-audit/topic-taxonomy.json), [server/question-audit/topic-assignments.json](../../server/question-audit/topic-assignments.json), [server/question-audit/topic-coverage.json](../../server/question-audit/topic-coverage.json), [scripts/question-topics.mjs](../../scripts/question-topics.mjs), [tests/question-topics.test.js](../../tests/question-topics.test.js), [docs/TOPIC-REVIEW-2026-12-08.md](../../docs/TOPIC-REVIEW-2026-12-08.md).
+
+## LEARN-001: Suggest due practice from existing Study feedback and explain the next step
+
+**P1 / in-progress.** Owner: Maintainer prepares source and checks; founder reviews release; independent learning evaluator and actual-phone reviewer unassigned. Dependencies: none.
+
+Next action: Review the exact candidate and hosted checks, then review its explicit due-practice controls. Keep live-model activation, learner recruitment and measured outcomes separate.
+
+Acceptance:
+
+- Compute provisional due-practice suggestions from existing answer times/streaks without new learner fields or progress writes on reads.
+- Offer a caller-private, answer-private due-review run with existing atomic grading/retry/deletion controls and unchanged ordinary/missed-review behavior.
+- Explain recommendation reasons in Study and Progress; links focus an explicit control without starting/answering automatically.
+- Verify scheduling boundaries, scope, privacy, concurrent retries, client recovery and continuity; record hosted/release/device limits honestly.
+
+Evidence/specification: [docs/STUDY-REVIEW-SUGGESTIONS.md](../../docs/STUDY-REVIEW-SUGGESTIONS.md), [docs/STUDY-PROTOCOL.md](../../docs/STUDY-PROTOCOL.md), [server/study-review.js](../../server/study-review.js), [tests/study-review.test.js](../../tests/study-review.test.js), [tests/study-client.test.js](../../tests/study-client.test.js).

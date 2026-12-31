@@ -1793,3 +1793,11 @@ December 8 local verification completed: 16 focused and 18 offline signer checks
 ## December 14, 2026 — BANK-010 difficulty coverage
 
 Added source-qualified concept difficulty counts to the aggregate topic coverage report. Wallets & security currently has 3 easy, 7 medium and 10 hard concepts among its 20 qualified classified concepts, highlighting beginner content to review before a Practice candidate. No bank, assignment, runtime selector or economic gate changed. Nine focused topic tests passed; hosted checks and independent editorial acceptance remain pending.
+
+## December 30, 2026 — LEARN-001 suggested Study reviews
+
+Continued the founder's future-of-learning direction with a bounded authored-Study change after inspecting current main, project decisions, Study/tutor protocols and relevant open PR searches. Added derived one-/three-/seven-day practice suggestions using existing latest-answer times and separate-run streaks, caller-private due selection and readable next-step reasons in Study and Progress. Existing confidence semantics, unseen-first normal practice, saved mistakes, question bytes, private-ranked and economic boundaries remain. No new persistent concept fields or analytics events, retention refresh on reads, paid AI or public chain record. A.C.E. remote activation remains paused; pilot recruitment and outcomes remain unapproved/unmeasured.
+
+Seventy-eight focused checks pass with zero failures/skips. Broader/hosted checks and real-browser/device acceptance are pending at this checkpoint. See [candidate review record](../STUDY-REVIEW-SUGGESTIONS.md). Source base is `0d345b85d91cbccb6a4b5959e57eaa1bc3a53cef`; exact PR/head and final verification/release disposition follow in the review record.
+
+LEARN-001 final local verification: 1,148 application tests with required isolated Redis 7.2.5/concurrency two, 18 offline signer checks, and all remaining verify components plus directory check pass with zero failures/skips, including 341 security assertions. Final focused coverage is 79 tests and includes empty-due recovery and stale progress hints. Hosted/real-browser/device acceptance and release remain separate.

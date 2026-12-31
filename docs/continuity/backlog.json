@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-30",
   "priorityOrder": [
     "P0",
     "P1",
@@ -2862,6 +2862,32 @@
       ],
       "releaseEvidence": [
         "Initial #344 merged as 3189d922dccc5091de431a5cee9a4eafe9fd8fcb after head a579d0c passed Security verification 46846729181 and both Vercel checks. Production dpl_H1bn8u5GoE1VkTJomfwNYQPZrjpf READY on the exact merge with canonical domains; health 200/storage connected/settlement false, public readiness unchanged at 8427 rows/810 qualifying reviews, new assignment path 404. Topic UI was not enabled. Question Bot review reported on #225 December 3 says all 32 assignments fit and identifies topic-overlap risks."
+      ]
+    },
+    {
+      "id": "LEARN-001",
+      "priority": "P1",
+      "status": "in-progress",
+      "title": "Suggest due practice from existing Study feedback and explain the next step",
+      "owner": "Maintainer prepares source and checks; founder reviews release; independent learning evaluator and actual-phone reviewer unassigned",
+      "nextAction": "Review the exact candidate and hosted checks, then review its explicit due-practice controls. Keep live-model activation, learner recruitment and measured outcomes separate.",
+      "acceptance": [
+        "Compute provisional due-practice suggestions from existing answer times/streaks without new learner fields or progress writes on reads.",
+        "Offer a caller-private, answer-private due-review run with existing atomic grading/retry/deletion controls and unchanged ordinary/missed-review behavior.",
+        "Explain recommendation reasons in Study and Progress; links focus an explicit control without starting/answering automatically.",
+        "Verify scheduling boundaries, scope, privacy, concurrent retries, client recovery and continuity; record hosted/release/device limits honestly."
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "docs/STUDY-REVIEW-SUGGESTIONS.md",
+        "docs/STUDY-PROTOCOL.md",
+        "server/study-review.js",
+        "tests/study-review.test.js",
+        "tests/study-client.test.js"
+      ],
+      "validationEvidence": [
+        "78 focused local checks passed, zero failures/skips. Broader/hosted checks and actual-phone acceptance pending at initial source checkpoint.",
+        "Final local verification: 1148 application tests with required isolated Redis 7.2.5/concurrency two, 18 offline signer checks and all remaining verify components plus directory check passed, zero failures/skips; 341 security assertions. Final focused suite: 79 passed. Hosted, real-browser/device and release acceptance remain separate."
       ]
     }
   ]

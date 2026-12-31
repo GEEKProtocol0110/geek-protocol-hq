@@ -2,6 +2,7 @@ import { redis } from './redis.js';
 import { playerIdFor } from './session.js';
 import { studyBank, studyTopics } from './study-curriculum.js';
 import { loadQuestionBank } from './questions.js';
+import { studyReview } from './study-review.js';
 
 export const STUDY_PROGRESS_TTL = 60 * 60 * 24 * 180;
 export const studyProgressKey = session => `geek:study-progress:${playerIdFor(session)}`;
@@ -26,15 +27,19 @@ export const readStudyRecords = async session => {
   return records;
 };
 
-export const studyProgress = records => {
+export const studyProgress = (records, now = Date.now()) => {
   const concepts = studyBank().filter(q => records[q.conceptId]).map(q => {
     const r = records[q.conceptId];
-    return { id: q.conceptId, topic: studyTopics.find(t => t.category === q.topic).id, prompt: q.prompt, attempts: r.attempts, correctAttempts: r.correctAttempts, lastAnsweredAt: r.lastAnsweredAt, stage: !r.lastCorrect ? 'review' : r.streak >= 2 ? 'confidence' : 'practicing' };
+    return { id: q.conceptId, topic: studyTopics.find(t => t.category === q.topic).id, prompt: q.prompt, attempts: r.attempts, correctAttempts: r.correctAttempts, lastAnsweredAt: r.lastAnsweredAt, stage: !r.lastCorrect ? 'review' : r.streak >= 2 ? 'confidence' : 'practicing', ...studyReview(r, now) };
   });
   const topics = studyTopics.map(t => {
     const own = concepts.filter(c => c.topic === t.id);
-    return { id: t.id, total: studyBank().filter(q => q.topic === t.category).length, explored: own.length, review: own.filter(c => c.stage === 'review').length, confidence: own.filter(c => c.stage === 'confidence').length };
+    return { id: t.id, total: studyBank().filter(q => q.topic === t.category).length, explored: own.length, review: own.filter(c => c.stage === 'review').length, due: own.filter(c => c.due).length, confidence: own.filter(c => c.stage === 'confidence').length };
   });
-  const next = topics.find(t => t.review) || topics.find(t => t.explored < t.total) || topics.find(t => t.confidence < t.total) || topics[0];
-  return { total: studyBank().length, explored: concepts.length, review: concepts.filter(c => c.stage === 'review').length, confidence: concepts.filter(c => c.stage === 'confidence').length, topics, concepts, next: { topic: next.id, name: studyTopics.find(t => t.id === next.id).name, review: next.review > 0 }, retentionDays: 180, note: 'Practice feedback, not a qualification or proof of mastery. Confidence means correct answers in at least two separate practice runs since the last mistake.' };
+  const next = topics.find(t => t.review) || topics.find(t => t.due) || topics.find(t => t.explored < t.total) || topics.find(t => t.confidence < t.total) || topics[0];
+  const reason = next.review ? 'Revisit concepts from your latest incorrect answers.'
+    : next.due ? 'Some previously correct concepts are ready for another practice check.'
+      : next.explored < next.total ? 'Explore concepts you have not practiced in this topic.'
+        : 'Try another practice run to revisit this topic.';
+  return { total: studyBank().length, explored: concepts.length, review: concepts.filter(c => c.stage === 'review').length, due: concepts.filter(c => c.due).length, confidence: concepts.filter(c => c.stage === 'confidence').length, topics, concepts, next: { topic: next.id, name: studyTopics.find(t => t.id === next.id).name, review: next.review > 0, reviewDue: !next.review && next.due > 0, reason }, retentionDays: 180, note: 'Practice feedback, not a qualification or proof of mastery. Confidence means correct answers in at least two separate practice runs since the last mistake. Suggested reviews use 1-, 3-, then 7-day gaps; they do not measure retention.' };
 };

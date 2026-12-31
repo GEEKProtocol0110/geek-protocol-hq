@@ -1419,6 +1419,47 @@ test('parallel Study runs preserve each concept record without losing attempts',
   assert.ok(progress.concepts.every(c => c.attempts === 2 && c.correctAttempts === 2));
 });
 
+test('due Study review uses only private saved feedback and retains answer privacy and retry counts', async () => {
+  const cookie = await startSession('Due Review'), foreign = await startSession('Due Review Stranger');
+  const session = JSON.parse(strings.get(`geek:session:${sessionIdFromCookie(cookie)}`));
+  const key = `geek:study-progress:${session.playerId}`;
+  const candidates = studyBank().filter(q => q.topic === 'Wallets & Addresses');
+  const due = candidates[0], missed = candidates[1], recent = candidates[2];
+  const records = new Map([
+    [due.conceptId, JSON.stringify({ attempts: 1, correctAttempts: 1, lastCorrect: true, streak: 1, lastAnsweredAt: Date.now() - 2 * 86400000, lastRunId: 'synthetic-prior-run' })],
+    [missed.conceptId, JSON.stringify({ attempts: 1, correctAttempts: 0, lastCorrect: false, streak: 0, lastAnsweredAt: Date.now() - 4 * 86400000 })],
+    [recent.conceptId, JSON.stringify({ attempts: 1, correctAttempts: 1, lastCorrect: true, streak: 1, lastAnsweredAt: Date.now() })]
+  ]);
+  hashes.set(key, records);
+  const saved = JSON.stringify([...records]);
+  const progress = (await studyCall({ action: 'progress' }, cookie)).body.progress;
+  assert.equal(progress.due, 1); assert.equal(progress.review, 1);
+  assert.equal(JSON.stringify([...hashes.get(key)]), saved, 'reading due reviews does not write progress or refresh its retention');
+  assert.equal(JSON.stringify(progress).includes('synthetic-prior-run'), false);
+  for (const body of [{ reviewDue: 'true' }, { reviewDue: true, review: true }, { reviewDue: true, practiceRunId: 'invalid' }]) {
+    assert.equal((await studyCall({ action: 'start', topic: 'wallets', ...body }, cookie)).statusCode, 400);
+  }
+  assert.equal((await studyCall({ action: 'start', topic: 'wallets', reviewDue: true, playerId: session.playerId }, foreign)).statusCode, 400);
+  const started = await studyCall({ action: 'start', topic: 'wallets', level: 'foundations', reviewDue: true }, cookie);
+  assert.equal(started.statusCode, 201);
+  const payload = started.body;
+  assert.equal(payload.run.reviewDue, true); assert.equal(payload.run.level, 'mixed');
+  assert.deepEqual(storedStudy(payload).ids, [due.id]);
+  for (const field of ['correctIndex', 'answer', 'explanation', 'source']) assert.equal(field in payload.question, false);
+  assert.equal((await studyCall({ action: 'resume', runId: payload.run.id }, foreign)).statusCode, 404);
+  const answers = await Promise.all([studyAnswer(payload, cookie), studyAnswer(payload, cookie)]);
+  assert.ok(answers.every(r => r.statusCode === 200));
+  assert.equal(answers[0].body.progress.due, 0);
+  const updated = answers[0].body.progress.concepts.find(c => c.id === due.conceptId);
+  assert.equal(updated.attempts, 2); assert.equal(updated.stage, 'confidence');
+  assert.ok(updated.nextReviewAt > Date.now() + 2 * 86400000);
+  assert.equal(answers[0].body.rewardsEnabled, false);
+  const empty = await studyCall({ action: 'start', topic: 'wallets', reviewDue: true }, cookie);
+  assert.equal(empty.statusCode, 400);
+  assert.equal(empty.body.code, 'STUDY_REVIEW_EMPTY');
+  assert.match(empty.body.error, /ordinary practice/);
+});
+
 const challengeCall = async (body, cookie = '', method = 'POST', query = {}) => {
   const res = response();
   await rankedHandler(request(method, body, cookie, { service: 'challenges', ...query }, { 'user-agent': `challenge-test-${cookie}` }), res);

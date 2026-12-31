@@ -51,7 +51,7 @@ const summary = run => {
 
 const publicState = run => {
   const topic = studyTopics.find(t => t.id === run.topic);
-  const out = { run: { id: run.id, topic: run.topic, level: run.level || 'mixed', review: Boolean(run.review), status: run.status, number: run.index + 1, total: run.ids.length }, topic: { name: topic.name, lesson: topic.lesson, sources: topic.sources }, ranked: false, rewardsEnabled: false };
+  const out = { run: { id: run.id, topic: run.topic, level: run.level || 'mixed', review: Boolean(run.review), reviewDue: Boolean(run.reviewDue), status: run.status, number: run.index + 1, total: run.ids.length }, topic: { name: topic.name, lesson: topic.lesson, sources: topic.sources }, ranked: false, rewardsEnabled: false };
   if (run.status === 'question') {
     const q = studyQuestionById(run.ids[run.index]);
     out.question = { token: run.current.token, prompt: q.prompt, options: run.current.options, difficulty: q.difficulty };
@@ -65,9 +65,9 @@ const present = async (run, session) => {
   const out = publicState(run);
   out.progress = studyProgress(await readStudyRecords(session));
   const coverage = out.progress.topics.find(t => t.id === run.topic);
-  if (out.summary && !out.summary.missed.length && (coverage.review || coverage.explored < coverage.total)) {
+  if (out.summary && !out.summary.missed.length && (coverage.review || coverage.due || coverage.explored < coverage.total)) {
     const topic = studyTopics.find(t => t.id === run.topic);
-    out.summary.recommendation = { topic: topic.id, name: topic.name, message: coverage.review ? 'This run went well. Your saved notes still have other concepts to review in this topic.' : 'This run went well. There are more concepts in this topic: continue with another level or practice again to explore them.' };
+    out.summary.recommendation = { topic: topic.id, name: topic.name, message: coverage.review ? 'This run went well. Your saved notes still have other concepts to review in this topic.' : coverage.due ? 'This run went well. Other previously correct concepts in this topic are ready for another practice check.' : 'This run went well. There are more concepts in this topic: continue with another level or practice again to explore them.' };
   }
   return out;
 };
@@ -96,7 +96,9 @@ export default async function studyHandler(req, res) {
       await rateLimit('study-start-ip', clientFingerprint(req), 40, 60 * 60);
       const records = await readStudyRecords(session);
       let level = body.level === undefined ? 'mixed' : body.level;
-      if (!studyLevels.some(l => l.id === level) || (body.review !== undefined && typeof body.review !== 'boolean') || (body.review && body.practiceRunId)) throw new Error('INVALID_REQUEST');
+      if (!studyLevels.some(l => l.id === level) || (body.review !== undefined && typeof body.review !== 'boolean')
+        || (body.reviewDue !== undefined && typeof body.reviewDue !== 'boolean')
+        || (body.review && body.reviewDue) || ((body.review || body.reviewDue) && body.practiceRunId)) throw new Error('INVALID_REQUEST');
       let ids;
       if (body.practiceRunId) {
         const previous = (await load(body.practiceRunId, session)).run;
@@ -104,11 +106,12 @@ export default async function studyHandler(req, res) {
         ids = previous.answers.filter(a => !a.correct).map(a => a.questionId);
         level = previous.level || 'mixed';
       } else {
-        if (body.review) level = 'mixed';
-        ids = pickStudyQuestions(body.topic, level, records, Boolean(body.review));
+        if (body.review || body.reviewDue) level = 'mixed';
+        ids = pickStudyQuestions(body.topic, level, records, Boolean(body.review), Boolean(body.reviewDue));
       }
+      if (body.reviewDue && !ids.length) throw new Error('STUDY_REVIEW_EMPTY');
       if (!ids.length || ids.length > 5) throw new Error('INVALID_REQUEST');
-      const run = { id: randomBytes(20).toString('hex'), sessionId: session.id, topic: body.topic, level, review: Boolean(body.review || body.practiceRunId), ids, index: 0, answers: [], status: 'starting', result: null, nextFromToken: null };
+      const run = { id: randomBytes(20).toString('hex'), sessionId: session.id, topic: body.topic, level, review: Boolean(body.review || body.reviewDue || body.practiceRunId), reviewDue: Boolean(body.reviewDue), ids, index: 0, answers: [], status: 'starting', result: null, nextFromToken: null };
       issue(run);
       await guardedCommand(['SET', keyFor(run.id), JSON.stringify(run), 'EX', TTL], playerIdFor(session));
       return sendJson(res, 201, { ok: true, ...await present(run, session) });
@@ -144,6 +147,7 @@ export default async function studyHandler(req, res) {
     }
     return sendJson(res, 200, { ok: true, ...await present(run, session) });
   } catch (error) {
+    if (error.message === 'STUDY_REVIEW_EMPTY') return sendJson(res, 400, { ok: false, code: 'STUDY_REVIEW_EMPTY', error: 'No concepts are due for review in this topic right now. Reload progress, or choose ordinary practice.' });
     if (error.message === 'STUDY_NOT_FOUND') return sendJson(res, 404, { ok: false, error: 'This study session has expired or belongs to another browser session. Choose a topic to start again.' });
     if (error.message === 'STUDY_STATE_CHANGED') return sendJson(res, 409, { ok: false, error: 'Your study session moved forward. Resume it to see the current question.' });
     return handleApiError(res, error);

@@ -52,7 +52,7 @@
   const showError = (error, again) => { $('[data-error-text]').textContent = errorCopy(error); $('[data-error]').hidden = false; $('[data-retry]').hidden = !again; retry = again || null; };
   const lock = value => {
     busy = value;
-    document.querySelectorAll('[data-start], [data-lesson-prev], [data-lesson-next], [data-options] button, [data-next], [data-practice-missed], [data-recommended], [data-exit], [data-topics] button, [data-retry], [data-level], [data-review-topic], [data-continue], [data-progress-retry]').forEach(b => { b.disabled = value; });
+    document.querySelectorAll('[data-start], [data-lesson-prev], [data-lesson-next], [data-options] button, [data-next], [data-practice-missed], [data-recommended], [data-exit], [data-topics] button, [data-retry], [data-level], [data-review-topic], [data-review-due], [data-continue], [data-progress-retry]').forEach(b => { b.disabled = value; });
     if (selectedTopic) $('[data-lesson-prev]').disabled = value || lessonStep === 0;
     $('[data-practice]').setAttribute('aria-busy', String(value));
   };
@@ -85,12 +85,15 @@
     $('[data-concept-list]').replaceChildren(...concepts.map(c => {
       const li = document.createElement('li'); const prompt = document.createElement('span'); const status = document.createElement('small');
       prompt.textContent = c.prompt;
-      status.textContent = `${c.stage === 'review' ? 'Review next' : c.stage === 'confidence' ? 'Building confidence' : 'Practicing'} · ${c.attempts} attempt${c.attempts === 1 ? '' : 's'}`;
+      status.textContent = `${c.stage === 'review' ? 'Review next' : c.due ? 'Review due' : c.stage === 'confidence' ? 'Building confidence' : 'Practicing'} · ${c.attempts} attempt${c.attempts === 1 ? '' : 's'}`;
       li.append(prompt, status); return li;
     }));
     const review = learning?.topics.find(t => t.id === selectedTopic.id)?.review || 0;
     $('[data-review-topic]').hidden = !review;
     $('[data-review-topic]').textContent = `Review ${Math.min(5, review)} saved mistake${review === 1 ? '' : 's'} →`;
+    const due = learning?.topics.find(t => t.id === selectedTopic.id)?.due || 0;
+    $('[data-review-due]').hidden = !due;
+    $('[data-review-due]').textContent = `Review ${Math.min(5, due)} due concept${Math.min(5, due) === 1 ? '' : 's'} →`;
   };
   const renderLearning = () => {
     if (!learning) return;
@@ -98,21 +101,31 @@
     $('[data-explored]').textContent = `${learning.explored} / ${learning.total}`;
     $('[data-review-count]').textContent = learning.review;
     $('[data-confidence]').textContent = learning.confidence;
+    $('[data-due-note]').hidden = !learning.due;
+    $('[data-due-note]').textContent = `${learning.due || 0} previously correct concept${learning.due === 1 ? ' is' : 's are'} ready for another practice check. Review timing is a suggestion, not a retention score.`;
+    $('[data-next-reason]').textContent = learning.next.reason || '';
     $('[data-progress-note]').textContent = learning.explored
       ? 'Saved to your player session. Guest access follows this browser’s session. Practice records expire after 180 days without practice.'
       : 'No practice answers saved yet. Start with Where Kaspa began, read the lesson, then try Foundations. Your feedback appears after you answer a question.';
     $('[data-progress-retry]').hidden = true;
     $('[data-continue]').hidden = false;
-    $('[data-continue]').textContent = learning.explored ? `${learning.next.review ? 'Review' : 'Continue'}: ${learning.next.name} →` : 'Start your first lesson →';
+    $('[data-continue]').textContent = learning.explored ? `${learning.next.review ? 'Review mistakes' : learning.next.reviewDue ? 'Review due' : 'Continue'}: ${learning.next.name} →` : 'Start your first lesson →';
     $('[data-topics]').querySelectorAll('button').forEach(b => {
       const t = learning.topics.find(t => t.id === b.dataset.topic);
-      b.querySelector('.topic-progress').textContent = `${t.explored} / ${t.total} explored${t.review ? ` · ${t.review} to review` : ''}`;
+      b.querySelector('.topic-progress').textContent = `${t.explored} / ${t.total} explored${t.review ? ` · ${t.review} saved mistakes` : ''}${t.due ? ` · ${t.due} due` : ''}`;
     });
     renderConcepts();
   };
   const loadProgress = async () => {
     try { await request('/api/session/', {}); learning = (await request(api, { action: 'progress' })).progress; renderLearning(); }
-    catch { $('[data-progress-note]').textContent = 'Saved progress is unavailable right now. Reload it, or choose a lesson below.'; $('[data-progress-retry]').hidden = false; }
+    catch {
+      learning = null;
+      $('[data-learning-stats]').hidden = true; $('[data-continue]').hidden = true; $('[data-due-note]').hidden = true;
+      $('[data-next-reason]').textContent = '';
+      $('[data-topics]').querySelectorAll('.topic-progress').forEach(note => { note.textContent = 'Progress unavailable'; });
+      $('[data-progress-note]').textContent = 'Saved progress is unavailable right now. Reload it, or choose a lesson below.'; $('[data-progress-retry]').hidden = false;
+      renderConcepts();
+    }
   };
   const choose = (id, scroll = false) => {
     const topic = catalog.topics.find(t => t.id === id);
@@ -138,7 +151,7 @@
     $('[data-topic-name]').textContent = state.topic.name;
     const answered = state.run.status === 'question' ? state.run.number - 1 : state.run.number;
     const level = catalog.levels.find(l => l.id === state.run.level);
-    $('[data-step]').textContent = `${answered} of ${state.run.total} answered · ${state.run.review ? 'Focused review' : level?.name || 'Mixed challenge'} · No timer`;
+    $('[data-step]').textContent = `${answered} of ${state.run.total} answered · ${state.run.reviewDue ? 'Scheduled practice review' : state.run.review ? 'Focused review' : level?.name || 'Mixed challenge'} · No timer`;
     $('[data-progress]').max = state.run.total; $('[data-progress]').value = answered;
     $('[data-feedback]').hidden = !state.result; $('[data-summary]').hidden = !state.summary;
     const question = state.question;
@@ -189,16 +202,17 @@
       if (body.action === 'answer' && state.summary) trackPractice('completed');
       if (scroll) $('[data-practice]').scrollIntoView({ behavior: 'auto', block: 'start' });
     } catch (error) {
-      if (error.status === 409) showError(error, () => act({ action: 'resume', runId: body.runId }));
+      if (error.code === 'STUDY_REVIEW_EMPTY') showError(error, () => { browse(); return loadProgress(); });
+      else if (error.status === 409) showError(error, () => act({ action: 'resume', runId: body.runId }));
       else if (error.status === 404 || error.status === 401) { storageWrite('sessionStorage', activeKey, null); showError(error, () => { browse(); }); }
       else showError(error, () => act(body, scroll));
     } finally { lock(false); }
   };
-  const start = async (practiceRunId, review = false) => {
+  const start = async (practiceRunId, review = false, reviewDue = false) => {
     if (busy || !selectedTopic) return;
     clearError(); lock(true);
-    try { await request('/api/session/', {}); } catch (error) { showError(error, () => start(practiceRunId, review)); lock(false); return; }
-    lock(false); await act({ action: 'start', topic: selectedTopic.id, level: selectedLevel, ...(practiceRunId ? { practiceRunId } : {}), ...(review ? { review: true } : {}) }, true);
+    try { await request('/api/session/', {}); } catch (error) { showError(error, () => start(practiceRunId, review, reviewDue)); lock(false); return; }
+    lock(false); await act({ action: 'start', topic: selectedTopic.id, level: selectedLevel, ...(practiceRunId ? { practiceRunId } : {}), ...(review ? { review: true } : {}), ...(reviewDue ? { reviewDue: true } : {}) }, true);
   };
   const browse = id => { document.querySelector('[data-giga-guide="study-welcome"]').hidden = false; clearError(); state = null; storageWrite('sessionStorage', activeKey, null); $('[data-practice]').hidden = true; $('[data-browse]').hidden = false; choose(id || selectedTopic?.id || 'origins', true); };
   const boot = async () => {
@@ -222,7 +236,8 @@
       const explicitTopic = catalog.topics.some(t => t.id === requested);
       choose(explicitTopic ? requested : previous?.id || 'origins', explicitTopic);
       const active = storageRead('sessionStorage', activeKey);
-      const reviewRequested = new URLSearchParams(location.search).get('review') === '1';
+      const reviewMode = new URLSearchParams(location.search).get('review');
+      const reviewRequested = reviewMode === '1' || reviewMode === 'due';
       if (typeof active === 'string' && /^[a-f0-9]{40}$/.test(active) && !reviewRequested) {
         if (!explicitTopic) await act({ action: 'resume', runId: active });
         else {
@@ -236,7 +251,8 @@
         }
       }
       await loadProgress();
-      if (explicitTopic && reviewRequested && !$('[data-review-topic]').hidden) $('[data-review-topic]').focus({ preventScroll: true });
+      const reviewButton = reviewMode === 'due' ? $('[data-review-due]') : $('[data-review-topic]');
+      if (explicitTopic && reviewRequested && !reviewButton.hidden) reviewButton.focus({ preventScroll: true });
     } catch (error) {
       showError(error, boot);
       // Clear both stuck "Loading..." placeholders so neither waits forever after a failed load.
@@ -260,10 +276,12 @@
     else start();
   });
   $('[data-review-topic]').addEventListener('click', () => start(undefined, true));
+  $('[data-review-due]').addEventListener('click', () => start(undefined, false, true));
   $('[data-continue]').addEventListener('click', () => {
     if (!learning.explored) selectedLevel = 'foundations';
     choose(learning.next.topic, true);
-    $('[data-lesson-step-title]').focus({ preventScroll: true });
+    const target = learning.next.review ? $('[data-review-topic]') : learning.next.reviewDue ? $('[data-review-due]') : $('[data-lesson-step-title]');
+    (target.hidden ? $('[data-lesson-step-title]') : target).focus({ preventScroll: true });
   });
   $('[data-progress-retry]').addEventListener('click', loadProgress);
   $('[data-next]').addEventListener('click', () => act({ action: 'next', runId: state.run.id, questionToken: state.result.questionToken }));
