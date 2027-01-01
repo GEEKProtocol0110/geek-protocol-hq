@@ -1327,7 +1327,7 @@ Evidence/specification: [docs/KASPA-MATRIX.md](../../docs/KASPA-MATRIX.md), [tes
 
 **P2 / in-progress.** Owner: Maintainer; founder preview. Dependencies: none.
 
-Next action: Gee previews the draft catalog and compact greeting before saving any Appearance mode. The saved default remains Off. A visual refresh of the existing twelve holidays is separate.
+Next action: the founder previews the draft catalog and compact greeting before saving any Appearance mode. The saved default remains Off. A visual refresh of the existing twelve holidays is separate.
 
 Acceptance:
 
@@ -1342,7 +1342,7 @@ Evidence/specification: [docs/HOLIDAY-THEMES.md](../../docs/HOLIDAY-THEMES.md), 
 
 **P2 / in-progress.** Owner: Maintainer; founder preview. Dependencies: UX-027.
 
-Next action: Gee previews the stroke ornaments and the separated civic palettes before any Appearance save. The saved default remains Off.
+Next action: the founder previews the stroke ornaments and the separated civic palettes before any Appearance save. The saved default remains Off.
 
 Acceptance:
 

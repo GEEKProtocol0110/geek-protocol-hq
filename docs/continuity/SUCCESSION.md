@@ -4,7 +4,7 @@ Status: operating design; **no successor or second account administrator is appo
 
 | Role | Responsibility | Appointment |
 | --- | --- | --- |
-| Founder/steward | Mission, priorities, authority and economic policy | Michael Gee |
+| Founder/steward | Mission, priorities, authority and economic policy | Geek on KAS |
 | Technical maintainer | Releases, tests, architecture, issue triage and continuation records | Durable successor unassigned |
 | Content/education lead | Question quality, curriculum and assessment boundaries | Unassigned |
 | Repository/archive custodian | Independent source/originals copies and restore checks | Unassigned |
