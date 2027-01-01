@@ -31,7 +31,7 @@ Founder requested Merge. Prerequisite #253 merged as 099bb78022bc579dfee72b134d9
 ## Abuse hardening — PR #254 security follow-up
 
 - Lobby creation is limited per player (8/h), per network address only (30/h; User-Agent rotation no longer resets it) and globally (600/h).
-- Host and requester names that look like links/domains or staff/project identities (geek, gee, official, admin, moderator, support, team, including spacing and common leetspeak) are rejected with `ONLINE_NAME_NOT_ALLOWED` and are also hidden from the public listing.
+- Host and requester names that look like links/domains or staff/project identities (including the founder's names, project-owner names, and terms such as geek, official, admin, moderator, support, and team, with spacing and common leetspeak folded) are rejected with `ONLINE_NAME_NOT_ALLOWED` and are also hidden from the public listing.
 - Closed or started rooms are removed from the public index; listing reads prune stale entries.
 - Each network address can send at most 4 requests per lobby per hour. Hosts can **Block** a request, which bars that player and network address from requesting the same lobby again (`ONLINE_BLOCKED`). Block data and network fingerprints are never returned to clients.
 - Non-object request bodies return `INVALID_REQUEST`; unexpected API errors log only `{name, code}` classification, never the raw error.

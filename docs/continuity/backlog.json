@@ -2065,7 +2065,7 @@
       "status": "in-progress",
       "title": "Data-driven holiday catalog with Kaspa and crypto dates",
       "owner": "Maintainer; founder preview",
-      "nextAction": "Gee previews the draft catalog and compact greeting before saving any Appearance mode. The saved default remains Off. A visual refresh of the existing twelve holidays is separate.",
+      "nextAction": "the founder previews the draft catalog and compact greeting before saving any Appearance mode. The saved default remains Off. A visual refresh of the existing twelve holidays is separate.",
       "acceptance": [
         "One catalog drives windows, priority, motifs and greetings. Automatic overlaps resolve by priority, then shortest window, then id. America/Detroit and the public { id } payload stay unchanged.",
         "Verified Kaspa and crypto windows are selectable. Satoshi's April 5 date is manual-only. Halloween's automatic window ends October 30. Geek Protocol's Birthday is June 21\u201323 at priority 90, and its hash matches server/geek-deployment.js.",
@@ -2086,7 +2086,7 @@
       "status": "in-progress",
       "title": "Geek stroke marks and distinct holiday palettes",
       "owner": "Maintainer; founder preview",
-      "nextAction": "Gee previews the stroke ornaments and the separated civic palettes before any Appearance save. The saved default remains Off.",
+      "nextAction": "the founder previews the stroke ornaments and the separated civic palettes before any Appearance save. The saved default remains Off.",
       "acceptance": [
         "Public ornaments are static in-repo SVG marks named by the catalog. No remote image or operator-supplied CSS is accepted.",
         "Each holiday, including the original twelve, has its own color tokens. The four civic days are visually distinct. Greetings stay the catalog sentences.",

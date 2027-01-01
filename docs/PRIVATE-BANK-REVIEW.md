@@ -47,11 +47,11 @@ retired questions whose content is already public in `*-retired.json`. [#200-DEP
 
 | Role | Who | Does | Must not |
 |---|---|---|---|
-| Author | contributor or Gee | Writes the row, attaches primary evidence, records flags | Approve their own row |
+| Author | contributor or the founder | Writes the row, attaches primary evidence, records flags | Approve their own row |
 | Fact-checker | a second person, not the author | Re-derives the answer from the cited evidence alone; runs the quality checks in §5; sets `reviewStatus: "source-checked"` and `reviewedAt` | Fix grading content silently (send it back to the author) |
-| Approver | **Gee** | Accepts batches into a staged version, signs off the season cutover and exposure retirements | Skip the fact-check. If Gee wrote the row, someone else must fact-check it |
+| Approver | **the founder** | Accepts batches into a staged version, signs off the season cutover and exposure retirements | Skip the fact-check. If the founder wrote the row, someone else must fact-check it |
 
-Each approved row has two distinct people: author ≠ fact-checker. Gee approves
+Each approved row has two distinct people: author ≠ fact-checker. The founder approves
 every staged version. Record the names (or handles) in the private review
 record, not in the public repo.
 
@@ -67,7 +67,7 @@ draft ──► source-checked ──► approved ──► staged (private bank
 |---|---|---|
 | draft | private repo, draft area or branch | All required fields (§4) present; flags listed |
 | source-checked | private repo | Fact-checker passed §5; `reviewStatus: "source-checked"` and `reviewedAt` set (#200's check rejects ranked rows without them) [#200-DEP] |
-| approved | private repo | Gee approved the batch; all flags cleared or row dropped |
+| approved | private repo | the founder approved the batch; all flags cleared or row dropped |
 | staged | new commit in private repo: rows in `bank/<category>.json`, `manifest.json` regenerated (new `sha256:` version) | `private-bank.mjs check` passes; Preview runs on that pinned commit (§7) |
 | live | Production `GEEK_PRIVATE_QUESTION_REF` points at that commit | Runs bind `bankVersion` at start; in-flight runs keep their version [#200-DEP] |
 | retired | moved to `bank/<category>-retired.json` with `retiredReason` and `retiredAt` | Lookup-only forever. Never moved back to `banks`, never deleted, ID never reused, never copied to the public repo |
@@ -179,7 +179,7 @@ instead of running short rounds. Count distinct concepts, not rows.
 
 Start about 10 days before month end:
 
-- [ ] Replacement batch authored, fact-checked (two people) and approved by Gee, with all flags cleared.
+- [ ] Replacement batch authored, fact-checked (two people) and approved by the founder, with all flags cleared.
 - [ ] Rotation set chosen: 33% easy / 25% medium / 25% hard of the oldest live rows, plus any exposed rows.
 - [ ] Rows **moved** (not deleted) to `*-retired.json` with `retiredReason` (`season-rotation` / `exposure` / `error`) and `retiredAt`.
 - [ ] `node scripts/private-bank.mjs check <private-repo>` passes (schema, duplicates, public-exposure, manifest current) [#200-DEP].
@@ -194,7 +194,7 @@ Start about 10 days before month end:
 
 Season numbering and leaderboard keys (`geek:leaderboard:season-1:*`) follow #200.
 How later monthly seasons map onto leaderboard seasons is an **open question,
-pending Gee's decision** (#200 defines only Season 0 and Season 1) [#200-DEP].
+pending the founder's decision** (#200 defines only Season 0 and Season 1) [#200-DEP].
 
 ## 8. Exposure and leaks
 
@@ -202,14 +202,14 @@ A row is **exposed** if its prompt or answer appears anywhere outside the
 private repo and the live game. That includes the public repo or any PR branch,
 social posts, answer sheets, chats, AI tools, screenshots, or a report of harvesting.
 
-1. Report privately to Gee with the row **ID only**. Never quote the row in a public issue.
+1. Report privately to the founder with the row **ID only**. Never quote the row in a public issue.
 2. Within 24 h: move the row (and every row with the same `conceptId`) to
    retired with `retiredReason: "exposure"`, cut a patch version, and repoint
    `GEEK_PRIVATE_QUESTION_REF`. Saved runs keep grading from the lookup-only row.
 3. If a **whole file or the bank** leaked (repo made public, token leaked):
    revoke the token, retire all affected rows, and if the remaining pool falls
    below the floor, pause ranked (fail closed) until a fresh bank is approved.
-   Discuss leaderboard integrity for the affected window with Gee.
+   Discuss leaderboard integrity for the affected window with the founder.
 4. If real rows were committed to the public repo: treat them as permanently
    exposed. Deleting them does not undo it. Retire them and do not
    rewrite history as the fix.
@@ -240,7 +240,7 @@ Kept in the private repo. Counts and aggregates may be published.
 1. ~~Review metadata in the row or a separate file?~~ **Resolved:** separate private review file; #200 row format unchanged (§4).
 2. ~~Should `conceptId` be mandatory?~~ **Resolved:** required on every row (§4, §8).
 3. ~~Per-file hashes public?~~ **Resolved:** only one whole-bank-version hash plus counts; no per-file, per-question or per-answer hashes (§1).
-4. Who is the standing second reviewer when Gee authors? **Resolved:** Question Bot fact-checks and validates every incoming question, including Gee's and CCE submissions; Gee remains final approver.
-5. How do monthly seasons map onto leaderboard season keys beyond Season 0/1? **Open, pending Gee's decision.**
+4. Who is the standing second reviewer when the founder authors? **Resolved:** Question Bot fact-checks and validates every incoming question, including the founder's and CCE submissions; the founder remains final approver.
+5. How do monthly seasons map onto leaderboard season keys beyond Season 0/1? **Open, pending the founder's decision.**
 6. Should there be a mid-season 15% easy refresh trigger threshold (RANKED-CAPACITY §6)?
 7. Is a length-bias threshold of 40% the right trigger?

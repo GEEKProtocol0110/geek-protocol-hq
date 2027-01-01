@@ -1,6 +1,6 @@
 # Continue Geek Protocol
 
-**This repository is the central project record.** Start here when returning after a break, changing developers, or opening a new AI session. The founder is Michael Gee. The purpose is to make knowledge useful through learning, practice, feedback and carefully governed incentives.
+**This repository is the central project record.** Start here when returning after a break, changing developers, or opening a new AI session. The founder is Geek on KAS. The purpose is to make knowledge useful through learning, practice, feedback and carefully governed incentives.
 
 | Need | Read |
 | --- | --- |
