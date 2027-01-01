@@ -4,7 +4,7 @@ The [asset register](ASSET-REGISTER.md) distinguishes exact preserved bytes, ind
 
 The master document's filename says v1.3 while its text labels itself v1.5. Preserve that mismatch as evidence. Earlier architecture and economic language describes earlier proposals; it does not override the current product or holds. Do not rewrite old documents to make them match today's implementation.
 
-## When Michael supplies a phone file or original conversation
+## When the founder supplies a phone file or original conversation
 
 1. Keep the original filename and bytes. Calculate SHA-256 before editing, rendering, extracting or renaming any derivative.
 2. Search the asset register and relevant repositories for that hash. An equal byte hash means the same file; a different hash can be another version, not necessarily new content. Record near-duplicates after inspecting them.
@@ -15,7 +15,7 @@ The master document's filename says v1.3 while its text labels itself v1.5. Pres
 
 ## Founding time and record claims
 
-Michael recalls assembling Geek with AI in **23 hours**. An earlier assistant-generated application kit describes approximately **29 hours**. The original conversation and deliverable timestamps are not ingested here. Both statements remain unresolved; this archive does not certify a duration, a complete thirteen-deliverable set or a world record.
+The founder recalls assembling Geek with AI in **23 hours**. An earlier assistant-generated application kit describes approximately **29 hours**. The original conversation and deliverable timestamps are not ingested here. Both statements remain unresolved; this archive does not certify a duration, a complete thirteen-deliverable set or a world record.
 
 To investigate, retain the original conversation export, its timezone, start/end criteria, intervening gaps and original deliverable bytes. Separate idea/blueprint creation, app implementation, token deployment and later revisions. An application kit is secondary material; it cannot validate its own claims.
 
